@@ -1,13 +1,14 @@
 import { Link } from "react-router-dom";
 import {
-  ArrowRight, ArrowUpRight, BookOpen, Briefcase, Calculator, Camera, CheckCircle2, ClipboardList, GraduationCap, ListChecks, PartyPopper, PenLine, Rocket, Store, UserRound, UtensilsCrossed,
+  ArrowRight, ArrowUpRight, BookOpen, Briefcase, Building2, CalendarCheck, Camera, LayoutDashboard, ShoppingCart, CheckCircle2, ClipboardList, GraduationCap, ListChecks, PartyPopper, PenLine, Rocket, Store, UserRound, UtensilsCrossed,
   type LucideIcon,
 } from "lucide-react";
 import { deliverables, projects as seed, prototypes } from "../content";
 
 const PROTO_ICONS: Record<string, LucideIcon> = {
   portfolio: UserRound, blog: PenLine, agency: Briefcase, restaurant: UtensilsCrossed, shop: Store, educational: GraduationCap,
-  quiz: ListChecks, landing: Rocket, invitation: PartyPopper, calculator: Calculator, survey: ClipboardList, gallery: Camera,
+  quiz: ListChecks, landing: Rocket, invitation: PartyPopper, survey: ClipboardList, gallery: Camera,
+  business: Building2, ecommerce: ShoppingCart, booking: CalendarCheck, custom: LayoutDashboard,
 };
 import { DemoStage } from "../ShowcaseFX";
 import { PageHero, TiltCard, useRefreshOnLoad } from "../FX3D";

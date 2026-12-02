@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Calculator, Camera, CircleHelp, ClipboardList, Mail, PartyPopper, Radar, Rocket, type LucideIcon } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Camera, CircleHelp, ClipboardList, Mail, PartyPopper, Radar, Rocket, type LucideIcon } from "lucide-react";
 import { gsap, ScrollTrigger, showStars } from "./scroll";
 import { team, siteTypes, PROJECT_ICONS, type projects } from "./content";
 import { BOOKING_STEPS } from "./Home";
@@ -178,7 +178,7 @@ export function ProjectQueue({ items, n = "02" }: { items: Project[]; n?: string
    ========================================================================== */
 /* types without a line-art illustration get a large outline icon instead */
 const TYPE_ICONS: Record<string, LucideIcon> = {
-  quiz: CircleHelp, landing: Rocket, invitation: PartyPopper, calculator: Calculator, survey: ClipboardList, gallery: Camera,
+  quiz: CircleHelp, landing: Rocket, invitation: PartyPopper, survey: ClipboardList, gallery: Camera,
 };
 function TypeArt({ t }: { t: (typeof siteTypes)[number] }) {
   if (t.art) return <img className="tt-layer-art" src={t.art} alt="" loading="lazy" />;
