@@ -93,13 +93,6 @@
       "category": "Event / Wedding Invitation"
     },
     {
-      "name": "Calculator Tools",
-      "description": "Offer handy online calculators that bring visitors back to your website again and again.",
-      "example": "EMI and loan calculators, BMI checkers, GST tools, discount calculators.",
-      "items": "Instant results, input checks, result sharing, simple charts",
-      "category": "Calculator Tools"
-    },
-    {
       "name": "Feedback / Survey Form",
       "description": "Collect customer feedback or survey answers with a branded form and see the results in one place.",
       "example": "Customer feedback, event surveys, student feedback, product research.",
@@ -485,25 +478,6 @@
         "Map Directions",
         "Countdown",
         "Background Music"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "calculator",
-      "label": "Calculator Tools",
-      "desc": "Handy online calculators for your visitors.",
-      "examples": [
-        "EMI Calculator",
-        "BMI Calculator",
-        "GST Calculator"
-      ],
-      "features": [
-        "EMI / Loan Calculator",
-        "BMI Calculator",
-        "GST Calculator",
-        "Percentage / Discount Calculator",
-        "Instant Results",
-        "Share Result"
       ],
       "enabled": true
     },

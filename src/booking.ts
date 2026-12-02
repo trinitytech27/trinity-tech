@@ -325,20 +325,6 @@ export const SITE_TYPES: SiteType[] = [
     art: "educational",
   },
   {
-    id: "calculator",
-    group: "custom",
-    label: "Calculator Tools",
-    desc: "EMI, BMI, GST or price calculators that bring visitors back to your website.",
-    includes: ["Calculators with instant results", "Simple charts", "Share result button"],
-    extras: ["Lead form with result", "More calculators", "PDF report download", "Embed on your website"],
-    pages: "small",
-    days: "5–7 days",
-    from: 4999,
-    tag: "Quick launch",
-    icon: "calculator",
-    art: "custom",
-  },
-  {
     id: "survey",
     group: "custom",
     label: "Feedback / Survey Form",
@@ -462,7 +448,6 @@ const TYPE_ALIASES: Record<string, string> = {
   "educational website": "school",
   "other / custom website": "webapp",
   "quiz app": "quiz",
-  "calculator tools": "calculator",
   "feedback / survey form": "survey",
   "photography gallery": "photography",
 };

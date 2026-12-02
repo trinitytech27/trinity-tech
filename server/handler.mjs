@@ -60,22 +60,21 @@ const RETIRED_PROJECTS = new Set(["yuva-shakti"]);
 
 /** Every website type we build, with a prototype or live project to show clients. */
 const DOMAINS = [
-  ["Business Website", "companies, clinics, consultants", "https://starx-live-official.vercel.app/", "live project"],
-  ["E-Commerce Website / Online Store", "online stores with cart, checkout and payments", "https://abps-books.vercel.app/", "live project"],
-  ["Booking / Appointment Website", "events, salons, clinics, slot booking", "https://ticket-x-theta.vercel.app/", "live project"],
-  ["Personal Portfolio", "developers, designers, students, professionals", "https://trinity-portfolio-demo.vercel.app", "prototype"],
-  ["Restaurant Website", "menus, online orders, table booking, QR menus", "https://trinity-restaurant-demo.vercel.app", "prototype"],
-  ["Shop / Local Store Website", "local stores with catalogue and WhatsApp orders", "https://trinity-shop-demo.vercel.app", "prototype"],
-  ["Blog / Content Website", "articles, recipes, guides, company news", "https://trinity-blog-demo.vercel.app", "prototype"],
-  ["Agency Website", "agencies and studios with case studies", "https://trinity-agency-demo.vercel.app", "prototype"],
-  ["Educational Website", "schools, coaching, online courses, academies", "https://trinity-educational-demo.vercel.app", "prototype"],
+  ["Business Website", "companies, clinics, consultants", "https://trinity-business-demo.vercel.app/#/dental", "prototype"],
+  ["E-Commerce Website / Online Store", "online stores with cart, checkout and payments", "https://trinity-ecommerce-demo.vercel.app/#/coffee", "prototype"],
+  ["Booking / Appointment Website", "events, salons, clinics, slot booking", "https://trinity-booking-demo.vercel.app/#/salon", "prototype"],
+  ["Personal Portfolio", "developers, designers, students, professionals", "https://trinity-portfolio-demo.vercel.app/#/developer", "prototype"],
+  ["Restaurant Website", "menus, online orders, table booking, QR menus", "https://trinity-restaurant-demo.vercel.app/#/biryani", "prototype"],
+  ["Shop / Local Store Website", "local stores with catalogue and WhatsApp orders", "https://trinity-shop-demo.vercel.app/#/boutique", "prototype"],
+  ["Blog / Content Website", "articles, recipes, guides, company news", "https://trinity-blog-demo.vercel.app/#/food", "prototype"],
+  ["Agency Website", "agencies and studios with case studies", "https://trinity-agency-demo.vercel.app/#/marketing", "prototype"],
+  ["Educational Website", "schools, coaching, online courses, academies", "https://trinity-educational-demo.vercel.app/#/school", "prototype"],
   ["Quiz App", "timed quizzes with scores and leaderboards", "https://trinity-quiz-demo.vercel.app", "prototype"],
-  ["Landing Page", "product, app or offer launches", "https://trinity-landing-demo.vercel.app", "prototype"],
-  ["Event / Wedding Invitation", "digital invites with RSVP and directions", "https://trinity-invitation-demo.vercel.app", "prototype"],
-  ["Calculator Tools", "EMI, BMI, GST and other calculators", "https://trinity-calculator-demo.vercel.app", "prototype"],
-  ["Feedback / Survey Form", "feedback forms with a results dashboard", "https://trinity-survey-demo.vercel.app", "prototype"],
-  ["Photography Gallery", "albums, lightbox and shoot enquiries", "https://trinity-gallery-demo.vercel.app", "prototype"],
-  ["Other / Custom Website", "dashboards, logins and custom web apps", "https://connect-starx.vercel.app/", "live project"],
+  ["Landing Page", "product, app or offer launches", "https://trinity-landing-demo.vercel.app/#/app-launch", "prototype"],
+  ["Event / Wedding Invitation", "digital invites with RSVP and directions", "https://trinity-invitation-demo.vercel.app/#/wedding", "prototype"],
+  ["Feedback / Survey Form", "feedback forms with a results dashboard", "https://trinity-survey-demo.vercel.app/#/restaurant", "prototype"],
+  ["Photography Gallery", "albums, lightbox and shoot enquiries", "https://trinity-gallery-demo.vercel.app/#/wedding", "prototype"],
+  ["Other / Custom Website", "dashboards, logins and custom web apps", "https://trinity-webapp-demo.vercel.app/#/billing", "prototype"],
 ];
 const DOMAIN_LIST_TEXT = DOMAINS.map(([label, use]) => "• " + label + " — " + use).join("\n");
 
@@ -395,7 +394,7 @@ function runIntelligentFallback(rawQ, history, _s) {
   // 10b. Prototypes / samples of each website type
   if (/prototype|sample (site|website)|demo (site|website)|example (site|website)|see an example/i.test(q)) {
     return {
-      answer: "We have a working prototype for most website types — restaurant, shop, school, blog, agency, portfolio, quiz, landing page, invitation, calculator, survey and photography gallery. Each one shows several ready-made models you can click through. Open the Work page and pick the type closest to your business.",
+      answer: "We have a working prototype for every website type — business, online store, booking, custom web app, restaurant, shop, school, blog, agency, portfolio, quiz, landing page, invitation, survey and photography gallery. Each one shows several ready-made models you can click through. Open the Work page and pick the type closest to your business.",
       mode: "FAQ guide",
       links: [
         { label: "See all prototypes", url: "/work" },
@@ -500,9 +499,16 @@ async function site(client) {
  * hide them. Add any domain the saved copy is missing (by id / category),
  * keeping every edit the admins made to the existing ones.
  */
+const REMOVED = /^(calculator|Calculator Tools)$/;
+const keep = (list, keyOf) => (Array.isArray(list) ? list.filter((x) => !REMOVED.test(String(keyOf(x)))) : list);
+
 export function withNewDomains(saved) {
   if (!saved || saved === seed) return saved;
   const out = { ...saved };
+  out.websiteCategories = keep(saved.websiteCategories, (c) => c.id);
+  out.enquiryCategories = keep(saved.enquiryCategories, (c) => c.id);
+  out.services = keep(saved.services, (c) => c.category);
+  saved = out;
   const addMissing = (list, extra, keyOf) => {
     if (!Array.isArray(list) || !Array.isArray(extra)) return list;
     const have = new Set(list.map(keyOf));
