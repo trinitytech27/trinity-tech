@@ -54,6 +54,9 @@ export default function Home({
 
       <VelocityMarquee />
 
+      {/* the tools we build with: night card → app tiles → Trinity tile */}
+      <ToolsJourney />
+
       {/* 02 — PROJECTS, one by one */}
       <ProjectQueue items={p} n="02" />
 
@@ -64,9 +67,6 @@ export default function Home({
 
       {/* 03 — WEBSITE TYPES layered stack */}
       <LayerStack n="03" />
-
-      {/* the tools we build with: night card → app tiles → Trinity tile */}
-      <ToolsJourney />
 
       {/* 04 — TEAM atom */}
       <TeamAtom n="04" />

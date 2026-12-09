@@ -237,6 +237,11 @@
     0 30px 80px -30px rgba(0, 0, 0, 0.6);
   transform: translateZ(0);
 }
+.tt-tj-warp {
+  position: absolute;
+  inset: 0;
+  filter: url(#tt-tj-warp);
+}
 .tt-tj-lens-bg {
   position: absolute;
   left: 50%;
