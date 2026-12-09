@@ -73,10 +73,10 @@ function Brand() {
   return (
     <Link to="/" className="brand" aria-label="Trinity Tech home">
       <img
-        src="/brand/mark.webp"
+        src="/brand/trinity-emblem.webp"
         alt=""
         className="brand-logo-img"
-        width={53}
+        width={58}
         height={40}
       />
       <span className="brand-copy">
@@ -586,7 +586,7 @@ export default function App() {
         <div className="tt-ws">
           <header className="tt-ws-bar">
             <span className="tt-ws-brand">
-              <img src="/brand/mark.webp" alt="" width={42} height={32} />
+              <img src="/brand/trinity-emblem.webp" alt="" width={46} height={32} />
               <span>
                 <b>Trinity Tech</b>
                 <small>Admin Workspace</small>
@@ -633,8 +633,7 @@ export default function App() {
             <span className="tt-intro-ring two" aria-hidden="true" />
             <div className="intro-mark">
               <span className="tt-intro-logo">
-                <img src="/brand/mark.webp" alt="Trinity Tech official logo" />
-                <span className="tt-intro-shine" aria-hidden="true" />
+                <img src="/brand/trinity-emblem.webp" alt="Trinity Tech official logo" width={150} height={103} />
               </span>
               <h2 aria-label="Trinity Tech">
                 {"TRINITY TECH".split("").map((c, i) => (

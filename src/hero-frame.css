@@ -102,12 +102,9 @@
   text-align: center;
 }
 .tt-hf-logo {
-  --mx: -999px;
-  --my: -999px;
-  --smear: 0;
   position: relative;
   width: min(300px, 56vw);
-  aspect-ratio: 560 / 420;
+  aspect-ratio: 645 / 418;
   margin: 0 auto;
   transform: perspective(900px) rotateY(calc(var(--px) * 14deg)) rotateX(calc(var(--py) * -10deg));
   transition: transform 0.2s linear;
@@ -138,38 +135,6 @@
   object-fit: contain;
   user-select: none;
   -webkit-user-drag: none;
-}
-.tt-hf-logo .base {
-  filter: drop-shadow(0 0 18px rgba(255, 236, 205, 0.55)) drop-shadow(0 10px 24px rgba(70, 30, 20, 0.35));
-}
-/* the smeared copy only shows in a soft circle around the cursor */
-.tt-hf-logo .smear {
-  filter: url(#tt-hf-liquid) brightness(1.7) saturate(1.15);
-  opacity: calc(0.45 + var(--smear) * 0.55);
-  -webkit-mask-image: radial-gradient(
-    circle calc(70px + var(--smear) * 90px) at var(--mx) var(--my),
-    #000 0%,
-    rgba(0, 0, 0, 0.6) 45%,
-    transparent 75%
-  );
-  mask-image: radial-gradient(
-    circle calc(70px + var(--smear) * 90px) at var(--mx) var(--my),
-    #000 0%,
-    rgba(0, 0, 0, 0.6) 45%,
-    transparent 75%
-  );
-  pointer-events: none;
-}
-/* bright glint confined to the logo's own shape */
-.tt-hf-logo .glint {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(circle 120px at var(--mx) var(--my), rgba(255, 250, 238, 0.95), transparent 70%);
-  mix-blend-mode: screen;
-  opacity: calc(0.35 + var(--smear) * 0.5);
-  -webkit-mask: url("/brand/mark-hero.webp") center / contain no-repeat;
-  mask: url("/brand/mark-hero.webp") center / contain no-repeat;
 }
 .tt-hf-tag {
   margin: clamp(14px, 2.2vh, 26px) 0 0;

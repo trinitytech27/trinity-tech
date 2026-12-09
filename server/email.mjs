@@ -58,7 +58,7 @@ function emailShell(title, preheader, content, siteUrl) {
   <div style="display:none;font-size:1px;color:#050403;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">${escape(preheader)}</div>
   <div class="wrap">
     <div style="text-align:center;margin:0 0 18px;">
-      <img src="${origin}/brand/mark.png" width="64" height="48" alt="Trinity Tech" style="display:inline-block;border:0;">
+      <img src="${origin}/brand/mark.png" width="64" height="64" alt="Trinity Tech" style="display:inline-block;border:0;">
       <div style="font-family:Georgia,'Times New Roman',serif;font-size:22px;letter-spacing:.32em;color:#ffffff;margin-top:8px;">TRINITY TECH</div>
       <div style="font-size:10.5px;letter-spacing:.42em;color:#e8a33d;margin-top:6px;">DIGITAL SOLUTIONS</div>
     </div>

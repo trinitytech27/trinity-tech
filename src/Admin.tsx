@@ -536,7 +536,7 @@ export default function Admin() {
               {navOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
             <a className="tt-adm-brand" href="/" target="_blank" rel="noreferrer" aria-label="Open the public site">
-              <img src="/brand/mark.webp" alt="" width={34} height={26} />
+              <img src="/brand/trinity-emblem.webp" alt="" width={38} height={26} />
               <span><b>Trinity Tech</b><small>Admin</small></span>
             </a>
             <h1 className="tt-adm-title">{labelOf(tab)}</h1>

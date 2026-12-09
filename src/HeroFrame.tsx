@@ -10,48 +10,31 @@ const MARQUEE = "YOUR VISION. OUR CODE. INFINITE POSSIBILITIES — ";
 
 /**
  * Home hero: a framed landscape card with the Trinity Tech mark in the centre.
- * The mark smears and glows around the cursor (a liquid displacement whose
- * strength follows pointer speed), the landscape drifts in parallax, a
+ * The mark tilts gently with the cursor, the landscape drifts in parallax, a
  * project preview card rotates through the live work, and a giant phrase
  * rolls along the bottom, speeding up with scroll.
  */
 export default function HeroFrame({ projects }: { projects: ProjectLike[] }) {
   const root = useRef<HTMLElement>(null);
   const logo = useRef<HTMLDivElement>(null);
-  const disp = useRef<SVGFEDisplacementMapElement>(null);
-  const turb = useRef<SVGFETurbulenceElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const [slide, setSlide] = useState(0);
   const [paused, setPaused] = useState(false);
 
-  // cursor-driven logo smear, tilt and landscape parallax
+  // cursor-driven logo tilt and landscape parallax
   useEffect(() => {
     const el = root.current;
     const lg = logo.current;
     if (!el || !lg) return;
     const still = prefersReducedMotion();
-    const target = { x: 0.5, y: 0.5, lx: -999, ly: -999 };
-    const cur = { x: 0.5, y: 0.5, lx: -999, ly: -999, v: 0 };
-    let last = { x: 0, y: 0, t: performance.now() };
+    const target = { x: 0.5, y: 0.5 };
+    const cur = { x: 0.5, y: 0.5 };
     let raf = 0;
-    let seed = 0;
 
     const onMove = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
       target.x = (e.clientX - r.left) / r.width;
       target.y = (e.clientY - r.top) / r.height;
-      const lr = lg.getBoundingClientRect();
-      target.lx = e.clientX - lr.left;
-      target.ly = e.clientY - lr.top;
-      const now = performance.now();
-      const dt = Math.max(16, now - last.t);
-      const speed = Math.hypot(e.clientX - last.x, e.clientY - last.y) / dt;
-      cur.v = Math.min(1, cur.v + speed * 0.35);
-      last = { x: e.clientX, y: e.clientY, t: now };
-      if (cur.lx < -900) {
-        cur.lx = target.lx;
-        cur.ly = target.ly;
-      }
     };
     const onLeave = () => {
       target.x = 0.5;
@@ -61,19 +44,8 @@ export default function HeroFrame({ projects }: { projects: ProjectLike[] }) {
     const tick = () => {
       cur.x += (target.x - cur.x) * 0.06;
       cur.y += (target.y - cur.y) * 0.06;
-      cur.lx += (target.lx - cur.lx) * 0.22;
-      cur.ly += (target.ly - cur.ly) * 0.22;
-      cur.v *= 0.94;
       el.style.setProperty("--px", (cur.x - 0.5).toFixed(4));
       el.style.setProperty("--py", (cur.y - 0.5).toFixed(4));
-      lg.style.setProperty("--mx", cur.lx.toFixed(1) + "px");
-      lg.style.setProperty("--my", cur.ly.toFixed(1) + "px");
-      lg.style.setProperty("--smear", cur.v.toFixed(3));
-      disp.current?.setAttribute("scale", (10 + cur.v * 90).toFixed(1));
-      if (cur.v > 0.02) {
-        seed = (seed + 1) % 600;
-        turb.current?.setAttribute("seed", String(Math.floor(seed / 6)));
-      }
       raf = requestAnimationFrame(tick);
     };
 
@@ -144,9 +116,7 @@ export default function HeroFrame({ projects }: { projects: ProjectLike[] }) {
 
         <div className="tt-hf-center">
           <div ref={logo} className="tt-hf-logo">
-            <img className="base" src="/brand/mark-hero.webp" alt="Trinity Tech logo" width={560} height={420} />
-            <img className="smear" src="/brand/mark-hero.webp" alt="" aria-hidden="true" />
-            <span className="glint" aria-hidden="true" />
+            <img className="base" src="/brand/trinity-logo.webp" alt="Trinity Tech logo" width={645} height={418} />
           </div>
           <p className="tt-hf-tag">Your Vision. Our Code.</p>
           <p className="tt-hf-sub">Infinite possibilities</p>
@@ -225,14 +195,6 @@ export default function HeroFrame({ projects }: { projects: ProjectLike[] }) {
         </div>
       </div>
 
-      {/* liquid smear filter for the logo */}
-      <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true" focusable="false">
-        <filter id="tt-hf-liquid" x="-30%" y="-30%" width="160%" height="160%">
-          <feTurbulence ref={turb} type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="2" seed="1" result="n" />
-          <feDisplacementMap ref={disp} in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G" />
-          <feGaussianBlur stdDeviation="3" />
-        </filter>
-      </svg>
     </section>
   );
 }

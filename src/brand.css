@@ -30,17 +30,16 @@ html {
   gap: 12px;
 }
 .brand-logo-img {
-  width: 53px !important;
+  width: 58px !important;
   height: 40px !important;
   object-fit: contain;
   border-radius: 0 !important;
   box-shadow: none !important;
-  filter: drop-shadow(0 0 10px rgba(232, 163, 61, 0.35));
-  transition: transform 0.5s var(--ease-out), filter 0.5s var(--ease-out);
+  filter: none !important;
+  transition: transform 0.5s var(--ease-out);
 }
 .brand:hover .brand-logo-img {
-  transform: rotate(-4deg) scale(1.06);
-  filter: drop-shadow(0 0 16px rgba(232, 163, 61, 0.6));
+  transform: scale(1.06);
 }
 .brand-title {
   font-family: var(--font-brand) !important;
@@ -137,11 +136,11 @@ nav a.active:not(.nav-cta-btn)::after {
 }
 .tt-pt-mark {
   width: 96px !important;
-  height: 72px !important;
+  height: 66px !important;
   object-fit: contain;
   border-radius: 0 !important;
   box-shadow: none !important;
-  filter: drop-shadow(0 0 24px rgba(232, 163, 61, 0.6));
+  filter: none !important;
 }
 .tt-pt-title {
   font-family: var(--font-brand) !important;
@@ -149,11 +148,11 @@ nav a.active:not(.nav-cta-btn)::after {
 }
 .intro img {
   width: 160px !important;
-  height: 120px !important;
+  height: 110px !important;
   object-fit: contain;
   border-radius: 0 !important;
   box-shadow: none !important;
-  filter: drop-shadow(0 0 30px rgba(232, 163, 61, 0.55));
+  filter: none !important;
 }
 .intro h2 {
   font-family: var(--font-brand) !important;
@@ -461,7 +460,10 @@ nav a.active:not(.nav-cta-btn)::after {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 24%;
+  box-sizing: border-box;
+  background: #0b0906;
   backface-visibility: hidden;
   box-shadow: 0 0 0 2px rgba(246, 198, 107, 0.35);
 }
@@ -953,9 +955,8 @@ html.tt-admin .admin-login {
   background: linear-gradient(160deg, rgba(232,163,61,.12), rgba(10,8,5,.9) 55%);
 }
 html.tt-admin .admin-login::before {
-  content: ""; display: block; width: 58px; height: 44px; margin-bottom: 14px;
-  background: url("/brand/mark.webp") center / contain no-repeat;
-  filter: drop-shadow(0 0 14px rgba(232,163,61,.45));
+  content: ""; display: block; width: 58px; height: 40px; margin-bottom: 14px;
+  background: url("/brand/trinity-emblem.webp") center / contain no-repeat;
 }
 html.tt-admin .admin-tabs {
   position: sticky; top: 76px; z-index: 5; gap: 6px; padding: 6px;
@@ -1170,7 +1171,7 @@ html.tt-admin .tt-admin-welcome h2 { display: flex; align-items: center; flex-wr
 .tt-intro-ring.two { width: 60vmin; height: 60vmin; border-color: rgba(246,210,138,.25); border-right-color: transparent; border-top-color: transparent; animation-duration: 3.4s; animation-direction: reverse; }
 .tt-intro2 .intro-mark { position: relative; display: grid; justify-items: center; text-align: center; gap: 14px; padding: 0 16px; }
 .tt-intro-logo { position: relative; display: block; overflow: hidden; animation: tt-intro-logo 1.1s cubic-bezier(.2,.8,.2,1) .2s both; }
-.tt-intro2 .tt-intro-logo img { display: block; width: clamp(90px, 16vmin, 150px); height: auto; filter: drop-shadow(0 0 24px rgba(232,163,61,.55)); }
+.tt-intro2 .tt-intro-logo img { display: block; width: clamp(90px, 16vmin, 150px); height: auto; filter: none; }
 .tt-intro-shine {
   position: absolute; inset: -20% auto -20% -60%; width: 40%;
   background: linear-gradient(100deg, transparent, rgba(255,240,200,.85), transparent);
@@ -1234,7 +1235,7 @@ html.tt-admin .tt-admin-welcome h2 { display: flex; align-items: center; flex-wr
   border-bottom: 1px solid rgba(232,163,61,.18); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
 }
 .tt-ws-brand { display: flex; align-items: center; gap: 10px; }
-.tt-ws-brand img { filter: drop-shadow(0 0 10px rgba(232,163,61,.45)); }
+.tt-ws-brand img { object-fit: contain; }
 .tt-ws-brand b { display: block; font: 700 15px/1.1 var(--font-brand, serif); letter-spacing: .14em; text-transform: uppercase; color: #fff; }
 .tt-ws-brand small { display: block; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: #e8a33d; margin-top: 3px; }
 .tt-ws-link { font-size: 13px; color: #f6d28a; text-decoration: none; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(232,163,61,.3); }
@@ -1360,7 +1361,7 @@ html.tt-admin .admin-shell.tt-adm .tt-admin-welcome { margin-bottom: 22px; }
   border: 1px solid rgba(232,163,61,.25); background: rgba(232,163,61,.06); color: #f6d28a; cursor: pointer;
 }
 .tt-adm-brand { display: flex; align-items: center; gap: 10px; width: 216px; flex: none; text-decoration: none; }
-.tt-adm-brand img { filter: drop-shadow(0 0 10px rgba(232,163,61,.45)); }
+.tt-adm-brand img { object-fit: contain; }
 .tt-adm-brand b { display: block; font: 700 14px/1.1 var(--font-brand, serif); letter-spacing: .14em; text-transform: uppercase; color: #fff; }
 .tt-adm-brand small { display: block; font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: #e8a33d; margin-top: 3px; }
 html.tt-admin .admin-shell .tt-adm-title {
