@@ -153,9 +153,6 @@ export default function HeroFrame({ projects }: { projects: ProjectLike[] }) {
               Explore Our Work
             </Link>
           </div>
-          <svg className="tt-hf-sign" viewBox="0 0 220 40" aria-hidden="true">
-            <path d="M4 28c14-18 22-20 20-6s8 4 16-6 6 14 16 6 10-10 14-2 12 2 20-4 12 6 24 2 30-6 44-2 34 4 56-4" />
-          </svg>
         </div>
 
         {current && (
