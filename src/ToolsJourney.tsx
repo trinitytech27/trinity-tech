@@ -227,10 +227,13 @@ export default function ToolsJourney() {
       };
 
       gsap.set(".tt-tj-built .tt-tj-line-in, .tt-tj-final .tt-tj-line-in", { yPercent: 115 });
-      gsap.set(".tt-tj-tools .tt-tj-line-in", { yPercent: 0 });
+      gsap.set(".tt-tj-tools .tt-tj-line-in", { yPercent: 115 });
       gsap.set(".tt-tj-tools", { autoAlpha: 0 });
       gsap.set(ship, { scale: 0.06, autoAlpha: 0.9 });
-      gsap.set(".tt-tj-tile", { y: 0, rotate: 0 });
+      // left-hand tiles wait past the left edge, right-hand tiles past the right
+      const side = (i: number) => (px(i % TILES.length) < 50 ? -1 : 1);
+      const offX = (i: number) => side(i) * window.innerWidth * 0.62;
+      gsap.set(".tt-tj-tile", { y: 0, rotate: 0, x: offX });
       gsap.set(outerIcons, { autoAlpha: 0, filter: "none" });
       gsap.set(inner, { autoAlpha: 1 });
       gsap.set(lens, { autoAlpha: 0 });
@@ -261,12 +264,19 @@ export default function ToolsJourney() {
         // "Built for brands" rises in, "that ship." grows from dots
         .to(".tt-tj-built .tt-tj-line-in", { yPercent: 0, ease: "power3.out", duration: 0.8 }, 1.1)
         .to(ship, { scale: 1, ease: "back.out(1.6)", duration: 0.55, stagger: 0.045 }, 1.55)
-        // hard cut: the line is swapped and every app tile is there at once
-        .set(".tt-tj-built", { autoAlpha: 0 }, 3.0)
-        .set(".tt-tj-tools", { autoAlpha: 1 }, 3.0)
-        .set(outerIcons, { autoAlpha: 1 }, 3.0)
-        // they hold almost still, drifting a few pixels
-        .to(".tt-tj-tile", { y: -10, duration: 1.4 }, 3.0)
+        // the line swaps through the mask
+        .to(".tt-tj-built .tt-tj-line-in", { yPercent: -115, ease: "power2.in", duration: 0.5, stagger: 0.06 }, 2.6)
+        .set(".tt-tj-tools", { autoAlpha: 1 }, 2.9)
+        .to(".tt-tj-tools .tt-tj-line-in", { yPercent: 0, ease: "power3.out", duration: 0.7, stagger: 0.08 }, 3.15)
+        // the app tiles glide in from the left and right edges,
+        .set(outerIcons, { autoAlpha: 1 }, 2.9)
+        // and never stop: they keep easing toward each other until the glass takes them
+        .to(".tt-tj-tile", {
+          x: (i: number) => -side(i) * window.innerWidth * 0.045,
+          ease: "power2.out",
+          duration: 1.6,
+          stagger: (i: number) => ((i % TILES.length) % 5) * 0.06,
+        }, 2.9)
         // they start to melt; the first line runs off like liquid
         .set(outerIcons, { filter: "url(#tt-tj-melt)" }, 4.4)
         .to(meltDisp, { attr: { scale: 20 }, ease: "power2.in", duration: 0.35 }, 4.4)
