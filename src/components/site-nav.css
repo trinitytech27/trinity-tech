@@ -1,0 +1,113 @@
+/* ==========================================================================
+   Header menu — liquid-glass pill
+   The site has global `nav` / `nav a` rules (and a mobile rule that hides
+   `<nav>`); these scoped rules keep the pill exactly as the component draws it.
+   ========================================================================== */
+.tt-lnav {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+.tt-lnav-pill {
+  display: inline-flex;
+}
+.tt-lnav-cta-short {
+  display: none;
+}
+
+.nav-wrap .tt-lnav nav.nimbus-nav {
+  display: inline-flex;
+  position: relative;
+  flex-direction: row;
+  gap: 2px;
+  width: auto;
+  margin: 0;
+  padding: 6px;
+  top: auto;
+  left: auto;
+  right: auto;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.nav-wrap .tt-lnav nav.nimbus-nav a.nimbus-item {
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--n-fg-soft);
+}
+.nav-wrap .tt-lnav nav.nimbus-nav a.nimbus-item:hover,
+.nav-wrap .tt-lnav nav.nimbus-nav a.nimbus-item[aria-current="page"] {
+  color: var(--n-fg);
+}
+.nav-wrap .tt-lnav nav.nimbus-nav a.nimbus-item::after {
+  content: none;
+}
+/* gold focus ring and a warm tint on the dark header */
+.nav-wrap .tt-lnav nav.nimbus-nav a.nimbus-item:focus-visible {
+  outline-color: #e8a33d;
+}
+.nav-wrap .tt-lnav nav.nimbus-nav[data-tone="dark"] {
+  --n-tint: rgba(40, 28, 12, 0.32);
+  --n-fg: #fff6e6;
+  --n-fg-soft: rgba(250, 238, 216, 0.66);
+}
+/* on pages outside the menu (Start a Project, Privacy…) no item holds the drop */
+.tt-lnav[data-idle] .nimbus-water,
+.tt-lnav[data-idle] .nimbus-drop {
+  opacity: 0;
+}
+
+/* icons only where the full labels no longer fit */
+@media (max-width: 1240px) {
+  .nav-wrap .tt-lnav nav.nimbus-nav a.nimbus-item {
+    padding: 0 13px;
+  }
+  .nav-wrap .tt-lnav .nimbus-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* phones and tablets: brand + call to action on the first row, pill below */
+@media (max-width: 768px) {
+  .nav-wrap {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding: 12px 0 10px;
+  }
+  .tt-lnav {
+    display: contents;
+  }
+  .tt-lnav .nav-cta-btn {
+    order: 2;
+    margin-left: auto;
+    padding: 9px 14px;
+  }
+  .tt-lnav-pill {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+}
+@media (max-width: 520px) {
+  .tt-lnav-cta-full {
+    display: none;
+  }
+  .tt-lnav-cta-short {
+    display: inline;
+  }
+}
+@media (max-width: 420px) {
+  .nav-wrap .tt-lnav nav.nimbus-nav a.nimbus-item {
+    padding: 0 11px;
+  }
+}

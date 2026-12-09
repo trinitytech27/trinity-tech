@@ -73,6 +73,8 @@ export default function PageTransition() {
         return;
       }
       if (url.origin !== window.location.origin) return;
+      // the liquid menu still needs the click to play its drop and icon animation
+      const keepBubbling = !!a.closest(".nimbus-nav");
       const current = locRef.current;
       const to = url.pathname + url.search + url.hash;
       // same page: Home / logo on the home page (or any page link to itself)
@@ -80,14 +82,14 @@ export default function PageTransition() {
       if (url.pathname === current.pathname && url.search === current.search) {
         if (url.hash) return;
         e.preventDefault();
-        e.stopPropagation();
+        if (!keepBubbling) e.stopPropagation();
         scrollToPageTop();
         return;
       }
       if (url.pathname.startsWith("/api")) return;
 
       e.preventDefault();
-      e.stopPropagation();
+      if (!keepBubbling) e.stopPropagation();
       go(to, url.pathname, e.clientX, e.clientY);
     };
 
