@@ -1,9 +1,20 @@
 /**
  * The app tiles used in the "tools you already trust" scene, drawn as SVG so
- * they stay sharp at any size: Codex, Pencil, Claude, Figma and Blocks.
+ * they stay sharp at any size: Codex, Pencil, Claude, Figma, Blocks, VS Code,
+ * GitHub, Vercel, Supabase and Tailwind CSS.
  * Each draws in a 100×100 box; the rounded tile itself is CSS (.tt-app).
  */
-export type AppId = "codex" | "pencil" | "claude" | "figma" | "blocks";
+export type AppId =
+  | "codex"
+  | "pencil"
+  | "claude"
+  | "figma"
+  | "blocks"
+  | "vscode"
+  | "github"
+  | "vercel"
+  | "supabase"
+  | "tailwind";
 
 export const APP_NAMES: Record<AppId, string> = {
   codex: "Codex",
@@ -11,6 +22,11 @@ export const APP_NAMES: Record<AppId, string> = {
   claude: "Claude",
   figma: "Figma",
   blocks: "Blocks",
+  vscode: "VS Code",
+  github: "GitHub",
+  vercel: "Vercel",
+  supabase: "Supabase",
+  tailwind: "Tailwind CSS",
 };
 
 function Codex({ uid }: { uid: string }) {
@@ -116,6 +132,73 @@ function Blocks() {
   );
 }
 
+function VSCode({ uid }: { uid: string }) {
+  const g = `tt-vscode-${uid}`;
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <linearGradient id={g} x1="20" y1="20" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#3aa8f0" />
+          <stop offset="1" stopColor="#0b66c2" />
+        </linearGradient>
+      </defs>
+      {/* the folded ribbon: a tall right panel and two arms meeting on the left */}
+      <path d="M66 19 79 25v50l-13 6L37 54 25 63l-5-3V40l5-3 12 9z" fill={`url(#${g})`} />
+      <path d="M66 35 49 50l17 15z" fill="#fff" />
+      <path d="M25 44v12l7-6z" fill="#fff" />
+      <path d="M66 19 79 25v50l-13 6z" fill="#0a5aab" opacity="0.55" />
+    </svg>
+  );
+}
+
+function GitHub() {
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="29" fill="#fff" />
+      {/* cat head with ears, and a tail curling off the chin */}
+      <path
+        d="M36 33l5 6a24 24 0 0 1 18 0l5-6 2 10c3 3 4 7 4 11 0 9-6 14-15 15v8h-10v-8c-9-1-15-6-15-15 0-4 1-8 4-11z"
+        fill="#181b20"
+      />
+      <path d="M40 69c-4 0-6-2-8-5" fill="none" stroke="#181b20" strokeWidth="4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function Vercel() {
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M50 26 76 71H24z" fill="#fff" />
+    </svg>
+  );
+}
+
+function Supabase({ uid }: { uid: string }) {
+  const g = `tt-supabase-${uid}`;
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <linearGradient id={g} x1="30" y1="20" x2="70" y2="80" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#5fe3a8" />
+          <stop offset="1" stopColor="#24a86c" />
+        </linearGradient>
+      </defs>
+      <path d="M55 17 26 57h25l-6 26 29-40H49z" fill={`url(#${g})`} />
+    </svg>
+  );
+}
+
+function Tailwind() {
+  // two stacked waves
+  const wave = "c4-8 9-12 16-12 10 0 11 7 16 9 4 1 8 0 11-3-4 8-9 12-16 12-10 0-11-7-16-9-4-1-8 0-11 3z";
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <path d={`M34 44${wave}`} fill="#22b8e8" />
+      <path d={`M18 62${wave}`} fill="#22b8e8" />
+    </svg>
+  );
+}
+
 export function AppGlyph({ app, uid }: { app: AppId; uid: string }) {
   switch (app) {
     case "codex":
@@ -126,6 +209,16 @@ export function AppGlyph({ app, uid }: { app: AppId; uid: string }) {
       return <Claude />;
     case "figma":
       return <Figma />;
+    case "vscode":
+      return <VSCode uid={uid} />;
+    case "github":
+      return <GitHub />;
+    case "vercel":
+      return <Vercel />;
+    case "supabase":
+      return <Supabase uid={uid} />;
+    case "tailwind":
+      return <Tailwind />;
     default:
       return <Blocks />;
   }

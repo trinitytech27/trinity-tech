@@ -11,16 +11,18 @@ const MOTION = "(prefers-reduced-motion: no-preference)";
    centre in % of the stage; m* are the phone positions, kept clear of the text. */
 type Tile = { app: AppId; x: number; y: number; mx: number; my: number; s: number; d: number; r: number };
 const TILES: Tile[] = [
+  // left side
   { app: "codex", x: 20.2, y: 16.5, mx: 17, my: 23, s: 1, d: 1.0, r: -6 },
-  { app: "pencil", x: 35.5, y: 19.4, mx: 48, my: 18, s: 0.8, d: 0.7, r: 5 },
-  { app: "claude", x: 78.5, y: 5.5, mx: 82, my: 21, s: 1, d: 1.25, r: 8 },
-  { app: "codex", x: 78.5, y: 27, mx: 78, my: 35, s: 1, d: 0.9, r: 4 },
-  { app: "figma", x: 93.2, y: 40, mx: 84, my: 68, s: 1, d: 1.15, r: -5 },
+  { app: "pencil", x: 35.5, y: 19.4, mx: 47, my: 28, s: 0.8, d: 0.7, r: 5 },
   { app: "blocks", x: 10.2, y: 55.5, mx: 15, my: 37, s: 0.78, d: 0.8, r: -8 },
   { app: "claude", x: 21.8, y: 54, mx: 18, my: 66, s: 1, d: 1.05, r: 6 },
-  { app: "pencil", x: 73.6, y: 59.4, mx: 58, my: 80, s: 0.8, d: 0.75, r: -4 },
-  { app: "figma", x: 32, y: 80.4, mx: 25, my: 88, s: 1, d: 1.2, r: 7 },
-  { app: "blocks", x: 79, y: 90, mx: 84, my: 92, s: 0.78, d: 0.95, r: -6 },
+  { app: "github", x: 32, y: 80.4, mx: 25, my: 88, s: 1, d: 1.2, r: 7 },
+  // right side
+  { app: "supabase", x: 78.5, y: 5.5, mx: 82, my: 21, s: 1, d: 1.25, r: 8 },
+  { app: "vscode", x: 78.5, y: 27, mx: 78, my: 35, s: 1, d: 0.9, r: 4 },
+  { app: "figma", x: 93.2, y: 40, mx: 84, my: 68, s: 1, d: 1.15, r: -5 },
+  { app: "tailwind", x: 73.6, y: 59.4, mx: 58, my: 80, s: 0.8, d: 0.75, r: -4 },
+  { app: "vercel", x: 79, y: 90, mx: 84, my: 92, s: 0.78, d: 0.95, r: -6 },
 ];
 
 /* Displacement maps for the glass lens, drawn once: a fisheye bulge that
@@ -119,14 +121,8 @@ export default function ToolsJourney() {
       const lens = q(".tt-tj-lens")[0] as HTMLElement;
       const glow = q(".tt-tj-glow")[0] as HTMLElement;
       const inner = q(".tt-tj-icons--in")[0] as HTMLElement;
-      const outerTiles = q(".tt-tj-icons:not(.tt-tj-icons--in) .tt-tj-tile") as HTMLElement[];
-      const innerTiles = q(".tt-tj-icons--in .tt-tj-tile") as HTMLElement[];
       const lensBg = q(".tt-tj-lens-bg")[0] as HTMLElement;
-      const ORDER = [3, 7, 0, 5, 9, 2, 6, 1, 8, 4];
-      const T = (i: number) => TILES[i % TILES.length];
-      const phone = () => window.innerWidth <= 700;
       const disp = el.querySelector("#tt-tj-liquid feDisplacementMap") as SVGElement;
-      const turb = el.querySelector("#tt-tj-liquid feTurbulence") as SVGElement;
       const welcome = q(".tt-tj-welcome")[0] as HTMLElement;
       const ship = q(".tt-tj-ship .tt-tj-ch") as HTMLElement[];
       const warpImgs = el.querySelectorAll("#tt-tj-warp feImage");
@@ -158,74 +154,92 @@ export default function ToolsJourney() {
       const lensState = { k: 0 };
       const clamp = gsap.utils.clamp(0, 1);
       const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-      const smooth = (t: number) => t * t * (3 - 2 * t);
+      const meltDisp = el.querySelector("#tt-tj-melt feDisplacementMap") as SVGElement;
+      const small = () => window.innerWidth <= 700;
+      const px = (i: number) => (small() ? TILES[i].mx : TILES[i].x);
+      const py = (i: number) => (small() ? TILES[i].my : TILES[i].y);
+      const outerIcons = q(".tt-tj-icons:not(.tt-tj-icons--in)")[0] as HTMLElement;
 
+      /* The glass: a tall oval almost as wide as the screen that pinches in
+         from the sides to a circle, rounds off into a squircle, then drops to
+         the app-tile size. The content under it is shrunk to stay inside the
+         glass (every icon stays in view), inflated by the bulge, twisted by
+         the twirl and split into colour fringes at the edges. */
       const drawLens = () => {
         const w = stage.clientWidth;
         const h = stage.clientHeight;
         const k = lensState.k;
-        const huge = Math.hypot(w, h) * 1.35;
-        const circle = Math.min(h * 0.94, w * 0.86);
-        const squircle = Math.min(h * 0.8, w * 0.74);
-        const tile = w < 700 ? Math.min(w * 0.58, h * 0.36) : Math.min(h * 0.43, w * 0.36);
-        let size: number, radius: number, mag: number, rot: number, blur: number, bulge: number, twirl: number;
+        const phoneView = w < 700;
+        const circle = phoneView ? Math.min(w * 0.9, h * 0.6) : Math.min(h * 1.02, w * 0.72);
+        const squircle = phoneView ? Math.min(w * 0.84, h * 0.5) : Math.min(h * 0.9, w * 0.62);
+        const tile = phoneView ? Math.min(w * 0.58, h * 0.36) : Math.min(h * 0.5, w * 0.4);
+        let lw: number, lh: number, radius: number, mag: number, rot: number, blur: number;
+        let bulge: number, twirl: number, ca: number;
         if (k <= 1) {
-          const t = smooth(clamp(k));
-          size = lerp(huge, circle, t);
+          const t = clamp(k);
+          lw = lerp(w * 0.97, circle, t);
+          lh = lerp(h * 1.32, circle, t);
           radius = 50;
-          mag = lerp(1.0, 0.8, t);
-          rot = lerp(0, 4, t);
+          mag = lerp(0.97, (circle / w) * 0.72, t);
+          rot = 0;
           blur = 0;
-          bulge = lerp(0.04, 0.3, t);
-          twirl = lerp(0, 0.05, t);
+          bulge = lerp(0.14, 0.26, t);
+          twirl = lerp(0.0, 0.06, t);
+          ca = lerp(0.004, 0.008, t);
         } else if (k <= 2) {
-          const t = smooth(k - 1);
-          size = lerp(circle, squircle, t);
+          const t = k - 1;
+          lw = lh = lerp(circle, squircle, t);
           radius = lerp(50, 33, t);
-          mag = lerp(0.8, 0.72, t);
-          rot = lerp(4, 16, t);
-          blur = lerp(0, 1, t);
-          bulge = lerp(0.3, 0.42, t);
-          twirl = lerp(0.05, 0.5, t);
+          mag = lerp((circle / w) * 0.72, (squircle / w) * 0.82, t);
+          rot = lerp(0, 8, t);
+          blur = lerp(0, 0.6, t);
+          bulge = lerp(0.26, 0.3, t);
+          twirl = lerp(0.06, 0.34, t);
+          ca = lerp(0.008, 0.011, t);
         } else {
-          const t = smooth(clamp(k - 2));
-          size = lerp(squircle, tile, t);
+          const t = clamp(k - 2);
+          lw = lh = lerp(squircle, tile, t);
           radius = lerp(33, 23, t);
-          mag = lerp(0.72, 0.62, t);
-          rot = lerp(16, 34, t);
-          blur = lerp(1, 5, t);
-          bulge = lerp(0.42, 0.32, t);
-          twirl = lerp(0.5, 0.8, t);
+          mag = lerp((squircle / w) * 0.82, (tile / w) * 1.08, t);
+          rot = lerp(8, 30, t);
+          blur = lerp(0.6, 3.5, t);
+          bulge = lerp(0.3, 0.24, t);
+          twirl = lerp(0.34, 0.95, t);
+          ca = lerp(0.011, 0.014, t);
         }
         warpDisp[0]?.setAttribute("scale", twirl.toFixed(3));
         warpDisp[1]?.setAttribute("scale", bulge.toFixed(3));
-        lens.style.setProperty("--ls", size.toFixed(1) + "px");
-        lens.style.setProperty("--lr", radius.toFixed(2) + "%");
-        glow.style.setProperty("--ls", size.toFixed(1) + "px");
-        glow.style.setProperty("--lr", radius.toFixed(2) + "%");
+        warpDisp[2]?.setAttribute("scale", ca.toFixed(4));
+        warpDisp[3]?.setAttribute("scale", (-ca).toFixed(4));
+        for (const node of [lens, glow]) {
+          node.style.setProperty("--lw", lw.toFixed(1) + "px");
+          node.style.setProperty("--lh", lh.toFixed(1) + "px");
+          node.style.setProperty("--lr", radius.toFixed(2) + "%");
+        }
         inner.style.transform = `translate(-50%, -50%) scale(${mag.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`;
-        inner.style.filter = `blur(${blur.toFixed(1)}px) saturate(${(1.2 + twirl * 0.6).toFixed(2)}) contrast(${(1 + twirl * 0.15).toFixed(2)})`;
+        inner.style.filter = `blur(${blur.toFixed(1)}px) saturate(${(1.25 + twirl * 0.5).toFixed(2)}) contrast(${(1.04 + twirl * 0.12).toFixed(2)})`;
         inner.style.width = w + "px";
         inner.style.height = h + "px";
         lensBg.style.width = w + "px";
         lensBg.style.height = h + "px";
-        lensBg.style.transform = `translate(-50%, -50%) scale(${(1 + bulge * 0.4).toFixed(4)})`;
-        lensBg.style.filter = `blur(${(blur * 0.6).toFixed(1)}px) saturate(1.3) brightness(1.12)`;
+        lensBg.style.transform = `translate(-50%, -50%) scale(${Math.max(mag * 1.25, 1).toFixed(4)})`;
+        lensBg.style.filter = `blur(${(blur * 0.6).toFixed(1)}px) saturate(1.3) brightness(1.1)`;
       };
 
-      gsap.set(".tt-tj-built .tt-tj-line-in, .tt-tj-tools .tt-tj-line-in, .tt-tj-final .tt-tj-line-in", { yPercent: 115 });
+      gsap.set(".tt-tj-built .tt-tj-line-in, .tt-tj-final .tt-tj-line-in", { yPercent: 115 });
+      gsap.set(".tt-tj-tools .tt-tj-line-in", { yPercent: 0 });
+      gsap.set(".tt-tj-tools", { autoAlpha: 0 });
       gsap.set(ship, { scale: 0.06, autoAlpha: 0.9 });
-      gsap.set(".tt-tj-tile", {
-        y: (i: number) => window.innerHeight * (0.7 + T(i).d * 0.55),
-        rotate: (i: number) => T(i).r,
-      });
-      gsap.set(".tt-tj-icons", { autoAlpha: 1 });
+      gsap.set(".tt-tj-tile", { y: 0, rotate: 0 });
+      gsap.set(outerIcons, { autoAlpha: 0, filter: "none" });
+      gsap.set(inner, { autoAlpha: 1 });
       gsap.set(lens, { autoAlpha: 0 });
       gsap.set(glow, { autoAlpha: 0 });
       gsap.set(".tt-tj-cream", { opacity: 0 });
-      gsap.set(".tt-tj-mark", { autoAlpha: 0, scale: 0.7 });
+      gsap.set(".tt-tj-mark", { autoAlpha: 0, scale: 0.85 });
       gsap.set(".tt-tj-bg-day", { opacity: 0 });
       gsap.set(disp, { attr: { scale: 0 } });
+      gsap.set(meltDisp, { attr: { scale: 0 } });
       drawLens();
 
       const tl = gsap.timeline({
@@ -233,8 +247,8 @@ export default function ToolsJourney() {
         scrollTrigger: {
           trigger: scene,
           start: "top top",
-          end: () => "+=" + window.innerHeight * 6,
-          scrub: 0.9,
+          end: () => "+=" + window.innerHeight * 5,
+          scrub: 0.7,
           pin: true,
           anticipatePin: 1,
           invalidateOnRefresh: true,
@@ -247,54 +261,51 @@ export default function ToolsJourney() {
         // "Built for brands" rises in, "that ship." grows from dots
         .to(".tt-tj-built .tt-tj-line-in", { yPercent: 0, ease: "power3.out", duration: 0.8 }, 1.1)
         .to(ship, { scale: 1, ease: "back.out(1.6)", duration: 0.55, stagger: 0.045 }, 1.55)
-        .to(".tt-tj-built .tt-tj-line-in", { yPercent: -115, ease: "power2.in", duration: 0.7, stagger: 0.08 }, 3.0)
-        // tiles scroll up from below the fold, each at its own depth (parallax),
-        // and keep climbing — slowing as the glass arrives
-        .to(".tt-tj-tile", {
-          y: 0,
-          rotate: (i: number) => T(i).r * 0.35,
-          ease: "none",
-          duration: 2.2,
-          stagger: (i: number) => ORDER[i % ORDER.length] * 0.025,
-        }, 3.2)
-        .to(".tt-tj-tools .tt-tj-line-in", { yPercent: 0, ease: "power3.out", duration: 0.8, stagger: 0.08 }, 3.9)
-        .to(".tt-tj-tile", {
-          y: (i: number) => -window.innerHeight * 0.1 * T(i).d,
-          rotate: (i: number) => T(i).r * -0.25,
-          ease: "power2.out",
-          duration: 2.6,
-        }, 5.65)
-        // liquid exit of the line
-        .set(".tt-tj-tools", { filter: "url(#tt-tj-liquid)" }, 5.5)
-        .to(disp, { attr: { scale: 46 }, ease: "power2.in", duration: 0.8 }, 5.5)
-        .to(turb, { attr: { baseFrequency: "0.012 0.06" }, duration: 0.8 }, 5.5)
-        .to(".tt-tj-tools .tt-tj-line-in", { yPercent: -60, autoAlpha: 0, ease: "power2.in", duration: 0.8, stagger: 0.06 }, 5.55)
-        // the glass lens sweeps in and gathers the tiles
-        .to(lens, { autoAlpha: 1, duration: 0.35 }, 5.8)
-        .to(lensState, { k: 1, duration: 1.0, ease: "power1.inOut", onUpdate: drawLens }, 5.8)
-        .to(outerTiles, { autoAlpha: 0, duration: 0.3 }, 6.0)
-        .to(lensState, { k: 2, duration: 0.9, ease: "power1.inOut", onUpdate: drawLens }, 6.8)
-        // inside the glass they swirl inward and swell into a blur of colour
-        .to(innerTiles, {
-          left: (i: number) => (50 + ((phone() ? T(i).mx : T(i).x) - 50) * 0.2) + "%",
-          top: (i: number) => (50 + ((phone() ? T(i).my : T(i).y) - 50) * 0.2) + "%",
-          scale: 1.55,
-          ease: "power2.inOut",
-          duration: 2.2,
-        }, 6.1)
-        .to(lensState, { k: 3, duration: 0.9, ease: "power2.inOut", onUpdate: drawLens }, 7.7)
-        // it settles as the Trinity tile
-        .to(glow, { autoAlpha: 1, duration: 0.6 }, 7.7)
-        .to(".tt-tj-cream", { opacity: 0.6, duration: 0.6 }, 8.0)
-        .to(".tt-tj-mark", { autoAlpha: 1, scale: 1, ease: "back.out(1.4)", duration: 0.6 }, 8.0)
-        .to(".tt-tj-final .tt-tj-line-in", { yPercent: 0, ease: "power3.out", duration: 0.7 }, 8.2)
+        // hard cut: the line is swapped and every app tile is there at once
+        .set(".tt-tj-built", { autoAlpha: 0 }, 3.0)
+        .set(".tt-tj-tools", { autoAlpha: 1 }, 3.0)
+        .set(outerIcons, { autoAlpha: 1 }, 3.0)
+        // they hold almost still, drifting a few pixels
+        .to(".tt-tj-tile", { y: -10, duration: 1.4 }, 3.0)
+        // they start to melt; the first line runs off like liquid
+        .set(outerIcons, { filter: "url(#tt-tj-melt)" }, 4.4)
+        .to(meltDisp, { attr: { scale: 20 }, ease: "power2.in", duration: 0.35 }, 4.4)
+        .set(".tt-tj-tools", { filter: "url(#tt-tj-liquid)" }, 4.4)
+        .to(disp, { attr: { scale: 40 }, ease: "power2.in", duration: 0.3 }, 4.4)
+        .to(".tt-tj-tools .tt-tj-line:first-child .tt-tj-line-in", { yPercent: -50, autoAlpha: 0, ease: "power2.in", duration: 0.3 }, 4.4)
+        // the glass drops over everything: a tall oval, already warping
+        .set(lens, { autoAlpha: 1 }, 4.75)
+        .set(outerIcons, { autoAlpha: 0, filter: "none" }, 4.75)
+        .set(".tt-tj-tools", { autoAlpha: 0 }, 4.75)
+        // one continuous flow: the glass pinches in from the sides, rounds off
+        // and drops to the app-tile size while the tiles on the left and the
+        // right slide toward each other, swell and twist into the final tile
+        .to(lensState, { k: 3, duration: 1.5, ease: "power1.inOut", onUpdate: drawLens }, 4.75)
+        .fromTo(
+          ".tt-tj-icons--in .tt-tj-tile",
+          { scale: 1, left: (i: number) => px(i) + "%", top: (i: number) => py(i) + "%" },
+          {
+            scale: 3.3,
+            left: (i: number) => 50 + (px(i) - 50) * 0.32 + "%",
+            top: (i: number) => 50 + (py(i) - 50) * 0.72 + "%",
+            ease: "power1.inOut",
+            duration: 1.5,
+            immediateRender: false,
+          },
+          4.75,
+        )
+        .to(glow, { autoAlpha: 1, ease: "power1.in", duration: 0.9 }, 5.35)
+        // the Trinity mark fades in over the swirl, the line comes up
+        .to(".tt-tj-mark", { autoAlpha: 1, scale: 1, ease: "power2.out", duration: 0.35 }, 6.1)
+        .to(".tt-tj-final .tt-tj-line-in", { yPercent: 0, ease: "power3.out", duration: 0.45 }, 6.15)
+        // the swirl settles into a cream tile
+        .to(".tt-tj-cream", { opacity: 1, duration: 0.5 }, 6.5)
+        .to(inner, { opacity: 0, duration: 0.5 }, 6.6)
         // night turns to day
-        .to(".tt-tj-bg-day", { opacity: 1, duration: 0.9 }, 9.2)
-        .to(".tt-tj-stars", { opacity: 0, duration: 0.6 }, 9.2)
-        .to(glow, { autoAlpha: 0, duration: 0.7 }, 9.3)
-        .to(".tt-tj-cream", { opacity: 1, duration: 0.7 }, 9.3)
-        .to(inner, { opacity: 0, duration: 0.6 }, 9.4)
-        .to({}, { duration: 0.6 }, 10.1);
+        .to(".tt-tj-bg-day", { opacity: 1, duration: 0.8 }, 7.2)
+        .to(".tt-tj-stars", { opacity: 0, duration: 0.6 }, 7.2)
+        .to(glow, { autoAlpha: 0, duration: 0.7 }, 7.4)
+        .to({}, { duration: 0.6 }, 8.0);
 
       const onResize = () => drawLens();
       window.addEventListener("resize", onResize);
@@ -407,6 +418,10 @@ export default function ToolsJourney() {
               <feTurbulence type="fractalNoise" baseFrequency="0.006 0.03" numOctaves="2" seed="7" />
               <feDisplacementMap in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G" />
             </filter>
+            <filter id="tt-tj-melt" x="-10%" y="-10%" width="120%" height="120%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="3" />
+              <feDisplacementMap in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
             <filter
               id="tt-tj-warp"
               x="0"
@@ -422,7 +437,14 @@ export default function ToolsJourney() {
               <feImage x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="bulgeRaw" />
               <feGaussianBlur in="bulgeRaw" stdDeviation="0.006" result="bulge" />
               <feDisplacementMap in="swirled" in2="bulge" scale="0" xChannelSelector="R" yChannelSelector="G" result="warped" />
-              <feGaussianBlur in="warped" stdDeviation="0.0018" />
+              <feDisplacementMap in="warped" in2="bulge" scale="0" xChannelSelector="R" yChannelSelector="G" result="outR" />
+              <feDisplacementMap in="warped" in2="bulge" scale="0" xChannelSelector="R" yChannelSelector="G" result="outB" />
+              <feColorMatrix in="outR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
+              <feColorMatrix in="warped" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g" />
+              <feColorMatrix in="outB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
+              <feComposite in="r" in2="g" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="rg" />
+              <feComposite in="rg" in2="b" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="rgb" />
+              <feGaussianBlur in="rgb" stdDeviation="0.0018" />
             </filter>
           </svg>
         </div>
