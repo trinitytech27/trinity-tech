@@ -5,9 +5,11 @@
   --px: 0;
   --py: 0;
   --cream: #f7f1e6;
+  --frame: #f8f4ea; /* sampled from the reference frame: rgb(248, 244, 234) */
   position: relative;
   padding: 14px clamp(10px, 1.2vw, 18px) 18px;
   z-index: 2;
+  background: var(--frame);
 }
 .tt-hf-card {
   position: relative;
@@ -17,9 +19,8 @@
   isolation: isolate;
   background: #c98d78;
   color: var(--cream);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.08),
-    0 30px 80px -30px rgba(0, 0, 0, 0.8);
+  /* the reference card sits flat on the cream frame: only a faint warm edge */
+  box-shadow: 0 0 0 1px rgba(120, 90, 60, 0.06);
   animation: tt-hf-in 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 @keyframes tt-hf-in {
