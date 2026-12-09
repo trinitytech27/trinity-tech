@@ -237,113 +237,20 @@ export default function HeroFrame({ projects }: { projects: ProjectLike[] }) {
   );
 }
 
-/** Painted desert-at-dusk landscape, drawn in SVG so it stays crisp and light. */
+/** Background photo for the hero card, drifting slightly with the cursor. */
 function Landscape() {
   return (
     <div className="tt-hf-land" aria-hidden="true">
-      <svg className="layer sky" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <linearGradient id="hf-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#6f4a55" />
-            <stop offset=".28" stopColor="#b97a72" />
-            <stop offset=".55" stopColor="#e3a582" />
-            <stop offset=".72" stopColor="#f2c79a" />
-            <stop offset="1" stopColor="#f6dcb8" />
-          </linearGradient>
-          <radialGradient id="hf-sun" cx=".66" cy=".6" r=".45">
-            <stop offset="0" stopColor="#fff1d2" stopOpacity=".95" />
-            <stop offset=".25" stopColor="#ffd59a" stopOpacity=".55" />
-            <stop offset="1" stopColor="#ffd59a" stopOpacity="0" />
-          </radialGradient>
-          <filter id="hf-clouds" x="0" y="0" width="100%" height="100%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.0022 0.011" numOctaves="4" seed="7" />
-            <feColorMatrix
-              type="matrix"
-              values="0 0 0 0 0.93  0 0 0 0 0.52  0 0 0 0 0.42  0 0 0 4.2 -2.35"
-            />
-          </filter>
-          <linearGradient id="hf-cloud-fade" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#fff" />
-            <stop offset=".45" stopColor="#fff" stopOpacity=".7" />
-            <stop offset=".62" stopColor="#fff" stopOpacity="0" />
-          </linearGradient>
-          <mask id="hf-cloud-mask">
-            <rect width="1600" height="900" fill="url(#hf-cloud-fade)" />
-          </mask>
-        </defs>
-        <rect width="1600" height="900" fill="url(#hf-sky)" />
-        <rect width="1600" height="900" fill="url(#hf-sun)" />
-        <rect width="1600" height="900" filter="url(#hf-clouds)" mask="url(#hf-cloud-mask)" opacity=".85" />
-      </svg>
-
-      <svg className="layer far" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <linearGradient id="hf-far" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#c99282" />
-            <stop offset="1" stopColor="#e2b9a0" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M0 610 L120 585 L210 596 L330 560 L420 575 L560 548 L640 566 L760 552 L880 570 L1000 545 L1120 566 L1240 550 L1360 572 L1480 556 L1600 574 L1600 900 L0 900Z"
-          fill="url(#hf-far)"
-          opacity=".75"
-        />
-      </svg>
-
-      <svg className="layer mid" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <linearGradient id="hf-mesa" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#efdccb" />
-            <stop offset=".45" stopColor="#c99a80" />
-            <stop offset="1" stopColor="#8f5d4b" />
-          </linearGradient>
-          <filter id="hf-rock">
-            <feTurbulence type="fractalNoise" baseFrequency="0.02 0.004" numOctaves="3" seed="3" />
-            <feDisplacementMap in="SourceGraphic" scale="14" />
-          </filter>
-        </defs>
-        <g filter="url(#hf-rock)">
-          <path
-            d="M-20 900 L-20 520 L60 470 L120 430 L170 420 L230 436 L280 470 L330 512 L360 560 L420 600 L470 640 L520 700 L560 900Z"
-            fill="url(#hf-mesa)"
-          />
-          <path d="M40 520 Q160 500 300 530" stroke="#a0553f" strokeWidth="6" fill="none" opacity=".22" />
-          <path d="M20 590 Q180 560 380 600" stroke="#b8664c" strokeWidth="8" fill="none" opacity=".2" />
-          <path
-            d="M1180 900 L1240 640 L1300 610 L1380 604 L1450 620 L1520 600 L1620 612 L1620 900Z"
-            fill="url(#hf-mesa)"
-            opacity=".7"
-          />
-        </g>
-      </svg>
-
-      <svg className="layer near" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <linearGradient id="hf-dune" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#efe3d3" />
-            <stop offset=".6" stopColor="#d4bba4" />
-            <stop offset="1" stopColor="#a98772" />
-          </linearGradient>
-          <linearGradient id="hf-dune2" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#e7d5c2" />
-            <stop offset="1" stopColor="#9c7562" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M0 720 C200 660 380 690 560 668 C760 644 900 690 1080 664 C1260 640 1420 676 1600 652 L1600 900 L0 900Z"
-          fill="url(#hf-dune)"
-        />
-        <path
-          d="M0 800 C240 752 420 790 640 770 C860 750 1040 800 1260 776 C1420 760 1520 780 1600 770 L1600 900 L0 900Z"
-          fill="url(#hf-dune2)"
-          opacity=".9"
-        />
-        <g stroke="#fff6ea" strokeOpacity=".35" fill="none" strokeWidth="2">
-          <path d="M120 740 C260 712 380 726 500 716" />
-          <path d="M700 724 C840 700 960 720 1100 702" />
-          <path d="M300 820 C460 796 600 812 760 800" />
-        </g>
-      </svg>
+      <img
+        className="layer photo"
+        src="/brand/hero-mountain.webp"
+        srcSet="/brand/hero-mountain-1000.webp 1000w, /brand/hero-mountain.webp 2000w"
+        sizes="100vw"
+        alt=""
+        width={2000}
+        height={1125}
+        decoding="async"
+      />
     </div>
   );
 }
