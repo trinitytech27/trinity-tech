@@ -111,3 +111,48 @@
     padding: 0 11px;
   }
 }
+
+/* ==========================================================================
+   Home: the header floats over the hero card instead of sitting on a black
+   bar. Only while the page is at the top; once scrolled the usual tinted
+   glass header returns so the menu stays readable over the dark sections.
+   ========================================================================== */
+html:has(.tt-hf) .scrapbook-header {
+  transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+html:has(.tt-hf):not(.is-scrolled) .scrapbook-header {
+  background: transparent !important;
+  border-bottom-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* keep the wordmark and menu crisp against the bright sky */
+html:has(.tt-hf):not(.is-scrolled) .scrapbook-header .brand {
+  filter: drop-shadow(0 1px 1.5px rgba(36, 12, 30, 0.7)) drop-shadow(0 2px 12px rgba(36, 12, 30, 0.5));
+}
+/* the glass pill keeps the dark tint it had on the old black bar */
+html:has(.tt-hf):not(.is-scrolled) .nav-wrap .tt-lnav nav.nimbus-nav {
+  background: rgba(16, 9, 20, 0.34);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+}
+html:has(.tt-hf):not(.is-scrolled) .nav-wrap .tt-lnav nav.nimbus-nav a.nimbus-item {
+  color: #f3ece0;
+  text-shadow: 0 1px 6px rgba(30, 10, 25, 0.45);
+}
+/* the bar now sits inside the hero card: keep it clear of the card's
+   rounded top edge */
+@media (min-width: 769px) {
+  html:has(.tt-hf) .nav-wrap {
+    padding-top: 12px;
+  }
+}
+@media (max-width: 768px) {
+  html:has(.tt-hf) .nav-wrap {
+    padding: 26px 24px 10px !important;
+  }
+}
+html:has(.tt-hf):not(.is-scrolled) .scrapbook-header .brand-sub {
+  color: rgba(247, 241, 230, 0.88) !important;
+}

@@ -21,6 +21,19 @@ export default function HeroFrame({ projects }: { projects: ProjectLike[] }) {
   const [slide, setSlide] = useState(0);
   const [paused, setPaused] = useState(false);
 
+  // the site header floats over the card: track its height so the card can
+  // reach up behind it while the hero content keeps its place
+  useEffect(() => {
+    const el = root.current;
+    const header = document.querySelector<HTMLElement>(".scrapbook-header");
+    if (!el || !header) return;
+    const sync = () => el.style.setProperty("--hf-nav", header.offsetHeight + "px");
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(header);
+    return () => ro.disconnect();
+  }, []);
+
   // cursor-driven logo tilt and landscape parallax
   useEffect(() => {
     const el = root.current;

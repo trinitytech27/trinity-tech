@@ -6,14 +6,19 @@
   --py: 0;
   --cream: #f7f1e6;
   --frame: #f8f4ea; /* sampled from the reference frame: rgb(248, 244, 234) */
+  /* height of the site header, which floats over the card (set from JS) */
+  --hf-nav: 85px;
   position: relative;
+  margin-top: calc(-1 * var(--hf-nav));
   padding: 14px clamp(10px, 1.2vw, 18px) 18px;
   z-index: 2;
   background: var(--frame);
 }
 .tt-hf-card {
   position: relative;
-  height: max(640px, calc(100svh - 84px - 32px));
+  /* extends up behind the transparent header; everything inside is offset
+     by the header height so it keeps its place on screen */
+  height: calc(max(640px, calc(100svh - 84px - 32px)) + var(--hf-nav));
   border-radius: clamp(16px, 1.6vw, 26px);
   overflow: hidden;
   isolation: isolate;
@@ -76,7 +81,7 @@
 /* ---------- corner badges ---------- */
 .tt-hf-badge {
   position: absolute;
-  top: clamp(16px, 2vw, 26px);
+  top: calc(var(--hf-nav) + clamp(16px, 2vw, 26px));
   left: clamp(18px, 2.2vw, 32px);
   z-index: 3;
   font-size: 11px;
@@ -95,7 +100,7 @@
 .tt-hf-center {
   position: absolute;
   left: 50%;
-  top: 8%;
+  top: calc(var(--hf-nav) + (100% - var(--hf-nav)) * 0.08);
   z-index: 3;
   width: min(640px, 92%);
   transform: translateX(-50%);
@@ -387,10 +392,10 @@ main .tt-hf h1.tt-hf-title .gold {
 }
 @media (max-width: 640px) {
   .tt-hf-card {
-    height: max(620px, calc(100svh - 70px - 28px));
+    height: calc(max(620px, calc(100svh - 70px - 28px)) + var(--hf-nav));
   }
   .tt-hf-center {
-    top: 9%;
+    top: calc(var(--hf-nav) + (100% - var(--hf-nav)) * 0.09);
   }
   .tt-hf-logo {
     width: 62vw;
