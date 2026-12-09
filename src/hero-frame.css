@@ -1,0 +1,477 @@
+/* ==========================================================================
+   Home hero — framed landscape card with the Trinity Tech mark
+   ========================================================================== */
+.tt-hf {
+  --px: 0;
+  --py: 0;
+  --cream: #f7f1e6;
+  position: relative;
+  padding: 14px clamp(10px, 1.2vw, 18px) 18px;
+  z-index: 2;
+}
+.tt-hf-card {
+  position: relative;
+  height: max(640px, calc(100svh - 84px - 32px));
+  border-radius: clamp(16px, 1.6vw, 26px);
+  overflow: hidden;
+  isolation: isolate;
+  background: #c98d78;
+  color: var(--cream);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 30px 80px -30px rgba(0, 0, 0, 0.8);
+  animation: tt-hf-in 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes tt-hf-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+    clip-path: inset(6% 6% 6% 6% round 40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0 round 0);
+  }
+}
+
+/* ---------- landscape ---------- */
+.tt-hf-land,
+.tt-hf-land .layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tt-hf-land .layer {
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  will-change: transform;
+}
+.tt-hf-land .sky {
+  transform: translate3d(calc(var(--px) * -10px), calc(var(--py) * -6px), 0);
+}
+.tt-hf-land .far {
+  transform: translate3d(calc(var(--px) * -22px), calc(var(--py) * -10px), 0);
+}
+.tt-hf-land .mid {
+  transform: translate3d(calc(var(--px) * -38px), calc(var(--py) * -14px), 0);
+}
+.tt-hf-land .near {
+  transform: translate3d(calc(var(--px) * -60px), calc(var(--py) * -20px), 0);
+}
+.tt-hf-grain {
+  position: absolute;
+  inset: 0;
+  background: url("/media/paper-grain.svg");
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+.tt-hf-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 50% 35%, transparent 55%, rgba(60, 28, 24, 0.35) 100%),
+    linear-gradient(to top, rgba(48, 24, 18, 0.62) 0%, rgba(48, 24, 18, 0.25) 28%, transparent 48%);
+}
+
+/* ---------- corner badges ---------- */
+.tt-hf-badge {
+  position: absolute;
+  top: clamp(16px, 2vw, 26px);
+  left: clamp(18px, 2.2vw, 32px);
+  z-index: 3;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cream);
+  opacity: 0.92;
+}
+.tt-hf-badge.right {
+  left: auto;
+  right: clamp(18px, 2.2vw, 32px);
+}
+
+/* ---------- centred logo ---------- */
+.tt-hf-center {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  z-index: 3;
+  width: min(640px, 92%);
+  transform: translateX(-50%);
+  text-align: center;
+}
+.tt-hf-logo {
+  --mx: -999px;
+  --my: -999px;
+  --smear: 0;
+  position: relative;
+  width: min(300px, 56vw);
+  aspect-ratio: 560 / 420;
+  margin: 0 auto;
+  transform: perspective(900px) rotateY(calc(var(--px) * 14deg)) rotateX(calc(var(--py) * -10deg));
+  transition: transform 0.2s linear;
+  animation: tt-hf-float 6s ease-in-out infinite, tt-hf-logo-in 1.4s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes tt-hf-float {
+  50% {
+    translate: 0 -8px;
+  }
+}
+@keyframes tt-hf-logo-in {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    scale: 0.86;
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    scale: 1;
+  }
+}
+.tt-hf-logo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.tt-hf-logo .base {
+  filter: drop-shadow(0 0 18px rgba(255, 236, 205, 0.55)) drop-shadow(0 10px 24px rgba(70, 30, 20, 0.35));
+}
+/* the smeared copy only shows in a soft circle around the cursor */
+.tt-hf-logo .smear {
+  filter: url(#tt-hf-liquid) brightness(1.7) saturate(1.15);
+  opacity: calc(0.45 + var(--smear) * 0.55);
+  -webkit-mask-image: radial-gradient(
+    circle calc(70px + var(--smear) * 90px) at var(--mx) var(--my),
+    #000 0%,
+    rgba(0, 0, 0, 0.6) 45%,
+    transparent 75%
+  );
+  mask-image: radial-gradient(
+    circle calc(70px + var(--smear) * 90px) at var(--mx) var(--my),
+    #000 0%,
+    rgba(0, 0, 0, 0.6) 45%,
+    transparent 75%
+  );
+  pointer-events: none;
+}
+/* bright glint confined to the logo's own shape */
+.tt-hf-logo .glint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle 120px at var(--mx) var(--my), rgba(255, 250, 238, 0.95), transparent 70%);
+  mix-blend-mode: screen;
+  opacity: calc(0.35 + var(--smear) * 0.5);
+  -webkit-mask: url("/brand/mark-hero.webp") center / contain no-repeat;
+  mask: url("/brand/mark-hero.webp") center / contain no-repeat;
+}
+.tt-hf-tag {
+  margin: clamp(14px, 2.2vh, 26px) 0 0;
+  font-size: clamp(11px, 1vw, 14px);
+  font-weight: 500;
+  letter-spacing: 0.42em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  color: var(--cream);
+  text-shadow: 0 1px 12px rgba(90, 40, 30, 0.35);
+  animation: tt-hf-rise 1s 0.7s both;
+}
+.tt-hf-sub {
+  margin: 8px 0 0;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(247, 241, 230, 0.6);
+  animation: tt-hf-rise 1s 0.85s both;
+}
+@keyframes tt-hf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* ---------- bottom-left intro ---------- */
+.tt-hf-intro {
+  position: absolute;
+  left: clamp(18px, 2.4vw, 36px);
+  bottom: clamp(120px, 17vh, 170px);
+  z-index: 4;
+  max-width: 470px;
+  animation: tt-hf-rise 1s 0.95s both;
+}
+main .tt-hf h1.tt-hf-title {
+  margin: 0 0 12px;
+  font-family: "Manrope Variable", "Manrope", system-ui, sans-serif !important;
+  font-size: clamp(36px, 4.4vw, 66px);
+  white-space: nowrap;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--cream) !important;
+  text-shadow: 0 4px 30px rgba(60, 25, 20, 0.35);
+}
+main .tt-hf h1.tt-hf-title .gold {
+  color: #f6c66b;
+}
+.tt-hf-intro p {
+  margin: 0;
+  font-size: clamp(14px, 1.05vw, 16px);
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--cream);
+  text-shadow: 0 1px 10px rgba(50, 20, 15, 0.45);
+}
+.tt-hf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.tt-hf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--cream);
+  text-decoration: none;
+  border: 1px solid rgba(247, 241, 230, 0.55);
+  background: rgba(40, 18, 14, 0.18);
+  backdrop-filter: blur(6px);
+  transition: transform 0.25s, background 0.25s, color 0.25s;
+}
+.tt-hf-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(247, 241, 230, 0.16);
+}
+.tt-hf-btn.solid {
+  background: var(--cream);
+  color: #3a1f16;
+  border-color: var(--cream);
+}
+.tt-hf-btn.solid:hover {
+  background: #fff;
+}
+.tt-hf-sign {
+  display: block;
+  width: 130px;
+  margin-top: 14px;
+}
+.tt-hf-sign path {
+  fill: none;
+  stroke: var(--cream);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 400;
+  stroke-dashoffset: 400;
+  animation: tt-hf-sign 2.2s 1.4s ease-out forwards;
+}
+@keyframes tt-hf-sign {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- bottom-right preview card ---------- */
+.tt-hf-preview {
+  position: absolute;
+  right: clamp(14px, 1.8vw, 28px);
+  bottom: clamp(110px, 16vh, 160px);
+  z-index: 4;
+  width: 230px;
+  padding: 7px 7px 9px;
+  border-radius: 10px;
+  background: var(--cream);
+  color: #3a1f16;
+  box-shadow: 0 18px 40px -16px rgba(40, 15, 10, 0.55);
+  animation: tt-hf-rise 1s 1.1s both;
+}
+.tt-hf-preview .shot {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #2a1a14;
+}
+.tt-hf-preview .shot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 0.7s, transform 4s ease-out;
+}
+.tt-hf-preview .shot img.on {
+  opacity: 1;
+  transform: scale(1);
+}
+.tt-hf-preview .open {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(247, 241, 230, 0.9);
+  color: #3a1f16;
+  opacity: 0;
+  transform: scale(0.7);
+  transition: 0.25s;
+}
+.tt-hf-preview .shot:hover .open,
+.tt-hf-preview .shot:focus-visible .open {
+  opacity: 1;
+  transform: none;
+}
+.tt-hf-preview strong {
+  display: block;
+  margin: 8px 2px 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #c0574a;
+}
+.tt-hf-preview small {
+  display: block;
+  margin: 2px 2px 0;
+  font-size: 10px;
+  color: #8a6a5c;
+}
+.tt-hf-preview .dots {
+  display: flex;
+  gap: 5px;
+  margin: 8px 2px;
+}
+.tt-hf-preview .dots button {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #d8c4b4;
+  cursor: pointer;
+  transition: width 0.3s, background 0.3s;
+}
+.tt-hf-preview .dots button[aria-selected="true"] {
+  width: 18px;
+  background: #c0574a;
+}
+.tt-hf-cta {
+  display: block;
+  padding: 8px;
+  border-radius: 5px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  background: #c95f60;
+  transition: background 0.2s;
+}
+.tt-hf-cta:hover {
+  background: #b44d4e;
+}
+
+/* ---------- giant rolling headline ---------- */
+.tt-hf-marquee {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.12em;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+  font-size: clamp(64px, 9.5vw, 150px);
+  line-height: 1;
+}
+.tt-hf-marquee .track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+.tt-hf-marquee span {
+  padding-right: 0.25em;
+  white-space: nowrap;
+  font-family: "Manrope Variable", "Manrope", system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--cream);
+}
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 900px) {
+  .tt-hf-preview {
+    display: none;
+  }
+  .tt-hf-badge.right {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .tt-hf-card {
+    height: max(620px, calc(100svh - 70px - 28px));
+  }
+  .tt-hf-center {
+    top: 9%;
+  }
+  .tt-hf-logo {
+    width: 62vw;
+  }
+  .tt-hf-tag {
+    letter-spacing: 0.3em;
+    font-size: 10px;
+  }
+  .tt-hf-sub {
+    display: none;
+  }
+  .tt-hf-intro {
+    right: 18px;
+    bottom: 84px;
+  }
+  .tt-hf-intro p {
+    font-size: 13.5px;
+  }
+  .tt-hf-btn {
+    padding: 9px 14px;
+    font-size: 13px;
+  }
+  .tt-hf-marquee {
+    font-size: 64px;
+  }
+  .tt-hf-sign {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tt-hf-card,
+  .tt-hf-logo,
+  .tt-hf-tag,
+  .tt-hf-sub,
+  .tt-hf-intro,
+  .tt-hf-preview {
+    animation: none;
+  }
+  .tt-hf-sign path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
