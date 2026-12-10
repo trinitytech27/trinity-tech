@@ -1,3 +1,4 @@
+import HeroFrame from "./HeroFrame";
 import ToolsJourney from "./ToolsJourney";
 import {
   Code,
@@ -48,8 +49,10 @@ export default function Home({
 
   return (
     <div className="tt-home">
-      {/* 01 — HERO: the night landscape where the tools we build with are
-          gathered by a glass ring into the Trinity tile */}
+      {/* 01 — HERO: framed landscape with the Trinity mark */}
+      <HeroFrame projects={p} />
+
+      {/* the tools we build with: gathered by a glass ring into the Trinity tile */}
       <ToolsJourney />
 
       {/* 02 — PROJECTS, one by one */}

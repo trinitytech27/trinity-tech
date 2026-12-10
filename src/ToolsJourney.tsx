@@ -103,21 +103,6 @@ function Icons({ inner = false }: { inner?: boolean }) {
 export default function ToolsJourney() {
   const root = useRef<HTMLElement>(null);
 
-  // the hero opens the page and reaches up behind the transparent header
-  useLayoutEffect(() => {
-    const el = root.current;
-    const header = document.querySelector<HTMLElement>(".scrapbook-header");
-    if (!el || !header) return;
-    const sync = () => el.style.setProperty("--tj-nav", header.offsetHeight + "px");
-    sync();
-    const ro = new ResizeObserver(() => {
-      sync();
-      ScrollTrigger.refresh();
-    });
-    ro.observe(header);
-    return () => ro.disconnect();
-  }, []);
-
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -295,8 +280,7 @@ export default function ToolsJourney() {
   }, []);
 
   return (
-    <section ref={root} className="tt-tj" data-section="Trinity Tech" aria-label="Trinity Tech">
-      <h1 className="tt-sr">Trinity Tech — Web Development &amp; Digital Solutions</h1>
+    <section ref={root} className="tt-tj" data-section="Tools" aria-label="Built with the tools you trust">
 
       {/* full-screen hero */}
       <div className="tt-tj-scene">
