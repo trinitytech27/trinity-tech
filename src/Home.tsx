@@ -12,7 +12,7 @@ import {
   Radar,
 } from "lucide-react";
 import { projects as seed } from "./content";
-import { Statement, VelocityMarquee } from "./ShowcaseFX";
+import { Statement } from "./ShowcaseFX";
 import { useRefreshOnLoad } from "./FX3D";
 import { BookingWave, LayerStack, ProjectQueue, SectionTag, TeamAtom } from "./Scenes";
 
@@ -52,9 +52,7 @@ export default function Home({
       {/* 01 — HERO: framed landscape with the Trinity mark */}
       <HeroFrame projects={p} />
 
-      <VelocityMarquee />
-
-      {/* the tools we build with: night card → app tiles → Trinity tile */}
+      {/* the tools we build with: gathered by a glass ring into the Trinity tile */}
       <ToolsJourney />
 
       {/* 02 — PROJECTS, one by one */}
