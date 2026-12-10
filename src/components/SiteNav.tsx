@@ -37,8 +37,10 @@ export default function SiteNav() {
       return;
     }
     clicked.current = true;
-    // the navbar handles the click synchronously; clear the flag right after
-    queueMicrotask(() => (clicked.current = false));
+    // the navbar handles the click in the same task (its bubble-phase handler);
+    // a microtask would already run between React's capture and bubble
+    // listeners, so clear the flag only once the whole click has finished
+    setTimeout(() => (clicked.current = false), 0);
   };
   const onChange = (_: number, item: LiquidNavItem) => {
     if (clicked.current) {

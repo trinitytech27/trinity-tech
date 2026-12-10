@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import { gsap, ScrollTrigger } from "./scroll";
 import { AppTile, type AppId } from "./AppIcons";
 import "./tools-journey.css";
@@ -83,8 +82,11 @@ function Icons({ inner = false }: { inner?: boolean }) {
 }
 
 /* ==========================================================================
-   TOOLS HERO — a full-screen hero on the night landscape. When it reaches
-   the top of the screen it plays one continuous ~5.4s sequence:
+   TOOLS HERO — a full-screen hero on the night landscape. It pins when it
+   reaches the top of the screen and the scroll drives one continuous
+   sequence (scrolling back up plays it in reverse):
+
+   first    the app icons glide in from the left and right round the headline
 
    0.0–0.7  icons are pulled inward at their own speeds; the headline bends
             and lets go
@@ -96,8 +98,8 @@ function Icons({ inner = false }: { inner?: boolean }) {
    2.4–4.2  hold — only the light round the tile's edge moves
    4.2–     the landscape turns from midnight blue to peach daylight
 
-   Then the page scrolls on into a cream section; the small preview card in
-   the top-right corner stays pinned through both.
+   Then the page scrolls on to Live Projects; the small preview card in the
+   top-right corner stays pinned throughout.
    ========================================================================== */
 export default function ToolsJourney() {
   const root = useRef<HTMLElement>(null);
@@ -204,57 +206,79 @@ export default function ToolsJourney() {
       el.classList.remove("is-alive");
       drawLens();
 
-      /* ---- the sequence (time-based, plays once) ---- */
+      /* ---- the sequence, scrubbed by the scroll (runs backwards on the way up) ---- */
+      const E = 1.2; // the icons' entrance comes first; everything after it is offset by E
       const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
 
-      // 0.0–0.7: pulled inward at slightly different speeds; the headline bends away
-      tl.to(".tt-tj-tile", {
-        left: (i: number) => 50 + (px(i) - 50) * 0.16 + "%",
-        top: (i: number) => 46 + (py(i) - 50) * 0.22 + "%",
-        scale: 1.15,
-        ease: "power2.in",
-        duration: (i: number) => 1.0 * TILES[i % N].d,
-      }, 0.12)
-        .set(head, { filter: "url(#tt-tj-liquid)" }, 0.15)
-        .to(bend, { attr: { scale: 34 }, ease: "power2.in", duration: 0.5 }, 0.15)
-        .to(head, { scaleY: 0.9, autoAlpha: 0, ease: "power2.in", duration: 0.5 }, 0.2)
+      // 0 → E: the icons glide in from both sides to their places round the headline
+      tl.fromTo(
+        ".tt-tj-tile",
+        {
+          x: (i: number) => {
+            const p = px(i) / 100;
+            const w = stage.clientWidth;
+            return p < 0.5 ? -(p * w + 260) : (1 - p) * w + 260;
+          },
+          y: (i: number) => (i % 2 ? 46 : -46),
+          scale: 0.82,
+        },
+        {
+          x: 0,
+          y: 0,
+          scale: 1,
+          ease: "power3.out",
+          duration: (i: number) => 0.8 + (TILES[i % N].d - 0.82) * 0.9,
+          delay: (i: number) => (i % N) * 0.025,
+        },
+        0,
+      )
 
-        // 0.7–1.4: the glass opens, takes the icons, rounds off and drops to a tile
-        .set(lens, { autoAlpha: 1 }, 0.62)
-        .to(lensState, { k: 1, duration: 0.36, ease: "power2.out", onUpdate: drawLens }, 0.62)
-        .to(lensState, { k: 2, duration: 0.2, ease: "none", onUpdate: drawLens }, 0.98)
-        .to(outer, { autoAlpha: 0, duration: 0.12 }, 1.08)
-        .to(lensState, { k: 3, duration: 0.24, ease: "power2.in", onUpdate: drawLens }, 1.18)
-        .to(glow, { autoAlpha: 1, duration: 0.5, ease: "power1.out" }, 1.25)
+        // pulled inward at slightly different speeds; the headline bends away
+        .to(".tt-tj-tile", {
+          left: (i: number) => 50 + (px(i) - 50) * 0.16 + "%",
+          top: (i: number) => 46 + (py(i) - 50) * 0.22 + "%",
+          scale: 1.15,
+          ease: "power2.in",
+          duration: (i: number) => 1.0 * TILES[i % N].d,
+        }, E + 0.12)
+        .set(head, { filter: "url(#tt-tj-liquid)" }, E + 0.15)
+        .to(bend, { attr: { scale: 34 }, ease: "power2.in", duration: 0.5 }, E + 0.15)
+        .to(head, { scaleY: 0.9, autoAlpha: 0, ease: "power2.in", duration: 0.5 }, E + 0.2)
 
-        // 1.4–2.4: mark and tagline; rainbow → milky frost; soft settle, no bounce
-        .fromTo(lens, { scale: 1.035 }, { scale: 1, duration: 0.7, ease: "power3.out" }, 1.42)
-        .to(".tt-tj-mark", { autoAlpha: 1, scale: 1, duration: 0.6, ease: "power3.out" }, 1.45)
-        .to(".tt-tj-frost", { opacity: 1, duration: 0.8, ease: "power1.inOut" }, 1.45)
-        .to(inner, { autoAlpha: 0, duration: 0.8, ease: "power1.inOut" }, 1.5)
-        .to(lensState, { ca: 0, duration: 0.8, onUpdate: drawLens }, 1.45)
-        .to(".tt-tj-tag .tt-tj-line-in", { yPercent: 0, duration: 0.7, ease: "power3.out" }, 1.75)
+        // the glass opens, takes the icons, rounds off and drops to a tile
+        .set(lens, { autoAlpha: 1 }, E + 0.62)
+        .to(lensState, { k: 1, duration: 0.36, ease: "power2.out", onUpdate: drawLens }, E + 0.62)
+        .to(lensState, { k: 2, duration: 0.2, ease: "none", onUpdate: drawLens }, E + 0.98)
+        .to(outer, { autoAlpha: 0, duration: 0.12 }, E + 1.08)
+        .to(lensState, { k: 3, duration: 0.24, ease: "power2.in", onUpdate: drawLens }, E + 1.18)
+        .to(glow, { autoAlpha: 1, duration: 0.5, ease: "power1.out" }, E + 1.25)
 
-        // 2.4–4.2: hold — only the edge light moves (CSS)
-        .call(() => el.classList.add("is-alive"), undefined, 2.4)
+        // mark and tagline; rainbow → milky frost; soft settle, no bounce
+        .fromTo(lens, { scale: 1.035 }, { scale: 1, duration: 0.7, ease: "power3.out" }, E + 1.42)
+        .to(".tt-tj-mark", { autoAlpha: 1, scale: 1, duration: 0.6, ease: "power3.out" }, E + 1.45)
+        .to(".tt-tj-frost", { opacity: 1, duration: 0.8, ease: "power1.inOut" }, E + 1.45)
+        .to(inner, { autoAlpha: 0, duration: 0.8, ease: "power1.inOut" }, E + 1.5)
+        .to(lensState, { ca: 0, duration: 0.8, onUpdate: drawLens }, E + 1.45)
+        .to(".tt-tj-tag .tt-tj-line-in", { yPercent: 0, duration: 0.7, ease: "power3.out" }, E + 1.75)
 
-        // ~4.2: midnight blue → peach daylight, same camera
-        .to(".tt-tj-bg-day", { opacity: 1, duration: 1.2, ease: "sine.inOut" }, 4.2)
-        .to(".tt-tj-stars", { opacity: 0, duration: 0.9, ease: "sine.inOut" }, 4.2);
+        // hold — only the edge light moves (CSS, switched on below)
+        // then midnight blue → peach daylight, same camera
+        .to(".tt-tj-bg-day", { opacity: 1, duration: 1.2, ease: "sine.inOut" }, E + 3.4)
+        .to(".tt-tj-stars", { opacity: 0, duration: 0.9, ease: "sine.inOut" }, E + 3.4)
+        // a short rest on the finished daylight frame before the page moves on
+        .to({}, { duration: 0.5 });
 
-      // hold the hero briefly at the top while it plays, then let the page scroll on
-      const start = () => {
-        if (tl.progress() === 0 && !tl.isActive()) tl.play();
-      };
+      const ALIVE = E + 2.4;
+      tl.eventCallback("onUpdate", () => el.classList.toggle("is-alive", tl.time() >= ALIVE));
       ScrollTrigger.create({
         trigger: scene,
         start: "top top",
-        end: () => "+=" + window.innerHeight * 0.6,
+        end: () => "+=" + window.innerHeight * 4.2,
         pin: true,
         anticipatePin: 1,
+        scrub: 0.9,
+        animation: tl,
         invalidateOnRefresh: true,
-        onEnter: start,
-        onLeave: start,
         onRefresh: drawLens,
       });
 
@@ -272,7 +296,7 @@ export default function ToolsJourney() {
 
   return (
     <section ref={root} className="tt-tj" data-section="Tools" aria-label="Built with the tools you trust">
-      {/* the small preview card, pinned through the hero and the cream section */}
+      {/* the small preview card, pinned through the hero */}
       <div className="tt-tj-rail">
         <aside className="tt-tj-card" aria-label="Start a project">
           <img
@@ -376,31 +400,6 @@ export default function ToolsJourney() {
       </div>
 
       {/* cream section revealed as the hero scrolls away */}
-      <div className="tt-tj-story">
-        <div className="tt-tj-story-in wrap">
-          <figure className="tt-tj-story-img" data-reveal>
-            <img src="/brand/scenes/team.webp" alt="The Trinity Tech team planning a build together" loading="lazy" decoding="async" />
-          </figure>
-          <div className="tt-tj-story-copy">
-            <h2 className="tt-tj-story-title" data-reveal>
-              Not another web agency.
-            </h2>
-            <p className="tt-tj-story-text" data-reveal>
-              We design in Figma and build with Claude and Codex — the same tools the best product
-              teams trust — so your site ships fast, stays fast and is fully yours. No templates. No
-              hidden fees.
-            </p>
-            <p className="tt-tj-story-note" data-reveal>
-              Let&apos;s build it together.
-            </p>
-            <div data-reveal>
-              <Link to="/project" className="tt-tj-cta">
-                Start a Project <ArrowRight size={16} />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
     </section>
   );
 }

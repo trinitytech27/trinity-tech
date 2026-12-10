@@ -113,70 +113,136 @@
 }
 
 /* ==========================================================================
-   Home: the header floats over the hero card instead of sitting on a black
-   bar. Only while the page is at the top; once scrolled the usual tinted
-   glass header returns so the menu stays readable over the dark sections.
+   Header bar — the same rose glass bar on every page and at every scroll
+   position: a rounded bar floating just inside the window edge, holding the
+   wordmark, the section badge, the mauve menu pill and the call to action.
    ========================================================================== */
-html:has(.tt-hf) .scrapbook-header {
-  transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
-}
-html:has(.tt-hf):not(.is-scrolled) .scrapbook-header {
+html .scrapbook-header {
+  --bar-inset-x: clamp(10px, 1.2vw, 18px);
+  --bar-inset-y: clamp(8px, 1vw, 14px);
   background: transparent !important;
-  border-bottom-color: transparent !important;
+  border-bottom: 0 !important;
   box-shadow: none !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
+  padding-top: var(--bar-inset-y);
+  isolation: isolate;
 }
-/* keep the wordmark and menu crisp against the bright sky */
-html:has(.tt-hf):not(.is-scrolled) .scrapbook-header .brand {
-  filter: drop-shadow(0 1px 1.5px rgba(36, 12, 30, 0.7)) drop-shadow(0 2px 12px rgba(36, 12, 30, 0.5));
+html .scrapbook-header::before {
+  content: "";
+  position: absolute;
+  inset: var(--bar-inset-y) var(--bar-inset-x) 0;
+  z-index: -1;
+  border-radius: clamp(16px, 1.6vw, 26px);
+  background:
+    radial-gradient(120% 140% at 30% -40%, rgba(255, 255, 255, 0.22), transparent 55%),
+    linear-gradient(98deg, #ec8f99 0%, #f9a0aa 22%, #fca5b0 38%, #f09fb0 55%, #e590a3 70%, #d87d90 84%, #b6627a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 rgba(120, 40, 70, 0.18),
+    0 12px 32px -14px rgba(70, 20, 50, 0.55);
 }
-/* the glass pill keeps the dark tint it had on the old black bar */
-html:has(.tt-hf):not(.is-scrolled) .nav-wrap .tt-lnav nav.nimbus-nav,
-html:has(.tt-hf):not(.is-scrolled) .nav-wrap .tt-lnav nav.nimbus-nav[data-tone="dark"] {
-  --n-tint: rgba(30, 16, 48, 0.18);
-  background: rgba(30, 16, 48, 0.32);
+html .scrapbook-header .nav-wrap {
+  width: calc(100% - 2 * var(--bar-inset-x) - clamp(24px, 3vw, 60px));
+  max-width: none;
+}
+
+/* wordmark: all white, crisp on the rose */
+html .scrapbook-header .brand {
+  filter: drop-shadow(0 1px 1.5px rgba(80, 20, 45, 0.35));
+}
+html .scrapbook-header .brand-title,
+html .scrapbook-header .brand-title .bt-a,
+html .scrapbook-header .brand-title .bt-b {
+  background-image: none !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff;
+}
+html .scrapbook-header .brand-sub {
+  color: rgba(255, 246, 240, 0.9) !important;
+}
+
+/* section badge: dark plum pill with the gold dot */
+html .scrapbook-header .tt-pill {
+  background: rgba(98, 58, 66, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f6ece4;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* menu pill: deep mauve glass */
+html .nav-wrap .tt-lnav nav.nimbus-nav,
+html .nav-wrap .tt-lnav nav.nimbus-nav[data-tone="dark"] {
+  --n-tint: rgba(96, 44, 80, 0.2);
+  --n-fg: #fff;
+  --n-fg-soft: rgba(255, 244, 248, 0.9);
+  background: rgba(104, 52, 84, 0.62);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 18px -10px rgba(60, 15, 45, 0.6);
   -webkit-backdrop-filter: blur(10px) saturate(140%);
   backdrop-filter: blur(10px) saturate(140%);
 }
-html:has(.tt-hf):not(.is-scrolled) .nav-wrap .tt-lnav nav.nimbus-nav a.nimbus-item {
-  color: #f3ece0;
-  text-shadow: 0 1px 6px rgba(30, 10, 25, 0.45);
-}
-/* the bar now sits inside the hero card: keep it clear of the card's
-   rounded top edge */
-@media (min-width: 769px) {
-  html:has(.tt-hf) .nav-wrap {
-    padding-top: 12px;
-  }
-}
-@media (max-width: 768px) {
-  html:has(.tt-hf) .nav-wrap {
-    padding: 26px 24px 10px !important;
-  }
-}
-html:has(.tt-hf):not(.is-scrolled) .scrapbook-header .brand-sub {
-  color: rgba(247, 241, 230, 0.88) !important;
+html .nav-wrap .tt-lnav nav.nimbus-nav a.nimbus-item {
+  color: #fff4f7;
 }
 
-/* Home: a restrained white / glass header instead of the gold accents */
-html:has(.tt-hf) .scrapbook-header .nav-cta-btn {
-  background: rgba(30, 16, 48, 0.32) !important;
+/* call to action: berry glass */
+html .scrapbook-header .nav-cta-btn {
+  background: rgba(168, 70, 108, 0.62) !important;
   color: #fff !important;
-  border: 1px solid rgba(255, 255, 255, 0.32) !important;
-  box-shadow: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
   -webkit-backdrop-filter: blur(10px) saturate(140%);
   backdrop-filter: blur(10px) saturate(140%);
   transition: background 0.25s, border-color 0.25s, color 0.25s;
 }
-html:has(.tt-hf) .scrapbook-header .nav-cta-btn:hover {
+html .scrapbook-header .nav-cta-btn:hover {
   background: #fff !important;
-  color: #22123a !important;
+  color: #7a2f55 !important;
   border-color: #fff !important;
   transform: none;
 }
-html:has(.tt-hf):not(.is-scrolled) .scrapbook-header .brand-title .bt-a,
-html:has(.tt-hf):not(.is-scrolled) .scrapbook-header .brand-title .bt-b {
-  background-image: none;
-  color: #fff;
+
+@media (max-width: 768px) {
+  html .scrapbook-header .nav-wrap {
+    width: calc(100% - 2 * var(--bar-inset-x)) !important;
+    padding: 12px 14px 10px !important;
+  }
+}
+
+/* ==========================================================================
+   Page transition — a glass bubble that buds from the menu bar
+   ========================================================================== */
+html .tt-pt {
+  background:
+    radial-gradient(60% 50% at 30% 22%, rgba(255, 214, 232, 0.28), transparent 60%),
+    radial-gradient(55% 45% at 78% 82%, rgba(150, 205, 255, 0.16), transparent 62%),
+    radial-gradient(80% 70% at 50% 50%, rgba(255, 160, 190, 0.18), transparent 70%),
+    linear-gradient(160deg, #2a1236 0%, #4d2050 45%, #7c3563 78%, #a8507a 100%) !important;
+}
+.tt-pt-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 201;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: transform, width, height;
+  /* thin bright rim, iridescent inner edge and a soft outer halo */
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.75),
+    inset 6px 8px 22px rgba(160, 225, 255, 0.4),
+    inset -8px -10px 26px rgba(255, 150, 210, 0.45),
+    inset 0 0 40px rgba(190, 150, 255, 0.35),
+    0 0 24px rgba(255, 170, 210, 0.35);
+  background: radial-gradient(40% 32% at 32% 26%, rgba(255, 255, 255, 0.35), transparent 70%);
+}
+html .tt-pt-kicker {
+  color: #ffd2e2;
+}
+html .tt-pt-line {
+  background: linear-gradient(90deg, transparent, #ffc2d8, #fff, #c9b6ff, transparent);
 }

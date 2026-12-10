@@ -427,3 +427,37 @@ main .tt-hf h1.tt-hf-title .gold {
     animation: none;
   }
 }
+
+/* ---------- The T as a light outline that swells under the cursor ---------- */
+/* the raster logo now only shows its TRINITY wordmark; the T above it is the
+   traced outline drawn by TOutline */
+.tt-hf-logo img.base {
+  clip-path: inset(82% 0 0 0);
+}
+.tt-to {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.tt-to path {
+  stroke: #fdf6ec;
+}
+.tt-to-line {
+  stroke-width: 3.6;
+}
+.tt-to-glow {
+  stroke-width: 9;
+  opacity: 0.22;
+  filter: blur(5px);
+}
+.tt-to-swell {
+  stroke: #fffaf2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-to-swell {
+    display: none;
+  }
+}

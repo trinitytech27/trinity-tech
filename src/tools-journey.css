@@ -4,9 +4,8 @@
 .tt-tj {
   --tj-font: "Manrope Variable", "Manrope", system-ui, sans-serif;
   --tj-purple: #3b1f6e;
-  --tj-cream: #f6efe4;
   position: relative;
-  background: var(--tj-cream);
+  background: #0d0a24;
   color: #fff;
   font-family: var(--tj-font);
   isolation: isolate;
@@ -102,8 +101,8 @@
 }
 .tt-tj-card {
   position: sticky;
-  top: 84px;
-  margin-top: 84px;
+  top: 110px;
+  margin-top: 110px;
   padding: 8px 8px 10px;
   border-radius: 14px;
   background: #fbf7f0;
@@ -151,8 +150,8 @@
     right: 10px;
   }
   .tt-tj-card {
-    top: 118px;
-    margin-top: 118px;
+    top: 146px;
+    margin-top: 146px;
     padding: 6px 6px 8px;
     border-radius: 12px;
   }
@@ -419,79 +418,6 @@
   position: absolute;
 }
 
-/* ---------- cream section ---------- */
-.tt-tj-story {
-  position: relative;
-  background: var(--tj-cream);
-  color: #2a2338;
-  padding: clamp(80px, 12vh, 140px) 0 clamp(90px, 13vh, 150px);
-}
-.tt-tj-story-in {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: clamp(28px, 5vw, 80px);
-  align-items: center;
-  padding-right: clamp(0px, 15vw, 240px);
-}
-.tt-tj-story-img {
-  margin: 0;
-  border-radius: 22px;
-  overflow: hidden;
-  box-shadow: 0 30px 70px -36px rgba(42, 22, 80, 0.55);
-}
-.tt-tj-story-img img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-}
-.tt-tj-story-title {
-  --heading: var(--tj-purple);
-  margin: 0;
-  font-family: var(--tj-font);
-  font-weight: 600;
-  font-size: clamp(30px, 3.4vw, 50px);
-  letter-spacing: -0.03em;
-  line-height: 1.08;
-  color: var(--tj-purple);
-}
-.tt-tj-story-text {
-  max-width: 520px;
-  margin: 18px 0 0;
-  font-size: clamp(15px, 1.15vw, 17px);
-  line-height: 1.65;
-  color: #4f4860;
-}
-.tt-tj-story-note {
-  margin: 18px 0 22px;
-  font-size: 15px;
-  font-weight: 600;
-  color: #2a2338;
-}
-.tt-tj-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 11px 20px;
-  border-radius: 10px;
-  background: #5b4cf0;
-  color: #fff;
-  font-weight: 600;
-  font-size: 14px;
-  text-decoration: none;
-  box-shadow: 0 10px 30px -10px rgba(91, 76, 240, 0.8);
-  transition: background 0.25s ease, transform 0.25s ease;
-}
-.tt-tj-cta:hover {
-  background: #6d5ff5;
-  transform: translateY(-1px);
-}
-@media (max-width: 860px) {
-  .tt-tj-story-in {
-    grid-template-columns: 1fr;
-    padding-right: 0;
-  }
-}
 
 /* Without motion (or before JS has run in reduced motion): the finished state */
 @media (prefers-reduced-motion: reduce) {

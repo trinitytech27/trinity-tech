@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { prefersReducedMotion } from "./scroll";
+import TOutline from "./TOutline";
 import "./hero-frame.css";
 
 type ProjectLike = { slug: string; short?: string; name: string; image: string; category: string };
@@ -130,6 +131,7 @@ export default function HeroFrame({ projects }: { projects: ProjectLike[] }) {
         <div className="tt-hf-center">
           <div ref={logo} className="tt-hf-logo">
             <img className="base" src="/brand/trinity-logo.webp" alt="Trinity Tech logo" width={645} height={418} />
+            <TOutline area={root} />
           </div>
           <p className="tt-hf-tag">Your Vision. Our Code.</p>
           <p className="tt-hf-sub">Infinite possibilities</p>
