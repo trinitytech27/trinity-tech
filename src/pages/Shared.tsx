@@ -13,8 +13,8 @@ export function EmblemCoin({ size = "md" }: { size?: "md" | "lg" }) {
         {Array.from({ length: 10 }).map((_, i) => (
           <span key={i} className="tt-coin-edge" style={{ "--d": i } as React.CSSProperties} />
         ))}
-        <img className="tt-coin-face front" src="/brand/emblem.webp" alt="" />
-        <img className="tt-coin-face back" src="/brand/emblem.webp" alt="" />
+        <img className="tt-coin-face front" src="/brand/trinity-emblem.webp" alt="" />
+        <img className="tt-coin-face back" src="/brand/trinity-emblem.webp" alt="" />
       </div>
       <span className="tt-coin-glow" />
     </div>

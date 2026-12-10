@@ -9,7 +9,6 @@ import {
 } from "react";
 import {
   Link,
-  NavLink,
   Navigate,
   Route,
   Routes,
@@ -20,7 +19,6 @@ import {
   ArrowUpRight,
   ArrowRight,
   ArrowUp,
-  Menu,
   X,
   Monitor,
   Smartphone,
@@ -40,6 +38,7 @@ import { SectionLabel } from "./FX3D";
 import { ScrollProgress, useScrollReveal, useScrollState } from "./Motion";
 import { destroySmoothScroll, initSmoothScroll, resetScroll, scrollToElement, ScrollTrigger } from "./scroll";
 import FloatingSymbols from "./FloatingSymbols";
+import SiteNav from "./components/SiteNav";
 import { ChatProvider, useChat, STARTER_QUESTIONS } from "./chat-context";
 
 const Admin = lazy(() => import("./Admin"));
@@ -74,10 +73,10 @@ function Brand() {
   return (
     <Link to="/" className="brand" aria-label="Trinity Tech home">
       <img
-        src="/brand/mark.webp"
+        src="/brand/trinity-emblem.webp"
         alt=""
         className="brand-logo-img"
-        width={53}
+        width={58}
         height={40}
       />
       <span className="brand-copy">
@@ -479,7 +478,6 @@ function NotFound() {
 
 export default function App() {
   const [site, setSite] = useState(defaults);
-  const [menu, setMenu] = useState(false);
   const [intro, setIntro] = useState(
     () =>
       location.pathname === "/" &&
@@ -549,7 +547,6 @@ export default function App() {
   }, [intro]);
 
   useEffect(() => {
-    setMenu(false);
     if (!loc.hash) {
       // Jump (not smooth-scroll) to the top when changing pages.
       resetScroll();
@@ -589,7 +586,7 @@ export default function App() {
         <div className="tt-ws">
           <header className="tt-ws-bar">
             <span className="tt-ws-brand">
-              <img src="/brand/mark.webp" alt="" width={42} height={32} />
+              <img src="/brand/trinity-emblem.webp" alt="" width={46} height={32} />
               <span>
                 <b>Trinity Tech</b>
                 <small>Admin Workspace</small>
@@ -636,8 +633,7 @@ export default function App() {
             <span className="tt-intro-ring two" aria-hidden="true" />
             <div className="intro-mark">
               <span className="tt-intro-logo">
-                <img src="/brand/mark.webp" alt="Trinity Tech official logo" />
-                <span className="tt-intro-shine" aria-hidden="true" />
+                <img src="/brand/trinity-emblem.webp" alt="Trinity Tech official logo" width={150} height={103} />
               </span>
               <h2 aria-label="Trinity Tech">
                 {"TRINITY TECH".split("").map((c, i) => (
@@ -658,27 +654,7 @@ export default function App() {
             <div className="nav-wrap">
               <Brand />
               {!isOwner && <SectionLabel />}
-              <button
-                className="menu-toggle"
-                aria-expanded={menu}
-                aria-label="Toggle navigation"
-                onClick={() => setMenu(!menu)}
-              >
-                {menu ? <X /> : <Menu />}
-              </button>
-              <nav className={menu ? "expanded" : ""}>
-                <NavLink to="/" end>
-                  Home
-                </NavLink>
-                <NavLink to="/work">Work</NavLink>
-                <NavLink to="/services">Services</NavLink>
-                <NavLink to="/about">About</NavLink>
-                <NavLink to="/contact">Contact</NavLink>
-                <NavLink to="/track">Track Project</NavLink>
-                <NavLink to="/project" className="nav-cta-btn">
-                  Start a Project <ArrowRight size={15} />
-                </NavLink>
-              </nav>
+              <SiteNav />
             </div>
           </header>
           <main id="main">

@@ -8,4 +8,4 @@ for (const f of await fs.readdir("public/media"))
       })
       .webp({ quality: 86 })
       .toFile("public/media/" + f.replace(".png", ".webp"));
-// Logo + favicons are generated from public/assets/trinity-logo.svg
+// Logo + favicons are generated from public/brand/trinity-logo.png (white Trinity lockup)

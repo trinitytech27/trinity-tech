@@ -1,0 +1,463 @@
+/* ==========================================================================
+   Home hero — framed landscape card with the Trinity Tech mark
+   ========================================================================== */
+.tt-hf {
+  --px: 0;
+  --py: 0;
+  --cream: #f7f1e6;
+  --frame: #f8f4ea; /* sampled from the reference frame: rgb(248, 244, 234) */
+  /* height of the site header, which floats over the card (set from JS) */
+  --hf-nav: 85px;
+  position: relative;
+  margin-top: calc(-1 * var(--hf-nav));
+  padding: 14px clamp(10px, 1.2vw, 18px) 18px;
+  z-index: 2;
+  background: var(--frame);
+}
+.tt-hf-card {
+  position: relative;
+  /* extends up behind the transparent header; everything inside is offset
+     by the header height so it keeps its place on screen */
+  height: calc(max(640px, calc(100svh - 84px - 32px)) + var(--hf-nav));
+  border-radius: clamp(16px, 1.6vw, 26px);
+  overflow: hidden;
+  isolation: isolate;
+  background: #6a3f8f;
+  color: var(--cream);
+  /* the reference card sits flat on the cream frame: only a faint warm edge */
+  box-shadow: 0 0 0 1px rgba(120, 90, 60, 0.06);
+  animation: tt-hf-in 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes tt-hf-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+    clip-path: inset(6% 6% 6% 6% round 40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0 round 0);
+  }
+}
+
+/* ---------- landscape ---------- */
+.tt-hf-land,
+.tt-hf-land .layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tt-hf-land .layer {
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  will-change: transform;
+}
+.tt-hf-land .photo {
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 40%;
+  transform: translate3d(calc(var(--px) * -28px), calc(var(--py) * -14px), 0);
+}
+.tt-hf-grain {
+  position: absolute;
+  inset: 0;
+  background: url("/media/paper-grain.svg");
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+.tt-hf-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 50% 35%, transparent 55%, rgba(30, 14, 46, 0.32) 100%),
+    linear-gradient(to top, rgba(26, 12, 42, 0.66) 0%, rgba(26, 12, 42, 0.28) 30%, transparent 52%);
+}
+
+/* ---------- corner badges ---------- */
+.tt-hf-badge {
+  position: absolute;
+  top: calc(var(--hf-nav) + clamp(16px, 2vw, 26px));
+  left: clamp(18px, 2.2vw, 32px);
+  z-index: 3;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #fff;
+  opacity: 0.78;
+}
+.tt-hf-badge.right {
+  left: auto;
+  right: clamp(18px, 2.2vw, 32px);
+}
+
+/* ---------- centred logo ---------- */
+.tt-hf-center {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--hf-nav) + (100% - var(--hf-nav)) * 0.08);
+  z-index: 3;
+  width: min(640px, 92%);
+  transform: translateX(-50%);
+  text-align: center;
+}
+.tt-hf-logo {
+  position: relative;
+  width: min(300px, 56vw);
+  aspect-ratio: 645 / 418;
+  margin: 0 auto;
+  transform: perspective(900px) rotateY(calc(var(--px) * 14deg)) rotateX(calc(var(--py) * -10deg));
+  transition: transform 0.2s linear;
+  animation: tt-hf-float 6s ease-in-out infinite, tt-hf-logo-in 1.4s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes tt-hf-float {
+  50% {
+    translate: 0 -8px;
+  }
+}
+@keyframes tt-hf-logo-in {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    scale: 0.86;
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    scale: 1;
+  }
+}
+.tt-hf-logo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.tt-hf-tag {
+  margin: clamp(18px, 2.8vh, 30px) 0 0;
+  font-size: clamp(11px, 0.9vw, 13px);
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 1px 10px rgba(30, 12, 44, 0.3);
+  animation: tt-hf-rise 1s 0.7s both;
+}
+.tt-hf-sub {
+  margin: 10px 0 0;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+  animation: tt-hf-rise 1s 0.85s both;
+}
+@keyframes tt-hf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* ---------- bottom-left intro ---------- */
+.tt-hf-intro {
+  position: absolute;
+  left: clamp(18px, 2.4vw, 36px);
+  bottom: clamp(120px, 17vh, 170px);
+  z-index: 4;
+  max-width: 480px;
+  animation: tt-hf-rise 1s 0.95s both;
+}
+main .tt-hf h1.tt-hf-title {
+  margin: 0 0 18px;
+  font-family: "Manrope Variable", "Manrope", system-ui, sans-serif !important;
+  font-size: clamp(40px, 5.2vw, 78px);
+  white-space: nowrap;
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  color: #fff !important;
+  text-shadow: 0 2px 24px rgba(26, 10, 40, 0.28);
+}
+/* accent by weight, not colour: a lighter, faintly lilac second word */
+main .tt-hf h1.tt-hf-title .gold {
+  font-weight: 300;
+  color: #e9e0f7;
+}
+.tt-hf-intro p {
+  margin: 0;
+  max-width: 430px;
+  font-size: clamp(14px, 1.02vw, 16px);
+  font-weight: 400;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.86);
+  text-shadow: 0 1px 10px rgba(26, 10, 40, 0.35);
+}
+.tt-hf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+.tt-hf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #fff;
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(8px);
+  transition: transform 0.25s, background 0.25s, color 0.25s, border-color 0.25s;
+}
+.tt-hf-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.7);
+}
+.tt-hf-btn.solid {
+  background: #fff;
+  color: #22123a;
+  border-color: #fff;
+}
+.tt-hf-btn.solid:hover {
+  background: #f1ebfa;
+}
+/* ---------- bottom-right preview card ---------- */
+.tt-hf-preview {
+  position: absolute;
+  right: clamp(18px, 2.4vw, 36px);
+  /* shares the headline block's baseline and side margin */
+  bottom: clamp(120px, 17vh, 170px);
+  z-index: 4;
+  width: 240px;
+  padding: 8px 8px 12px;
+  border-radius: 16px;
+  background: rgba(30, 16, 48, 0.38);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  backdrop-filter: blur(16px) saturate(130%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fff;
+  box-shadow: 0 24px 48px -24px rgba(20, 8, 36, 0.6);
+  animation: tt-hf-rise 1s 1.1s both;
+}
+.tt-hf-preview .shot {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #1c1030;
+}
+.tt-hf-preview .shot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 0.7s, transform 4s ease-out;
+}
+.tt-hf-preview .shot img.on {
+  opacity: 1;
+  transform: scale(1);
+}
+.tt-hf-preview .open {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  color: #22123a;
+  opacity: 0;
+  transform: scale(0.7);
+  transition: 0.25s;
+}
+.tt-hf-preview .shot:hover .open,
+.tt-hf-preview .shot:focus-visible .open {
+  opacity: 1;
+  transform: none;
+}
+.tt-hf-preview strong {
+  display: block;
+  margin: 12px 4px 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: #fff;
+}
+.tt-hf-preview small {
+  display: block;
+  margin: 3px 4px 0;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.62);
+}
+.tt-hf-preview .dots {
+  display: flex;
+  gap: 5px;
+  margin: 12px 4px;
+}
+.tt-hf-preview .dots button {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.32);
+  cursor: pointer;
+  transition: width 0.3s, background 0.3s;
+}
+.tt-hf-preview .dots button[aria-selected="true"] {
+  width: 18px;
+  background: #fff;
+}
+.tt-hf-cta {
+  display: block;
+  margin: 0 4px;
+  padding: 9px;
+  border-radius: 999px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #22123a;
+  text-decoration: none;
+  background: #fff;
+  transition: background 0.2s;
+}
+.tt-hf-cta:hover {
+  background: #f1ebfa;
+}
+
+/* ---------- giant rolling headline ---------- */
+.tt-hf-marquee {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.12em;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+  font-size: clamp(64px, 9.5vw, 150px);
+  line-height: 1;
+}
+.tt-hf-marquee .track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+.tt-hf-marquee span {
+  padding-right: 0.25em;
+  white-space: nowrap;
+  font-family: "Manrope Variable", "Manrope", system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 900px) {
+  .tt-hf-preview {
+    display: none;
+  }
+  .tt-hf-badge.right {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .tt-hf-card {
+    height: calc(max(620px, calc(100svh - 70px - 28px)) + var(--hf-nav));
+  }
+  .tt-hf-center {
+    top: calc(var(--hf-nav) + (100% - var(--hf-nav)) * 0.09);
+  }
+  .tt-hf-logo {
+    width: 62vw;
+  }
+  .tt-hf-tag {
+    letter-spacing: 0.3em;
+    font-size: 10px;
+  }
+  .tt-hf-sub {
+    display: none;
+  }
+  .tt-hf-intro {
+    right: 18px;
+    bottom: 84px;
+  }
+  .tt-hf-intro p {
+    font-size: 13.5px;
+  }
+  .tt-hf-btn {
+    padding: 9px 14px;
+    font-size: 13px;
+  }
+  .tt-hf-marquee {
+    font-size: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tt-hf-card,
+  .tt-hf-logo,
+  .tt-hf-tag,
+  .tt-hf-sub,
+  .tt-hf-intro,
+  .tt-hf-preview {
+    animation: none;
+  }
+}
+
+/* ---------- The T as a light outline that swells under the cursor ---------- */
+/* the raster logo now only shows its TRINITY wordmark; the T above it is the
+   traced outline drawn by TOutline */
+.tt-hf-logo img.base {
+  clip-path: inset(82% 0 0 0);
+}
+.tt-to {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.tt-to path {
+  stroke: #fdf6ec;
+}
+.tt-to-line {
+  stroke-width: 3.6;
+}
+.tt-to-glow {
+  stroke-width: 9;
+  opacity: 0.22;
+  filter: blur(5px);
+}
+.tt-to-swell {
+  stroke: #fffaf2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-to-swell {
+    display: none;
+  }
+}

@@ -1,7 +1,6 @@
-import { useRef } from "react";
-import { Link } from "react-router-dom";
+import HeroFrame from "./HeroFrame";
+import ToolsJourney from "./ToolsJourney";
 import {
-  ArrowRight,
   Code,
   Palette,
   Briefcase,
@@ -13,7 +12,7 @@ import {
   Radar,
 } from "lucide-react";
 import { projects as seed } from "./content";
-import { Statement, VelocityMarquee, useHeroParallax } from "./ShowcaseFX";
+import { Statement, VelocityMarquee } from "./ShowcaseFX";
 import { useRefreshOnLoad } from "./FX3D";
 import { BookingWave, LayerStack, ProjectQueue, SectionTag, TeamAtom } from "./Scenes";
 
@@ -42,8 +41,6 @@ export default function Home({
   site: SiteLike;
   console: React.ReactNode;
 }) {
-  const heroRef = useRef<HTMLElement>(null);
-  useHeroParallax(heroRef);
   useRefreshOnLoad();
 
   const p = site.projects
@@ -52,40 +49,13 @@ export default function Home({
 
   return (
     <div className="tt-home">
-      {/* 01 — HERO: the stars spell TRINITY TECH above this copy */}
-      <section
-        ref={heroRef}
-        className="tt-hero tt-hero-stars"
-        data-section="Trinity Tech"
-        data-stars="text"
-        aria-label="Trinity Tech"
-      >
-        <div className="wrap tt-hero-inner solo">
-          <div className="tt-hero-copy hero-enter">
-            <h1 className="tt-sr">Trinity Tech — Web Development &amp; Digital Solutions</h1>
-            <span className="tt-kicker">
-              <span className="tt-kicker-dot" /> Web Development &amp; Digital Solutions
-            </span>
-            <p className="tt-hero-tagline">
-              Your Vision. Our Code. <span className="tt-gradient-text">Infinite Possibilities.</span>
-            </p>
-            <p className="tt-hero-sub">
-              We turn ideas into fast, beautiful websites and digital products that help
-              businesses, startups and creators grow online.
-            </p>
-            <div className="tt-hero-actions">
-              <Link to="/project" className="tt-btn tt-btn-primary lg">
-                Start Your Project <ArrowRight size={18} />
-              </Link>
-              <Link to="/work" className="tt-btn tt-btn-ghost">
-                Explore Our Work
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* 01 — HERO: framed landscape with the Trinity mark */}
+      <HeroFrame projects={p} />
 
       <VelocityMarquee />
+
+      {/* the tools we build with: night card → app tiles → Trinity tile */}
+      <ToolsJourney />
 
       {/* 02 — PROJECTS, one by one */}
       <ProjectQueue items={p} n="02" />
