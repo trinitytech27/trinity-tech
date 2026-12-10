@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+
 import { gsap, ScrollTrigger } from "./scroll";
 import { AppTile, type AppId } from "./AppIcons";
 import "./tools-journey.css";
@@ -98,8 +98,7 @@ function Icons({ inner = false }: { inner?: boolean }) {
    2.4–4.2  hold — only the light round the tile's edge moves
    4.2–     the landscape turns from midnight blue to peach daylight
 
-   Then the page scrolls on to Live Projects; the small preview card in the
-   top-right corner stays pinned throughout.
+   Then the page scrolls on to Live Projects.
    ========================================================================== */
 export default function ToolsJourney() {
   const root = useRef<HTMLElement>(null);
@@ -239,41 +238,42 @@ export default function ToolsJourney() {
           top: (i: number) => 46 + (py(i) - 50) * 0.22 + "%",
           scale: 1.15,
           ease: "power2.in",
-          duration: (i: number) => 1.0 * TILES[i % N].d,
+          duration: (i: number) => 0.95 + (TILES[i % N].d - 0.82) * 0.45,
         }, E + 0.12)
         .set(head, { filter: "url(#tt-tj-liquid)" }, E + 0.15)
         .to(bend, { attr: { scale: 34 }, ease: "power2.in", duration: 0.5 }, E + 0.15)
         .to(head, { scaleY: 0.9, autoAlpha: 0, ease: "power2.in", duration: 0.5 }, E + 0.2)
 
-        // the glass opens, takes the icons, rounds off and drops to a tile
-        .set(lens, { autoAlpha: 1 }, E + 0.62)
-        .to(lensState, { k: 1, duration: 0.36, ease: "power2.out", onUpdate: drawLens }, E + 0.62)
-        .to(lensState, { k: 2, duration: 0.2, ease: "none", onUpdate: drawLens }, E + 0.98)
-        .to(outer, { autoAlpha: 0, duration: 0.12 }, E + 1.08)
-        .to(lensState, { k: 3, duration: 0.24, ease: "power2.in", onUpdate: drawLens }, E + 1.18)
-        .to(glow, { autoAlpha: 1, duration: 0.5, ease: "power1.out" }, E + 1.25)
+        // only once every icon has merged at the centre does the glass open round
+        // them; it takes them in, rounds off and drops to a tile
+        .set(lens, { autoAlpha: 1 }, E + 1.3)
+        .to(lensState, { k: 1, duration: 0.36, ease: "power2.out", onUpdate: drawLens }, E + 1.3)
+        .to(lensState, { k: 2, duration: 0.2, ease: "none", onUpdate: drawLens }, E + 1.66)
+        .to(outer, { autoAlpha: 0, duration: 0.12 }, E + 1.76)
+        .to(lensState, { k: 3, duration: 0.24, ease: "power2.in", onUpdate: drawLens }, E + 1.86)
+        .to(glow, { autoAlpha: 1, duration: 0.5, ease: "power1.out" }, E + 1.93)
 
         // mark and tagline; rainbow → milky frost; soft settle, no bounce
-        .fromTo(lens, { scale: 1.035 }, { scale: 1, duration: 0.7, ease: "power3.out" }, E + 1.42)
-        .to(".tt-tj-mark", { autoAlpha: 1, scale: 1, duration: 0.6, ease: "power3.out" }, E + 1.45)
-        .to(".tt-tj-frost", { opacity: 1, duration: 0.8, ease: "power1.inOut" }, E + 1.45)
-        .to(inner, { autoAlpha: 0, duration: 0.8, ease: "power1.inOut" }, E + 1.5)
-        .to(lensState, { ca: 0, duration: 0.8, onUpdate: drawLens }, E + 1.45)
-        .to(".tt-tj-tag .tt-tj-line-in", { yPercent: 0, duration: 0.7, ease: "power3.out" }, E + 1.75)
+        .fromTo(lens, { scale: 1.035 }, { scale: 1, duration: 0.7, ease: "power3.out" }, E + 2.1)
+        .to(".tt-tj-mark", { autoAlpha: 1, scale: 1, duration: 0.6, ease: "power3.out" }, E + 2.13)
+        .to(".tt-tj-frost", { opacity: 1, duration: 0.8, ease: "power1.inOut" }, E + 2.13)
+        .to(inner, { autoAlpha: 0, duration: 0.8, ease: "power1.inOut" }, E + 2.18)
+        .to(lensState, { ca: 0, duration: 0.8, onUpdate: drawLens }, E + 2.13)
+        .to(".tt-tj-tag .tt-tj-line-in", { yPercent: 0, duration: 0.7, ease: "power3.out" }, E + 2.43)
 
         // hold — only the edge light moves (CSS, switched on below)
         // then midnight blue → peach daylight, same camera
-        .to(".tt-tj-bg-day", { opacity: 1, duration: 1.2, ease: "sine.inOut" }, E + 3.4)
-        .to(".tt-tj-stars", { opacity: 0, duration: 0.9, ease: "sine.inOut" }, E + 3.4)
+        .to(".tt-tj-bg-day", { opacity: 1, duration: 1.2, ease: "sine.inOut" }, E + 4.08)
+        .to(".tt-tj-stars", { opacity: 0, duration: 0.9, ease: "sine.inOut" }, E + 4.08)
         // a short rest on the finished daylight frame before the page moves on
         .to({}, { duration: 0.5 });
 
-      const ALIVE = E + 2.4;
+      const ALIVE = E + 3.08;
       tl.eventCallback("onUpdate", () => el.classList.toggle("is-alive", tl.time() >= ALIVE));
       ScrollTrigger.create({
         trigger: scene,
         start: "top top",
-        end: () => "+=" + window.innerHeight * 4.2,
+        end: () => "+=" + window.innerHeight * 4.8,
         pin: true,
         anticipatePin: 1,
         scrub: 0.9,
@@ -296,23 +296,6 @@ export default function ToolsJourney() {
 
   return (
     <section ref={root} className="tt-tj" data-section="Tools" aria-label="Built with the tools you trust">
-      {/* the small preview card, pinned through the hero */}
-      <div className="tt-tj-rail">
-        <aside className="tt-tj-card" aria-label="Start a project">
-          <img
-            className="tt-tj-card-img"
-            src="/brand/hero-mountain-1000.webp"
-            alt=""
-            loading="lazy"
-            decoding="async"
-          />
-          <p className="tt-tj-card-title">Have a project in mind?</p>
-          <p className="tt-tj-card-sub">Tell us what you&apos;re building.</p>
-          <Link to="/project" className="tt-tj-card-btn">
-            Start a Project
-          </Link>
-        </aside>
-      </div>
 
       {/* full-screen hero */}
       <div className="tt-tj-scene">
