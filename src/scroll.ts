@@ -70,6 +70,9 @@ export function scrollToElement(el: HTMLElement) {
 
 export { gsap, ScrollTrigger };
 
+/** The site's Lenis instance, when smooth scrolling is on (null on touch). */
+export const getLenis = () => lenis;
+
 /** Smoothly return to the very top of the page (wizard steps, Home link). */
 export function scrollToPageTop() {
   if (lenis) lenis.scrollTo(0, { duration: 1 });

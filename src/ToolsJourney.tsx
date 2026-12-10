@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 
-import { gsap, ScrollTrigger } from "./scroll";
+import { gsap, getLenis, ScrollTrigger } from "./scroll";
 import { AppTile, type AppId } from "./AppIcons";
 import "./tools-journey.css";
 
@@ -62,7 +62,16 @@ function warpMap(kind: "bulge" | "twirl"): string {
     }
   }
   ctx.putImageData(img, 0, 0);
-  return c.toDataURL("image/png");
+  // soften once here rather than in the filter on every frame
+  const soft = document.createElement("canvas");
+  soft.width = soft.height = N;
+  const sctx = soft.getContext("2d");
+  if (!sctx) return c.toDataURL("image/png");
+  sctx.fillStyle = "rgb(128,128,128)";
+  sctx.fillRect(0, 0, N, N);
+  sctx.filter = "blur(3px)";
+  sctx.drawImage(c, 0, 0);
+  return soft.toDataURL("image/png");
 }
 
 function Icons({ inner = false }: { inner?: boolean }) {
@@ -82,24 +91,22 @@ function Icons({ inner = false }: { inner?: boolean }) {
 }
 
 /* ==========================================================================
-   TOOLS HERO — a full-screen hero on the night landscape. It pins when it
-   reaches the top of the screen and the scroll drives one continuous
-   sequence (scrolling back up plays it in reverse):
+   TOOLS SCENE — a full-screen scene on the night landscape, played one step
+   per scroll. When it reaches the top of the screen the page holds there and
+   each scroll (wheel notch, swipe or arrow key) plays exactly one step, in
+   either direction:
 
-   first    the app icons glide in from the left and right round the headline
+   welcome  "Welcome to Trinity Tech" — nothing else on screen
+   tools    the app icons fly in from the left and right round the headline
+   ring     a glass ring wider than the screen closes in from outside, gathers
+            the icons and refracts them into a circle
+   logo     the circle rounds off into the Trinity tile: mark, frost, tagline
+   day      the landscape turns from midnight blue to peach daylight
 
-   0.0–0.7  icons are pulled inward at their own speeds; the headline bends
-            and lets go
-   0.7–1.4  a glass lens opens at the centre, takes the icons in, warps them
-            round its curved edge (pink-purple rim, rainbow refraction), turns
-            from a circle into a rounded square and drops to an app tile
-   1.4–2.4  the Trinity mark appears in the tile, the tagline comes up, the
-            colour settles into milky frosted glass with a warm edge glow
-   2.4–4.2  hold — only the light round the tile's edge moves
-   4.2–     the landscape turns from midnight blue to peach daylight
-
-   Then the page scrolls on to Live Projects.
+   One more scroll past either end lets the page carry on.
    ========================================================================== */
+const STEPS = ["welcome", "tools", "ring", "logo", "day"] as const;
+
 export default function ToolsJourney() {
   const root = useRef<HTMLElement>(null);
 
@@ -114,16 +121,23 @@ export default function ToolsJourney() {
       const stage = q(".tt-tj-stage")[0] as HTMLElement;
       const lens = q(".tt-tj-lens")[0] as HTMLElement;
       const glow = q(".tt-tj-glow")[0] as HTMLElement;
+      const warp = q(".tt-tj-warp")[0] as HTMLElement;
       const inner = q(".tt-tj-icons--in")[0] as HTMLElement;
       const outer = q(".tt-tj-icons:not(.tt-tj-icons--in)")[0] as HTMLElement;
+      const outerTiles = q(".tt-tj-icons:not(.tt-tj-icons--in) .tt-tj-tile");
       const lensBg = q(".tt-tj-lens-bg")[0] as HTMLElement;
+      const welcome = q(".tt-tj-welcome")[0] as HTMLElement;
+      const hint = q(".tt-tj-hint")[0] as HTMLElement;
       const head = q(".tt-tj-head")[0] as HTMLElement;
-      const bend = el.querySelector("#tt-tj-liquid feDisplacementMap") as SVGElement;
-      const warpImgs = el.querySelectorAll("#tt-tj-warp feImage");
-      const warpDisp = el.querySelectorAll("#tt-tj-warp feDisplacementMap");
+      const full = el.querySelectorAll("#tt-tj-warp feDisplacementMap");
+      const lite = el.querySelectorAll("#tt-tj-warp-lite feDisplacementMap");
       const warpSoft = el.querySelector("#tt-tj-warp .tt-tj-soft");
-      warpImgs[0]?.setAttribute("href", warpMap("twirl"));
-      warpImgs[1]?.setAttribute("href", warpMap("bulge"));
+      const twirlMap = warpMap("twirl");
+      const bulgeMap = warpMap("bulge");
+      const fullImgs = el.querySelectorAll("#tt-tj-warp feImage");
+      fullImgs[0]?.setAttribute("href", twirlMap);
+      fullImgs[1]?.setAttribute("href", bulgeMap);
+      el.querySelector("#tt-tj-warp-lite feImage")?.setAttribute("href", bulgeMap);
 
       const small = () => window.innerWidth <= 700;
       const N = TILES.length;
@@ -134,6 +148,8 @@ export default function ToolsJourney() {
       const lensState = { k: 0, ca: 1 };
       const clamp = gsap.utils.clamp(0, 1);
       const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+      let filterNow = "";
+      let innerFilterNow = "";
 
       const drawLens = () => {
         const w = stage.clientWidth;
@@ -152,7 +168,7 @@ export default function ToolsJourney() {
           mag = 1;
           blur = 0;
           bulge = lerp(0.1, 0.34, t);
-          twirl = lerp(0, 0.04, t);
+          twirl = 0;
           ca = lerp(0.004, 0.01, t);
         } else if (k <= 2) {
           const t = k - 1;
@@ -174,12 +190,31 @@ export default function ToolsJourney() {
           ca = lerp(0.012, 0.014, t);
         }
         ca *= lensState.ca;
-        warpDisp[0]?.setAttribute("scale", twirl.toFixed(3));
-        warpDisp[1]?.setAttribute("scale", bulge.toFixed(3));
-        warpDisp[2]?.setAttribute("scale", ca.toFixed(4));
-        warpDisp[3]?.setAttribute("scale", (-ca).toFixed(4));
-        // keep the final softening at under a pixel whatever the lens size
-        warpSoft?.setAttribute("stdDeviation", (0.7 / size).toFixed(5));
+
+        // only glass you can see is refracted: past the screen edge there is
+        // nothing to draw, so the filtered layer never grows beyond it
+        const ww = Math.min(size, w * 1.1);
+        const wh = Math.min(size, h * 1.14);
+        warp.style.width = ww.toFixed(0) + "px";
+        warp.style.height = wh.toFixed(0) + "px";
+        const bx = size / ww;
+        const by = size / wh;
+
+        // while the ring is closing in, a lighter glass (bulge + colour split);
+        // the swirl joins only once it is a circle
+        const want = k < 1 ? "url(#tt-tj-warp-lite)" : "url(#tt-tj-warp)";
+        if (want !== filterNow) warp.style.filter = filterNow = want;
+        if (k < 1) {
+          lite[0]?.setAttribute("scale", (bulge * Math.min(bx, by)).toFixed(3));
+          lite[1]?.setAttribute("scale", ca.toFixed(4));
+          lite[2]?.setAttribute("scale", (-ca).toFixed(4));
+        } else {
+          full[0]?.setAttribute("scale", twirl.toFixed(3));
+          full[1]?.setAttribute("scale", bulge.toFixed(3));
+          full[2]?.setAttribute("scale", ca.toFixed(4));
+          full[3]?.setAttribute("scale", (-ca).toFixed(4));
+          warpSoft?.setAttribute("stdDeviation", (0.7 / size).toFixed(5));
+        }
         for (const node of [lens, glow]) {
           node.style.setProperty("--lw", size.toFixed(1) + "px");
           node.style.setProperty("--lh", size.toFixed(1) + "px");
@@ -188,17 +223,20 @@ export default function ToolsJourney() {
         inner.style.width = w + "px";
         inner.style.height = h + "px";
         inner.style.transform = `translate(-50%, -50%) scale(${mag.toFixed(4)})`;
-        inner.style.filter = `blur(${blur.toFixed(1)}px) saturate(${(1.2 + twirl * 0.5).toFixed(2)})`;
+        const f = k <= 1 ? "none" : `blur(${blur.toFixed(1)}px) saturate(${(1.2 + twirl * 0.5).toFixed(2)})`;
+        if (f !== innerFilterNow) inner.style.filter = innerFilterNow = f;
         lensBg.style.width = w + "px";
         lensBg.style.height = h + "px";
         lensBg.style.transform = `translate(-50%, -50%) scale(${(mag * 1.04).toFixed(4)})`;
       };
 
-      /* ---- opening state ---- */
+      /* ---- opening state: only the welcome ---- */
       gsap.set(outer, { autoAlpha: 1 });
       gsap.set(inner, { autoAlpha: 1 });
-      gsap.set(".tt-tj-tile", { x: 0, y: 0, scale: 1 });
-      gsap.set(head, { autoAlpha: 1, scaleY: 1, filter: "none" });
+      gsap.set(".tt-tj-tile", { x: 0, y: 0, scale: 1, rotation: 0 });
+      gsap.set(welcome, { autoAlpha: 1, y: 0 });
+      gsap.set(hint, { autoAlpha: 1 });
+      gsap.set(head, { autoAlpha: 0, yPercent: -50, y: 40, scaleY: 1 });
       gsap.set(".tt-tj-tag .tt-tj-line-in", { yPercent: 110 });
       gsap.set(lens, { autoAlpha: 0, scale: 1 });
       gsap.set(glow, { autoAlpha: 0 });
@@ -206,71 +244,237 @@ export default function ToolsJourney() {
       gsap.set(".tt-tj-mark", { autoAlpha: 0, scale: 0.94 });
       gsap.set(".tt-tj-bg-day", { opacity: 0 });
       gsap.set(".tt-tj-stars", { opacity: 0.8 });
-      gsap.set(bend, { attr: { scale: 0 } });
       el.classList.remove("is-alive");
       drawLens();
 
-      /* ---- the sequence, scrubbed by the scroll (runs backwards on the way up) ---- */
-      // opens on the icons already scattered round the headline; nothing flies in
+      /* ---- the sequence; each step is played to its label ---- */
       const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
-      const R0 = 0.15; // the ring appears
-      const R1 = 1.25; // ...and has closed in to a circle round the gathered icons
+      tl.addLabel("welcome", 0);
 
-      // a glass ring, wider than the screen, closes in from outside: everything
-      // now seen through it is refracted, and it gathers the icons as it tightens
+      // 1 — the welcome lifts away; the icons fly in from both sides
+      tl.to(welcome, { autoAlpha: 0, y: -50, duration: 0.5, ease: "power2.in" }, 0)
+        .to(hint, { autoAlpha: 0, duration: 0.3 }, 0)
+        .to(head, { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.4);
+      outerTiles.forEach((tile, i) => {
+        const left = px(i) < 50;
+        tl.fromTo(
+          tile,
+          {
+            x: () => {
+              const w = stage.clientWidth;
+              return left ? -((px(i) / 100) * w + w * 0.16) : ((100 - px(i)) / 100) * w + w * 0.16;
+            },
+            rotation: left ? -14 : 14,
+            autoAlpha: 0,
+          },
+          {
+            x: 0,
+            rotation: 0,
+            autoAlpha: 1,
+            duration: 0.75,
+            ease: "power3.out",
+            immediateRender: true,
+          },
+          0.12 + (TILES[i].d - 0.82) * 0.5,
+        );
+      });
+      tl.addLabel("tools", 1.1);
+
+      // 2 — a glass ring wider than the screen closes in from outside and
+      // gathers the icons; the headline lets go as the glass passes over it
+      const R0 = 1.1;
+      const R1 = 2.3;
       tl.set(lens, { autoAlpha: 1 }, R0)
         .to(outer, { autoAlpha: 0, duration: 0.12 }, R0)
         .to(lensState, { k: 1, duration: R1 - R0, ease: "power2.inOut", onUpdate: drawLens }, R0)
         .to(".tt-tj-tile", {
-          left: (i: number) => 50 + (px(i) - 50) * 0.16 + "%",
-          top: (i: number) => 46 + (py(i) - 50) * 0.22 + "%",
+          x: (i: number) => ((50 - px(i)) * 0.84 * stage.clientWidth) / 100,
+          y: (i: number) => ((35 - 0.78 * py(i)) * stage.clientHeight) / 100,
           scale: 1.15,
           ease: "power2.inOut",
           duration: (i: number) => (R1 - R0 - 0.08) * (0.9 + (TILES[i % N].d - 0.82) * 0.28),
         }, R0 + 0.06)
-        // the headline bends and lets go as the glass passes over it
-        .set(head, { filter: "url(#tt-tj-liquid)" }, R0)
-        .to(bend, { attr: { scale: 34 }, ease: "power2.in", duration: 0.5 }, R0)
-        .to(head, { scaleY: 0.9, autoAlpha: 0, ease: "power2.in", duration: 0.5 }, R0 + 0.05)
+        .to(head, { scaleY: 0.9, autoAlpha: 0, duration: 0.5, ease: "power2.in" }, R0 + 0.05);
+      tl.addLabel("ring", R1);
 
-        // the circle rounds off into a squircle and drops to an app tile
-        .to(lensState, { k: 2, duration: 0.3, ease: "none", onUpdate: drawLens }, R1)
+      // 3 — the circle rounds off into a squircle and drops to the Trinity tile
+      tl.to(lensState, { k: 2, duration: 0.3, ease: "none", onUpdate: drawLens }, R1)
         .to(lensState, { k: 3, duration: 0.3, ease: "power2.in", onUpdate: drawLens }, R1 + 0.3)
         .to(glow, { autoAlpha: 1, duration: 0.5, ease: "power1.out" }, R1 + 0.35)
+        .fromTo(lens, { scale: 1.035 }, { scale: 1, duration: 0.6, ease: "power3.out" }, R1 + 0.6)
+        .to(".tt-tj-mark", { autoAlpha: 1, scale: 1, duration: 0.55, ease: "power3.out" }, R1 + 0.6)
+        .to(".tt-tj-frost", { opacity: 1, duration: 0.6, ease: "power1.inOut" }, R1 + 0.6)
+        .to(inner, { autoAlpha: 0, duration: 0.6, ease: "power1.inOut" }, R1 + 0.65)
+        .to(lensState, { ca: 0, duration: 0.6, onUpdate: drawLens }, R1 + 0.6)
+        .to(".tt-tj-tag .tt-tj-line-in", { yPercent: 0, duration: 0.6, ease: "power3.out" }, R1 + 0.8);
+      const LOGO = R1 + 1.45;
+      tl.addLabel("logo", LOGO);
 
-        // mark and tagline; rainbow → milky frost; soft settle, no bounce
-        .fromTo(lens, { scale: 1.035 }, { scale: 1, duration: 0.7, ease: "power3.out" }, R1 + 0.6)
-        .to(".tt-tj-mark", { autoAlpha: 1, scale: 1, duration: 0.6, ease: "power3.out" }, R1 + 0.63)
-        .to(".tt-tj-frost", { opacity: 1, duration: 0.8, ease: "power1.inOut" }, R1 + 0.63)
-        .to(inner, { autoAlpha: 0, duration: 0.8, ease: "power1.inOut" }, R1 + 0.68)
-        .to(lensState, { ca: 0, duration: 0.8, onUpdate: drawLens }, R1 + 0.63)
-        .to(".tt-tj-tag .tt-tj-line-in", { yPercent: 0, duration: 0.7, ease: "power3.out" }, R1 + 0.93)
+      // 4 — midnight blue → peach daylight, same camera
+      tl.to(".tt-tj-bg-day", { opacity: 1, duration: 1.1, ease: "sine.inOut" }, LOGO)
+        .to(".tt-tj-stars", { opacity: 0, duration: 0.8, ease: "sine.inOut" }, LOGO);
+      tl.addLabel("day", LOGO + 1.1);
 
-        // hold — only the edge light moves (CSS, switched on below)
-        // then midnight blue → peach daylight, same camera
-        .to(".tt-tj-bg-day", { opacity: 1, duration: 1.2, ease: "sine.inOut" }, R1 + 2.4)
-        .to(".tt-tj-stars", { opacity: 0, duration: 0.9, ease: "sine.inOut" }, R1 + 2.4)
-        // a short rest on the finished daylight frame before the page moves on
-        .to({}, { duration: 0.5 });
-
-      const ALIVE = R1 + 1.5;
+      const ALIVE = R1 + 1.1;
       tl.eventCallback("onUpdate", () => el.classList.toggle("is-alive", tl.time() >= ALIVE));
-      ScrollTrigger.create({
+
+      /* ---- one step per scroll ---- */
+      const html = document.documentElement;
+      const last = STEPS.length - 1;
+      let idx = 0;
+      let locked = false;
+      let busy = false;
+      // a gesture is one burst of wheel events (a flick and its momentum) or
+      // one touch: each gesture may play one step, however long it lasts
+      let gesture = 0;
+      let used = 0;
+      let lastWheel = -1e9;
+      const onWheelRaw = (e: WheelEvent) => {
+        if (e.timeStamp - lastWheel > 260) gesture++;
+        lastWheel = e.timeStamp;
+      };
+      const onTouchRaw = () => {
+        gesture++;
+      };
+      window.addEventListener("wheel", onWheelRaw, { capture: true, passive: true });
+      window.addEventListener("touchstart", onTouchRaw, { capture: true, passive: true });
+      let playing: gsap.core.Tween | null = null;
+
+      const stepTo = (n: number) => {
+        const from = tl.time();
+        const to = tl.labels[STEPS[n]];
+        idx = n;
+        busy = true;
+        playing?.kill();
+        playing = tl.tweenTo(to, {
+          duration: gsap.utils.clamp(0.85, 1.35, Math.abs(to - from) * 0.95),
+          ease: "power1.inOut",
+          onComplete: () => {
+            busy = false;
+          },
+        });
+      };
+
+      const scrollTo = (y: number, smooth: boolean) => {
+        const lenis = getLenis();
+        if (lenis) lenis.scrollTo(y, smooth ? { duration: 0.45, force: true, lock: true } : { immediate: true, force: true });
+        else window.scrollTo(0, y);
+      };
+
+      const lock = (n: number) => {
+        if (locked) return;
+        locked = true;
+        idx = n;
+        used = gesture; // the scroll that brought the page here is not a step
+        html.classList.add("tt-tj-locked");
+        if (getLenis()) getLenis()?.stop();
+        else html.classList.add("tt-tj-hold");
+        scrollTo(st.start, false);
+        observer.enable();
+        window.addEventListener("keydown", onKey);
+      };
+
+      const release = (dir: 1 | -1) => {
+        locked = false;
+        observer.disable();
+        window.removeEventListener("keydown", onKey);
+        html.classList.remove("tt-tj-locked", "tt-tj-hold");
+        const lenis = getLenis();
+        lenis?.start();
+        // carry on the way the visitor was going
+        const y = st.start + dir * window.innerHeight * 0.55;
+        if (lenis) lenis.scrollTo(y, { duration: 1 });
+        else window.scrollTo({ top: y, behavior: "smooth" });
+      };
+
+      // one step per gesture: a flick's trailing momentum is not a new scroll
+      const step = (dir: 1 | -1, force = false) => {
+        if (!locked || busy) return;
+        if (!force) {
+          if (gesture === used) return;
+          used = gesture;
+        }
+        const n = idx + dir;
+        if (n < 0) release(-1);
+        else if (n > last) release(1);
+        else stepTo(n);
+      };
+
+      const onKey = (e: KeyboardEvent) => {
+        const down = e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey);
+        const up = e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey);
+        if (!down && !up) return;
+        e.preventDefault();
+        if (!e.repeat) step(down ? 1 : -1, true);
+      };
+
+      const observer = ScrollTrigger.observe({
+        target: window,
+        type: "wheel,touch",
+        wheelSpeed: -1,
+        tolerance: 8,
+        preventDefault: true,
+        onUp: () => step(1),
+        onDown: () => step(-1),
+      });
+      observer.disable();
+
+      // a jump made by a link (back to top, a section anchor) passes straight by
+      const jumping = (self: ScrollTrigger) => {
+        const lenis = getLenis();
+        if (lenis) return Math.abs(lenis.targetScroll - self.start) > window.innerHeight * 1.5;
+        return Math.abs(self.getVelocity()) > 6000;
+      };
+
+      const st = ScrollTrigger.create({
         trigger: scene,
         start: "top top",
-        end: () => "+=" + window.innerHeight * 4.2,
-        pin: true,
-        anticipatePin: 1,
-        scrub: 0.9,
-        animation: tl,
-        invalidateOnRefresh: true,
-        onRefresh: drawLens,
+        onEnter: (self) => {
+          if (tl.progress() > 0.01) return;
+          if (jumping(self)) {
+            playing?.kill();
+            tl.progress(1);
+            idx = last;
+          } else lock(0);
+        },
+        onLeaveBack: (self) => {
+          if (tl.progress() < 0.99) return;
+          if (jumping(self)) {
+            playing?.kill();
+            tl.progress(0);
+            idx = 0;
+          } else lock(last);
+        },
+        onRefresh: () => {
+          const t = tl.time();
+          tl.invalidate();
+          tl.time(t);
+          drawLens();
+          if (locked) scrollTo(st.start, false);
+        },
       });
+
+      // arriving part-way down the page (reload, back button): the scene is
+      // already finished above, or waiting at its welcome right here
+      const y = window.scrollY;
+      if (y > st.start + 4) {
+        tl.progress(1);
+        idx = last;
+      } else if (Math.abs(y - st.start) <= 4) lock(0);
 
       const onResize = () => drawLens();
       window.addEventListener("resize", onResize);
       return () => {
         window.removeEventListener("resize", onResize);
+        window.removeEventListener("keydown", onKey);
+        window.removeEventListener("wheel", onWheelRaw, { capture: true });
+        window.removeEventListener("touchstart", onTouchRaw, { capture: true });
+        observer.kill();
+        playing?.kill();
+        if (locked) {
+          html.classList.remove("tt-tj-locked", "tt-tj-hold");
+          getLenis()?.start();
+        }
         el.classList.remove("is-alive");
       };
     });
@@ -323,10 +527,18 @@ export default function ToolsJourney() {
           </div>
 
           <div className="tt-tj-copy">
-            <h2 className="tt-tj-text tt-tj-head">
+            <h2 className="tt-tj-text tt-tj-welcome">
+              <span className="tt-tj-kicker">Welcome to</span>
+              <span className="tt-tj-name">Trinity Tech</span>
+            </h2>
+            <p className="tt-tj-hint" aria-hidden="true">
+              <span>Scroll</span>
+              <span className="tt-tj-hint-line" />
+            </p>
+            <p className="tt-tj-text tt-tj-head">
               <span>Work in the tools</span>
               <span>you already trust.</span>
-            </h2>
+            </p>
             <p className="tt-tj-text tt-tj-tag">
               <span className="tt-tj-line">
                 <span className="tt-tj-line-in">Your vision. Our code.</span>
@@ -335,9 +547,25 @@ export default function ToolsJourney() {
           </div>
 
           <svg className="tt-tj-defs" width="0" height="0" aria-hidden="true">
-            <filter id="tt-tj-liquid" x="-20%" y="-40%" width="140%" height="180%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.008 0.045" numOctaves="2" seed="7" />
-              <feDisplacementMap in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G" />
+            {/* while the ring closes in: bulge and colour split only */}
+            <filter
+              id="tt-tj-warp-lite"
+              x="0"
+              y="0"
+              width="1"
+              height="1"
+              primitiveUnits="objectBoundingBox"
+              colorInterpolationFilters="sRGB"
+            >
+              <feImage x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="bulge" />
+              <feDisplacementMap in="SourceGraphic" in2="bulge" scale="0" xChannelSelector="R" yChannelSelector="G" result="warped" />
+              <feDisplacementMap in="warped" in2="bulge" scale="0" xChannelSelector="R" yChannelSelector="G" result="outR" />
+              <feDisplacementMap in="warped" in2="bulge" scale="0" xChannelSelector="R" yChannelSelector="G" result="outB" />
+              <feColorMatrix in="outR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
+              <feColorMatrix in="warped" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g" />
+              <feColorMatrix in="outB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
+              <feComposite in="r" in2="g" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="rg" />
+              <feComposite in="rg" in2="b" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" />
             </filter>
             <filter
               id="tt-tj-warp"
@@ -348,11 +576,9 @@ export default function ToolsJourney() {
               primitiveUnits="objectBoundingBox"
               colorInterpolationFilters="sRGB"
             >
-              <feImage x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="twirlRaw" />
-              <feGaussianBlur in="twirlRaw" stdDeviation="0.006" result="twirl" />
+              <feImage x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="twirl" />
               <feDisplacementMap in="SourceGraphic" in2="twirl" scale="0" xChannelSelector="R" yChannelSelector="G" result="swirled" />
-              <feImage x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="bulgeRaw" />
-              <feGaussianBlur in="bulgeRaw" stdDeviation="0.006" result="bulge" />
+              <feImage x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="bulge" />
               <feDisplacementMap in="swirled" in2="bulge" scale="0" xChannelSelector="R" yChannelSelector="G" result="warped" />
               <feDisplacementMap in="warped" in2="bulge" scale="0" xChannelSelector="R" yChannelSelector="G" result="outR" />
               <feDisplacementMap in="warped" in2="bulge" scale="0" xChannelSelector="R" yChannelSelector="G" result="outB" />
@@ -367,7 +593,6 @@ export default function ToolsJourney() {
         </div>
       </div>
 
-      {/* cream section revealed as the hero scrolls away */}
     </section>
   );
 }
