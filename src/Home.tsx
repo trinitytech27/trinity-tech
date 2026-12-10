@@ -1,4 +1,3 @@
-import HeroFrame from "./HeroFrame";
 import ToolsJourney from "./ToolsJourney";
 import {
   Code,
@@ -12,7 +11,7 @@ import {
   Radar,
 } from "lucide-react";
 import { projects as seed } from "./content";
-import { Statement, VelocityMarquee } from "./ShowcaseFX";
+import { Statement } from "./ShowcaseFX";
 import { useRefreshOnLoad } from "./FX3D";
 import { BookingWave, LayerStack, ProjectQueue, SectionTag, TeamAtom } from "./Scenes";
 
@@ -49,12 +48,8 @@ export default function Home({
 
   return (
     <div className="tt-home">
-      {/* 01 — HERO: framed landscape with the Trinity mark */}
-      <HeroFrame projects={p} />
-
-      <VelocityMarquee />
-
-      {/* the tools we build with: night card → app tiles → Trinity tile */}
+      {/* 01 — HERO: the night landscape where the tools we build with are
+          gathered by a glass ring into the Trinity tile */}
       <ToolsJourney />
 
       {/* 02 — PROJECTS, one by one */}

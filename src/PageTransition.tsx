@@ -34,7 +34,8 @@ export default function PageTransition() {
   const navigate = useNavigate();
   const loc = useLocation();
   const overlay = useRef<HTMLDivElement>(null);
-  const ring = useRef<HTMLSpanElement>(null);
+  const ring = useRef<SVGSVGElement>(null);
+  const ringPath = useRef<SVGPathElement>(null);
   const busy = useRef(false);
   const [label, setLabel] = useState(labelFor(loc.pathname));
   const locRef = useRef(loc);
@@ -113,7 +114,8 @@ export default function PageTransition() {
       if (busy.current) return;
       const el = overlay.current;
       const rim = ring.current;
-      if (!el || !rim || prefersReducedMotion()) {
+      const rimPath = ringPath.current;
+      if (!el || !rim || !rimPath || prefersReducedMotion()) {
         navigate(to);
         return;
       }
@@ -130,12 +132,34 @@ export default function PageTransition() {
       const H = window.innerHeight;
       const start = spotFor(path, from) ?? { x: x || W / 2, y: y || H / 2, r: 0 };
       const cover = Math.hypot(Math.max(start.x, W - start.x), Math.max(start.y, H - start.y)) + 40;
-      const b = { ...start };
+      // the bubble is a drop of water: its edge ripples while it moves (more
+      // the faster it goes) and settles back to a round surface as it slows
+      const b = { ...start, wob: 0 };
+      const t0 = performance.now();
+      let last = { r: b.r, x: b.x, y: b.y, t: t0 };
+      const N = 64;
       const draw = () => {
-        el.style.clipPath = `circle(${b.r.toFixed(1)}px at ${b.x.toFixed(1)}px ${b.y.toFixed(1)}px)`;
-        const d = Math.max(0, b.r * 2);
-        rim.style.width = rim.style.height = d.toFixed(1) + "px";
-        rim.style.transform = `translate(${(b.x - b.r).toFixed(1)}px, ${(b.y - b.r).toFixed(1)}px)`;
+        const now = performance.now();
+        const dt = Math.max(1, now - last.t);
+        const speed = Math.hypot(b.r - last.r, b.x - last.x, b.y - last.y) / dt; // px per ms
+        last = { r: b.r, x: b.x, y: b.y, t: now };
+        const target = Math.min(1, speed / 3);
+        b.wob += (target - b.wob) * 0.18;
+        const t = (now - t0) / 1000;
+        const amp = Math.min(b.r * 0.06, 6 + b.r * 0.035) * b.wob + Math.min(b.r * 0.012, 3);
+        let d = "";
+        for (let i = 0; i <= N; i++) {
+          const a = (i / N) * Math.PI * 2;
+          const rr =
+            Math.max(0, b.r) +
+            amp * (0.55 * Math.sin(3 * a + t * 5.2) + 0.3 * Math.sin(5 * a - t * 7.1) + 0.15 * Math.sin(8 * a + t * 9.3));
+          const px = b.x + Math.cos(a) * rr;
+          const py = b.y + Math.sin(a) * rr;
+          d += (i ? "L" : "M") + px.toFixed(1) + " " + py.toFixed(1);
+        }
+        d += "Z";
+        el.style.clipPath = b.r > 0.5 ? `path("${d}")` : "circle(0px at 0 0)";
+        for (const pth of rim.querySelectorAll("path")) pth.setAttribute("d", b.r > 0.5 ? d : "");
       };
 
       const title = el.querySelectorAll(".tt-pt-title span");
@@ -182,7 +206,27 @@ export default function PageTransition() {
 
   return (
     <>
-    <span ref={ring} className="tt-pt-ring" aria-hidden="true" />
+    <svg ref={ring} className="tt-pt-ring" aria-hidden="true">
+      <defs>
+        <linearGradient id="tt-pt-iris-home" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#bfe6ff" />
+          <stop offset="0.35" stopColor="#ffffff" />
+          <stop offset="0.65" stopColor="#ffb3d6" />
+          <stop offset="1" stopColor="#c9b0ff" />
+        </linearGradient>
+        <linearGradient id="tt-pt-iris-space" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff1d0" />
+          <stop offset="0.4" stopColor="#ffffff" />
+          <stop offset="0.7" stopColor="#f6c66b" />
+          <stop offset="1" stopColor="#e8a33d" />
+        </linearGradient>
+        <filter id="tt-pt-halo" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="6" />
+        </filter>
+      </defs>
+      <path className="tt-pt-halo" filter="url(#tt-pt-halo)" />
+      <path ref={ringPath} className="tt-pt-rim" />
+    </svg>
     <div ref={overlay} className="tt-pt" aria-hidden="true">
       <div className="tt-pt-inner">
         <img className="tt-pt-mark" src="/brand/trinity-emblem.webp" alt="" width={96} height={66} />

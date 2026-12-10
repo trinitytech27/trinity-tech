@@ -9,6 +9,8 @@
   color: #fff;
   font-family: var(--tj-font);
   isolation: isolate;
+  /* first thing on the page: tucks up behind the transparent header */
+  margin-top: calc(-1 * var(--tj-nav, 0px));
 }
 
 /* ---------- app tiles ---------- */

@@ -219,23 +219,31 @@ html .tt-pt[data-env="home"] .tt-pt-kicker {
 }
 .tt-pt-ring {
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0;
   z-index: 201;
-  width: 0;
-  height: 0;
-  border-radius: 50%;
+  width: 100vw;
+  height: 100vh;
   visibility: hidden;
   pointer-events: none;
-  will-change: transform, width, height;
-  /* thin bright rim, iridescent inner edge and a soft outer halo */
-  box-shadow:
-    inset 0 0 0 1.5px rgba(255, 255, 255, 0.75),
-    inset 6px 8px 22px rgba(160, 225, 255, 0.4),
-    inset -8px -10px 26px rgba(255, 150, 210, 0.45),
-    inset 0 0 40px rgba(190, 150, 255, 0.35),
-    0 0 24px rgba(255, 170, 210, 0.35);
-  background: radial-gradient(40% 32% at 32% 26%, rgba(255, 255, 255, 0.35), transparent 70%);
+  overflow: visible;
+}
+/* the bubble's surface: a thin bright iridescent rim with a soft halo */
+.tt-pt-rim,
+.tt-pt-halo {
+  fill: none;
+  stroke: url(#tt-pt-iris-home);
+  stroke-linejoin: round;
+}
+.tt-pt-rim {
+  stroke-width: 2;
+}
+.tt-pt-halo {
+  stroke-width: 12;
+  opacity: 0.55;
+}
+.tt-pt-ring[data-env="space"] .tt-pt-rim,
+.tt-pt-ring[data-env="space"] .tt-pt-halo {
+  stroke: url(#tt-pt-iris-space);
 }
 html .tt-pt-kicker {
   color: #f6c66b;
@@ -246,12 +254,4 @@ html .tt-pt-line {
 html .tt-pt[data-env="home"] .tt-pt-line {
   background: linear-gradient(90deg, transparent, #ffc2d8, #fff, #c9b6ff, transparent);
 }
-/* the rim takes the destination's light: warm gold, or rose on Home */
-.tt-pt-ring[data-env="space"] {
-  box-shadow:
-    inset 0 0 0 1.5px rgba(255, 240, 210, 0.8),
-    inset 6px 8px 22px rgba(255, 214, 150, 0.35),
-    inset -8px -10px 26px rgba(232, 163, 61, 0.45),
-    inset 0 0 40px rgba(246, 198, 107, 0.3),
-    0 0 26px rgba(232, 163, 61, 0.35);
-}
+

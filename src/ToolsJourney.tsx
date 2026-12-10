@@ -11,15 +11,15 @@ const MOTION = "(prefers-reduced-motion: no-preference)";
 type Tile = { app: AppId; x: number; y: number; mx: number; my: number; s: number; d: number };
 const TILES: Tile[] = [
   // left side
-  { app: "codex", x: 20.2, y: 18, mx: 17, my: 24, s: 1, d: 1.0 },
-  { app: "pencil", x: 35.5, y: 21, mx: 45, my: 30, s: 0.8, d: 0.82 },
+  { app: "codex", x: 20.2, y: 25, mx: 17, my: 24, s: 1, d: 1.0 },
+  { app: "pencil", x: 35.5, y: 27, mx: 45, my: 30, s: 0.8, d: 0.82 },
   { app: "blocks", x: 10.2, y: 55.5, mx: 13, my: 40, s: 0.78, d: 0.9 },
   { app: "claude", x: 21.8, y: 54, mx: 18, my: 66, s: 1, d: 1.08 },
   { app: "github", x: 32, y: 80.4, mx: 27, my: 86, s: 1, d: 1.18 },
   // right side
-  { app: "supabase", x: 66, y: 14, mx: 76, my: 60, s: 0.9, d: 1.12 },
+  { app: "supabase", x: 64, y: 24, mx: 76, my: 60, s: 0.9, d: 1.12 },
   { app: "vscode", x: 78.5, y: 30, mx: 72, my: 38, s: 1, d: 0.94 },
-  { app: "figma", x: 93.2, y: 46, mx: 86, my: 70, s: 1, d: 1.15 },
+  { app: "figma", x: 89.5, y: 47, mx: 86, my: 70, s: 1, d: 1.15 },
   { app: "tailwind", x: 73.6, y: 61, mx: 56, my: 79, s: 0.8, d: 0.86 },
   { app: "vercel", x: 79, y: 88, mx: 82, my: 90, s: 0.78, d: 1.04 },
 ];
@@ -103,6 +103,21 @@ function Icons({ inner = false }: { inner?: boolean }) {
 export default function ToolsJourney() {
   const root = useRef<HTMLElement>(null);
 
+  // the hero opens the page and reaches up behind the transparent header
+  useLayoutEffect(() => {
+    const el = root.current;
+    const header = document.querySelector<HTMLElement>(".scrapbook-header");
+    if (!el || !header) return;
+    const sync = () => el.style.setProperty("--tj-nav", header.offsetHeight + "px");
+    sync();
+    const ro = new ResizeObserver(() => {
+      sync();
+      ScrollTrigger.refresh();
+    });
+    ro.observe(header);
+    return () => ro.disconnect();
+  }, []);
+
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -121,6 +136,7 @@ export default function ToolsJourney() {
       const bend = el.querySelector("#tt-tj-liquid feDisplacementMap") as SVGElement;
       const warpImgs = el.querySelectorAll("#tt-tj-warp feImage");
       const warpDisp = el.querySelectorAll("#tt-tj-warp feDisplacementMap");
+      const warpSoft = el.querySelector("#tt-tj-warp .tt-tj-soft");
       warpImgs[0]?.setAttribute("href", warpMap("twirl"));
       warpImgs[1]?.setAttribute("href", warpMap("bulge"));
 
@@ -142,15 +158,17 @@ export default function ToolsJourney() {
         const squircle = circle * 0.8;
         const tile = small() ? Math.min(w * 0.56, h * 0.32) : Math.min(h * 0.42, w * 0.34);
         let size: number, radius: number, mag: number, blur: number, bulge: number, twirl: number, ca: number;
+        // the ring starts wider than the screen and closes in from outside
+        const huge = Math.hypot(w, h) * 1.12 + 80;
         if (k <= 1) {
           const t = clamp(k);
-          size = lerp(circle * 0.12, circle, t);
+          size = lerp(huge, circle, t);
           radius = 50;
           mag = 1;
           blur = 0;
-          bulge = lerp(0.3, 0.34, t);
+          bulge = lerp(0.1, 0.34, t);
           twirl = lerp(0, 0.04, t);
-          ca = lerp(0.008, 0.01, t);
+          ca = lerp(0.004, 0.01, t);
         } else if (k <= 2) {
           const t = k - 1;
           size = lerp(circle, squircle, t);
@@ -175,6 +193,8 @@ export default function ToolsJourney() {
         warpDisp[1]?.setAttribute("scale", bulge.toFixed(3));
         warpDisp[2]?.setAttribute("scale", ca.toFixed(4));
         warpDisp[3]?.setAttribute("scale", (-ca).toFixed(4));
+        // keep the final softening at under a pixel whatever the lens size
+        warpSoft?.setAttribute("stdDeviation", (0.7 / size).toFixed(5));
         for (const node of [lens, glow]) {
           node.style.setProperty("--lw", size.toFixed(1) + "px");
           node.style.setProperty("--lh", size.toFixed(1) + "px");
@@ -206,74 +226,54 @@ export default function ToolsJourney() {
       drawLens();
 
       /* ---- the sequence, scrubbed by the scroll (runs backwards on the way up) ---- */
-      const E = 1.2; // the icons' entrance comes first; everything after it is offset by E
+      // opens on the icons already scattered round the headline; nothing flies in
       const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
+      const R0 = 0.15; // the ring appears
+      const R1 = 1.25; // ...and has closed in to a circle round the gathered icons
 
-      // 0 → E: the icons glide in from both sides to their places round the headline
-      tl.fromTo(
-        ".tt-tj-tile",
-        {
-          x: (i: number) => {
-            const p = px(i) / 100;
-            const w = stage.clientWidth;
-            return p < 0.5 ? -(p * w + 260) : (1 - p) * w + 260;
-          },
-          y: (i: number) => (i % 2 ? 46 : -46),
-          scale: 0.82,
-        },
-        {
-          x: 0,
-          y: 0,
-          scale: 1,
-          ease: "power3.out",
-          duration: (i: number) => 0.8 + (TILES[i % N].d - 0.82) * 0.9,
-          delay: (i: number) => (i % N) * 0.025,
-        },
-        0,
-      )
-
-        // pulled inward at slightly different speeds; the headline bends away
+      // a glass ring, wider than the screen, closes in from outside: everything
+      // now seen through it is refracted, and it gathers the icons as it tightens
+      tl.set(lens, { autoAlpha: 1 }, R0)
+        .to(outer, { autoAlpha: 0, duration: 0.12 }, R0)
+        .to(lensState, { k: 1, duration: R1 - R0, ease: "power2.inOut", onUpdate: drawLens }, R0)
         .to(".tt-tj-tile", {
           left: (i: number) => 50 + (px(i) - 50) * 0.16 + "%",
           top: (i: number) => 46 + (py(i) - 50) * 0.22 + "%",
           scale: 1.15,
-          ease: "power2.in",
-          duration: (i: number) => 0.95 + (TILES[i % N].d - 0.82) * 0.45,
-        }, E + 0.12)
-        .set(head, { filter: "url(#tt-tj-liquid)" }, E + 0.15)
-        .to(bend, { attr: { scale: 34 }, ease: "power2.in", duration: 0.5 }, E + 0.15)
-        .to(head, { scaleY: 0.9, autoAlpha: 0, ease: "power2.in", duration: 0.5 }, E + 0.2)
+          ease: "power2.inOut",
+          duration: (i: number) => (R1 - R0 - 0.08) * (0.9 + (TILES[i % N].d - 0.82) * 0.28),
+        }, R0 + 0.06)
+        // the headline bends and lets go as the glass passes over it
+        .set(head, { filter: "url(#tt-tj-liquid)" }, R0)
+        .to(bend, { attr: { scale: 34 }, ease: "power2.in", duration: 0.5 }, R0)
+        .to(head, { scaleY: 0.9, autoAlpha: 0, ease: "power2.in", duration: 0.5 }, R0 + 0.05)
 
-        // only once every icon has merged at the centre does the glass open round
-        // them; it takes them in, rounds off and drops to a tile
-        .set(lens, { autoAlpha: 1 }, E + 1.3)
-        .to(lensState, { k: 1, duration: 0.36, ease: "power2.out", onUpdate: drawLens }, E + 1.3)
-        .to(lensState, { k: 2, duration: 0.2, ease: "none", onUpdate: drawLens }, E + 1.66)
-        .to(outer, { autoAlpha: 0, duration: 0.12 }, E + 1.76)
-        .to(lensState, { k: 3, duration: 0.24, ease: "power2.in", onUpdate: drawLens }, E + 1.86)
-        .to(glow, { autoAlpha: 1, duration: 0.5, ease: "power1.out" }, E + 1.93)
+        // the circle rounds off into a squircle and drops to an app tile
+        .to(lensState, { k: 2, duration: 0.3, ease: "none", onUpdate: drawLens }, R1)
+        .to(lensState, { k: 3, duration: 0.3, ease: "power2.in", onUpdate: drawLens }, R1 + 0.3)
+        .to(glow, { autoAlpha: 1, duration: 0.5, ease: "power1.out" }, R1 + 0.35)
 
         // mark and tagline; rainbow → milky frost; soft settle, no bounce
-        .fromTo(lens, { scale: 1.035 }, { scale: 1, duration: 0.7, ease: "power3.out" }, E + 2.1)
-        .to(".tt-tj-mark", { autoAlpha: 1, scale: 1, duration: 0.6, ease: "power3.out" }, E + 2.13)
-        .to(".tt-tj-frost", { opacity: 1, duration: 0.8, ease: "power1.inOut" }, E + 2.13)
-        .to(inner, { autoAlpha: 0, duration: 0.8, ease: "power1.inOut" }, E + 2.18)
-        .to(lensState, { ca: 0, duration: 0.8, onUpdate: drawLens }, E + 2.13)
-        .to(".tt-tj-tag .tt-tj-line-in", { yPercent: 0, duration: 0.7, ease: "power3.out" }, E + 2.43)
+        .fromTo(lens, { scale: 1.035 }, { scale: 1, duration: 0.7, ease: "power3.out" }, R1 + 0.6)
+        .to(".tt-tj-mark", { autoAlpha: 1, scale: 1, duration: 0.6, ease: "power3.out" }, R1 + 0.63)
+        .to(".tt-tj-frost", { opacity: 1, duration: 0.8, ease: "power1.inOut" }, R1 + 0.63)
+        .to(inner, { autoAlpha: 0, duration: 0.8, ease: "power1.inOut" }, R1 + 0.68)
+        .to(lensState, { ca: 0, duration: 0.8, onUpdate: drawLens }, R1 + 0.63)
+        .to(".tt-tj-tag .tt-tj-line-in", { yPercent: 0, duration: 0.7, ease: "power3.out" }, R1 + 0.93)
 
         // hold — only the edge light moves (CSS, switched on below)
         // then midnight blue → peach daylight, same camera
-        .to(".tt-tj-bg-day", { opacity: 1, duration: 1.2, ease: "sine.inOut" }, E + 4.08)
-        .to(".tt-tj-stars", { opacity: 0, duration: 0.9, ease: "sine.inOut" }, E + 4.08)
+        .to(".tt-tj-bg-day", { opacity: 1, duration: 1.2, ease: "sine.inOut" }, R1 + 2.4)
+        .to(".tt-tj-stars", { opacity: 0, duration: 0.9, ease: "sine.inOut" }, R1 + 2.4)
         // a short rest on the finished daylight frame before the page moves on
         .to({}, { duration: 0.5 });
 
-      const ALIVE = E + 3.08;
+      const ALIVE = R1 + 1.5;
       tl.eventCallback("onUpdate", () => el.classList.toggle("is-alive", tl.time() >= ALIVE));
       ScrollTrigger.create({
         trigger: scene,
         start: "top top",
-        end: () => "+=" + window.innerHeight * 4.8,
+        end: () => "+=" + window.innerHeight * 4.2,
         pin: true,
         anticipatePin: 1,
         scrub: 0.9,
@@ -295,7 +295,8 @@ export default function ToolsJourney() {
   }, []);
 
   return (
-    <section ref={root} className="tt-tj" data-section="Tools" aria-label="Built with the tools you trust">
+    <section ref={root} className="tt-tj" data-section="Trinity Tech" aria-label="Trinity Tech">
+      <h1 className="tt-sr">Trinity Tech — Web Development &amp; Digital Solutions</h1>
 
       {/* full-screen hero */}
       <div className="tt-tj-scene">
@@ -376,7 +377,7 @@ export default function ToolsJourney() {
               <feColorMatrix in="outB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
               <feComposite in="r" in2="g" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="rg" />
               <feComposite in="rg" in2="b" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="rgb" />
-              <feGaussianBlur in="rgb" stdDeviation="0.0018" />
+              <feGaussianBlur className="tt-tj-soft" in="rgb" stdDeviation="0.0018" />
             </filter>
           </svg>
         </div>
