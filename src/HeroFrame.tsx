@@ -45,28 +45,37 @@ export default function HeroFrame({ projects }: { projects: ProjectLike[] }) {
     const cur = { x: 0.5, y: 0.5 };
     let raf = 0;
 
-    const onMove = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect();
-      target.x = (e.clientX - r.left) / r.width;
-      target.y = (e.clientY - r.top) / r.height;
-    };
-    const onLeave = () => {
-      target.x = 0.5;
-      target.y = 0.5;
-    };
-
+    // the loop runs only while the tilt is catching up with the pointer,
+    // so an idle hero costs nothing
     const tick = () => {
       cur.x += (target.x - cur.x) * 0.06;
       cur.y += (target.y - cur.y) * 0.06;
       el.style.setProperty("--px", (cur.x - 0.5).toFixed(4));
       el.style.setProperty("--py", (cur.y - 0.5).toFixed(4));
+      if (Math.abs(target.x - cur.x) + Math.abs(target.y - cur.y) < 0.0008) {
+        raf = 0;
+        return;
+      }
       raf = requestAnimationFrame(tick);
+    };
+    const wake = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    const onMove = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      target.x = (e.clientX - r.left) / r.width;
+      target.y = (e.clientY - r.top) / r.height;
+      wake();
+    };
+    const onLeave = () => {
+      target.x = 0.5;
+      target.y = 0.5;
+      wake();
     };
 
     if (!still) {
-      el.addEventListener("pointermove", onMove);
+      el.addEventListener("pointermove", onMove, { passive: true });
       el.addEventListener("pointerleave", onLeave);
-      raf = requestAnimationFrame(tick);
     }
     return () => {
       cancelAnimationFrame(raf);
@@ -83,22 +92,35 @@ export default function HeroFrame({ projects }: { projects: ProjectLike[] }) {
     let boost = 0;
     let lastY = window.scrollY;
     let raf = 0;
+    let on = false;
+    // its width only changes on resize: measure then, never per frame
+    let half = t.scrollWidth / 2;
+    const ro = new ResizeObserver(() => (half = t.scrollWidth / 2));
+    ro.observe(t);
     const onScroll = () => {
+      if (!on) return;
       boost = Math.min(30, boost + Math.abs(window.scrollY - lastY) * 0.25);
       lastY = window.scrollY;
     };
     const tick = () => {
-      const half = t.scrollWidth / 2;
       x -= 1.1 + boost;
       boost *= 0.92;
       if (half > 0 && -x >= half) x += half;
       t.style.transform = `translate3d(${x}px,0,0)`;
-      raf = requestAnimationFrame(tick);
+      raf = on ? requestAnimationFrame(tick) : 0;
     };
+    // it only rolls while it can be seen
+    const io = new IntersectionObserver(([e]) => {
+      on = e.isIntersecting;
+      lastY = window.scrollY;
+      if (on && !raf) raf = requestAnimationFrame(tick);
+    });
+    io.observe(t);
     window.addEventListener("scroll", onScroll, { passive: true });
-    raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
+      ro.disconnect();
       window.removeEventListener("scroll", onScroll);
     };
   }, []);

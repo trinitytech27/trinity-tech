@@ -217,8 +217,8 @@ export default function PageTransition() {
         <linearGradient id="tt-pt-iris-space" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#fff1d0" />
           <stop offset="0.4" stopColor="#ffffff" />
-          <stop offset="0.7" stopColor="#f6c66b" />
-          <stop offset="1" stopColor="#e8a33d" />
+          <stop offset="0.7" stopColor="#f6b6d2" />
+          <stop offset="1" stopColor="#f08bb4" />
         </linearGradient>
         <filter id="tt-pt-halo" x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation="6" />

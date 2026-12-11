@@ -49,10 +49,10 @@
 }
 /* gold focus ring and a warm tint on the dark header */
 .nav-wrap .tt-lnav nav.nimbus-nav a.nimbus-item:focus-visible {
-  outline-color: #e8a33d;
+  outline-color: #f08bb4;
 }
 .nav-wrap .tt-lnav nav.nimbus-nav[data-tone="dark"] {
-  --n-tint: rgba(40, 28, 12, 0.32);
+  --n-tint: rgba(27, 17, 47, 0.32);
   --n-fg: #fff6e6;
   --n-fg-soft: rgba(250, 238, 216, 0.66);
 }
@@ -202,8 +202,8 @@ html .scrapbook-header .nav-cta-btn:hover {
 /* inner pages: the site's dark space with its warm gold glow */
 html .tt-pt {
   background:
-    radial-gradient(60% 50% at 50% 44%, rgba(201, 130, 43, 0.34), transparent 62%),
-    radial-gradient(70% 45% at 50% 115%, rgba(246, 198, 107, 0.22), transparent 60%),
+    radial-gradient(60% 50% at 50% 44%, rgba(196, 90, 149, 0.34), transparent 62%),
+    radial-gradient(70% 45% at 50% 115%, rgba(246, 182, 210, 0.22), transparent 60%),
     radial-gradient(45% 35% at 28% 20%, rgba(255, 236, 205, 0.08), transparent 60%),
     #070504 !important;
 }
@@ -246,10 +246,10 @@ html .tt-pt[data-env="home"] .tt-pt-kicker {
   stroke: url(#tt-pt-iris-space);
 }
 html .tt-pt-kicker {
-  color: #f6c66b;
+  color: #f6b6d2;
 }
 html .tt-pt-line {
-  background: linear-gradient(90deg, transparent, #f6c66b, #fff3d6, #e8a33d, transparent);
+  background: linear-gradient(90deg, transparent, #f6b6d2, #fff3d6, #f08bb4, transparent);
 }
 html .tt-pt[data-env="home"] .tt-pt-line {
   background: linear-gradient(90deg, transparent, #ffc2d8, #fff, #c9b6ff, transparent);

@@ -103,22 +103,39 @@ export default function FloatingSymbols() {
     };
 
     // still in its current spot? (content may have scrolled underneath)
+    // Hit-testing forces the browser to settle the layout, so the checks are
+    // spread over idle moments, a few symbols at a time, never in one burst.
+    const idle: (cb: () => void) => number =
+      (window as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback
+        ? (cb) => (window as unknown as { requestIdleCallback: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback(cb, { timeout: 600 })
+        : (cb) => window.setTimeout(cb, 16);
+    let checking = false;
     const check = () => {
-      items.forEach((it, k) => {
-        const el = els[k];
-        if (!el || el.style.opacity === "0") return;
-        if (!boxFree(it.x, it.y, it.size + 8)) {
-          el.style.opacity = "0";
-          window.setTimeout(() => move(k), 900);
+      if (checking || document.hidden) return;
+      checking = true;
+      let k = 0;
+      const batch = () => {
+        for (const end = Math.min(items.length, k + 3); k < end; k++) {
+          const it = items[k];
+          const el = els[k];
+          if (!el || el.style.opacity === "0") continue;
+          if (!boxFree(it.x, it.y, it.size + 8)) {
+            el.style.opacity = "0";
+            const n = k;
+            window.setTimeout(() => idle(() => move(n)), 900);
+          }
         }
-      });
+        if (k < items.length) idle(batch);
+        else checking = false;
+      };
+      idle(batch);
     };
 
     items.forEach((_, k) => move(k, true));
     if (reduced) return;
 
     const timers = items.map((_, k) =>
-      window.setInterval(() => move(k), 7000 + Math.random() * 6000),
+      window.setInterval(() => !document.hidden && idle(() => move(k)), 7000 + Math.random() * 6000),
     );
     let scrollT = 0;
     const onScroll = () => {
@@ -128,7 +145,7 @@ export default function FloatingSymbols() {
     const onResize = () => items.forEach((_, k) => move(k, true));
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
-    const recheck = window.setInterval(check, 1200);
+    const recheck = window.setInterval(check, 3000);
     return () => {
       timers.forEach((t) => window.clearInterval(t));
       window.clearInterval(recheck);

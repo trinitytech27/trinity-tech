@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef } from "react";
 
-import { gsap, getLenis, ScrollTrigger } from "./scroll";
+import { gsap, ScrollTrigger } from "./scroll";
 import { AppTile, type AppId } from "./AppIcons";
+import { buildAtlas, createLens, type Lens, type LensTile } from "./glassLens";
 import "./tools-journey.css";
 
 const MOTION = "(prefers-reduced-motion: no-preference)";
@@ -54,8 +55,6 @@ function Icons() {
    Scrolling back up plays it in reverse. Everything moves with transforms
    and opacity (plus one thin SVG outline), so it stays smooth.
    ========================================================================== */
-const STEPS = ["welcome", "tools", "ring", "logo", "day"] as const;
-
 export default function ToolsJourney() {
   const root = useRef<HTMLElement>(null);
 
@@ -78,7 +77,10 @@ export default function ToolsJourney() {
       const logo = q(".tt-tj-logo")[0] as HTMLElement;
       const welcome = q(".tt-tj-welcome")[0] as HTMLElement;
       const welcomeIn = q(".tt-tj-welcome-in")[0] as HTMLElement;
+      const frostEl = q(".tt-tj-frost")[0] as HTMLElement;
       const head = q(".tt-tj-head")[0] as HTMLElement;
+      const lensCanvas = q(".tt-tj-lens")[0] as HTMLCanvasElement;
+      const nightImg = q(".tt-tj-bg-night")[0] as HTMLImageElement;
 
       const small = () => window.innerWidth <= 700;
       const N = TILES.length;
@@ -90,19 +92,129 @@ export default function ToolsJourney() {
       /* ---- the ring: one SVG rectangle that is a circle, then a squircle,
          then the tile's outline ---- */
       const shape = { k: 0 };
+      const lensBox = { size: 0, r: 0.5 };
+      // what the glass does: bend light, twirl what it holds, frost over
+      const fx = { alpha: 0, power: 1.05, twirl: 0, frost: 0, zoom: 1, glow: 0, squash: 0 };
+      let lens: Lens | null = createLens(lensCanvas, small() ? 1 : 1.25);
+      let lensOn = false;
+      // while the lens is on screen it draws the tiles itself; the DOM ones hide
+      // the icons have the first ~30% of the scroll to themselves; the glass
+      // comes the moment the last one lands, so none of them ever rests
+      const R0 = 0.55;
+      const R1 = 1.3;
+      const LENS_END = R1 + 1.45;
+      let tileW = (q(".tt-tj-tile")[0] as HTMLElement | undefined)?.offsetWidth ?? 100;
+      const lensTiles: LensTile[] = [];
+      // how far each icon has been drawn into the glass (0..1); added on top of
+      // its own flight, so the two motions blend instead of fighting
+      const pull = TILES.map(() => ({ k: 0 }));
+      const pullTo = (i: number) => ({
+        x: ((50 - px(i)) * 0.74 * w) / 100,
+        y: ((46 - py(i)) * 0.7 * h) / 100,
+      });
+      const drawLens = () => {
+        if (!lens || !lens.ready()) return;
+        const t = tl.time();
+        const live = t > R0 && t < LENS_END;
+        if (live !== lensOn) icons.style.visibility = live ? "hidden" : "";
+        if (!live) {
+          if (lensOn) lens.clear();
+          lensOn = false;
+          return;
+        }
+        lensOn = true;
+        // where each tile really is: its own move, then the group's turn and scale
+        const ox = w * 0.5;
+        const oy = h * 0.46;
+        const gr = ((gsap.getProperty(icons, "rotation") as number) * Math.PI) / 180;
+        const gsc = gsap.getProperty(icons, "scale") as number;
+        const cs = Math.cos(gr);
+        const sn = Math.sin(gr);
+        for (let i = 0; i < tiles.length; i++) {
+          const t = tiles[i] as HTMLElement;
+          const pk = pull[i % N].k;
+          const to = pullTo(i);
+          const bx = (px(i) / 100) * w + (gsap.getProperty(t, "x") as number) + to.x * pk;
+          const by = (py(i) / 100) * h + (gsap.getProperty(t, "y") as number) + to.y * pk;
+          const dx = (bx - ox) * gsc;
+          const dy = (by - oy) * gsc;
+          const sc = (gsap.getProperty(t, "scale") as number) * (1 + 0.1 * pk) * gsc;
+          lensTiles[i] = {
+            x: ox + cs * dx - sn * dy,
+            y: oy + sn * dx + cs * dy,
+            half: ((tileW / TILES[0].s) * TILES[i % N].s * sc) / 2,
+            rot: gr,
+            alpha: gsap.getProperty(t, "opacity") as number,
+          };
+        }
+        const half = lensBox.size / 2;
+        // like a drop of water, the glass narrows a little as it falls in
+        const sq = fx.squash;
+        lens.render(
+          {
+            cx: w / 2,
+            cy: h * 0.46,
+            hx: half * (1 - 0.13 * sq),
+            hy: half * (1 + 0.03 * sq),
+            rad: lensBox.size * lensBox.r,
+            power: fx.power,
+            twirl: fx.twirl,
+            frost: fx.frost,
+            alpha: fx.alpha,
+            phase: shape.k * 1.4,
+            // once the glass is here, nothing of the icons shows outside it
+            clip: fx.alpha,
+            zoom: fx.zoom,
+            glow: fx.glow,
+          },
+          lensTiles,
+        );
+      };
+      if (lens) {
+        el.classList.add("has-lens");
+        const l = lens;
+        const appEls = TILES.map((_, i) => (tiles[i] as HTMLElement).querySelector(".tt-app") as HTMLElement);
+        // the night photo is lazy: wait for it to arrive rather than decode early
+        const photo = new Promise<HTMLImageElement>((resolve, reject) => {
+          if (nightImg.complete && nightImg.naturalWidth) resolve(nightImg);
+          else {
+            nightImg.addEventListener("load", () => resolve(nightImg), { once: true });
+            nightImg.addEventListener("error", reject, { once: true });
+          }
+        });
+        Promise.all([buildAtlas(appEls), photo])
+          .then(([atlas, img]) => {
+            if (lens !== l) return;
+            l.resize(w, h);
+            l.setAtlas(atlas.canvas, atlas.cols);
+            l.setBackground(img, 0.62);
+            drawLens();
+          })
+          .catch(() => {
+            // no lens after all: the outline ring takes over
+            l.destroy();
+            lens = null;
+            el.classList.remove("has-lens");
+            drawRing();
+          });
+      }
       // the stage size, read once per resize rather than on every frame
       let w = stage.clientWidth;
       let h = stage.clientHeight;
       const measure = () => {
         w = stage.clientWidth;
         h = stage.clientHeight;
+        tileW = (tiles[0] as HTMLElement | undefined)?.offsetWidth ?? tileW;
+        lens?.resize(w, h);
       };
       const drawRing = () => {
         const k = shape.k;
         const circle = small() ? Math.min(w * 0.9, h * 0.58) : Math.min(h * 0.9, w * 0.78);
         const squircle = circle * 0.78;
-        const tile = small() ? Math.min(w * 0.56, h * 0.32) : Math.min(h * 0.42, w * 0.34);
-        const huge = Math.hypot(w, h) * 1.1 + 60;
+        const tile = small() ? Math.min(w * 0.56, h * 0.32) : Math.min(h * 0.32, w * 0.26);
+        // the glass starts just inside the screen's long side, so its rim is
+        // on screen the moment it comes and sweeps straight in
+        const huge = Math.max(w, h) * 0.92;
         let size: number;
         let r: number;
         if (k <= 1) {
@@ -117,6 +229,9 @@ export default function ToolsJourney() {
         }
         const x = (w - size) / 2;
         const y = h * 0.46 - size / 2;
+        lensBox.size = size;
+        lensBox.r = r;
+        if (lens) return;
         // the glass is a circle-sized disc, scaled; its corners follow the ring
         glass.style.width = glass.style.height = circle.toFixed(0) + "px";
         glass.style.marginLeft = glass.style.marginTop = (-circle / 2).toFixed(0) + "px";
@@ -141,6 +256,7 @@ export default function ToolsJourney() {
       gsap.set(ringSvg, { autoAlpha: 0 });
       gsap.set(glass, { opacity: 0 });
       gsap.set(logo, { autoAlpha: 0, scale: 1.08 });
+      gsap.set(frostEl, { opacity: 0 });
       gsap.set(".tt-tj-tag .tt-tj-line-in", { yPercent: 110 });
       gsap.set(".tt-tj-bg-day", { opacity: 0 });
       gsap.set(".tt-tj-stars", { opacity: 0.8 });
@@ -192,8 +308,8 @@ export default function ToolsJourney() {
       tl.addLabel("welcome", 0);
 
       // 1 — the welcome lifts away; the icons glide in from both sides
-      tl.to(welcome, { autoAlpha: 0, y: -46, duration: 0.45, ease: "power1.in" }, 0.05)
-        .to(head, { autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.45);
+      tl.to(welcome, { autoAlpha: 0, y: -46, duration: 0.22, ease: "power1.in" }, 0)
+        .to(head, { autoAlpha: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.22);
       tiles.forEach((tile, i) => {
         const left = px(i) < 50;
         // the outermost icons arrive first, the ones nearest the text last
@@ -205,7 +321,7 @@ export default function ToolsJourney() {
             autoAlpha: 0,
             scale: 0.9,
           },
-          { x: 0, autoAlpha: 1, scale: 1, duration: 0.62, ease: "power2.out", immediateRender: false },
+          { x: 0, autoAlpha: 1, scale: 1, duration: 0.62, ease: "power1.out", immediateRender: false },
           0.12 + (edge / 50) * 0.26,
         );
       });
@@ -213,108 +329,112 @@ export default function ToolsJourney() {
 
       // 2 — a ring wider than the screen closes in and gathers the icons;
       // the headline lets go as it passes
-      const R0 = 1;
-      const R1 = 2.2;
       tl.to(ringSvg, { autoAlpha: 1, duration: 0.15 }, R0)
-        .to(shape, { k: 1, duration: R1 - R0, ease: "power2.inOut", onUpdate: drawRing }, R0)
+        // no fade: the glass is there at once but does nothing yet, so the
+        // page looks exactly the same; then its bending grows in
+        .set(fx, { alpha: 1 }, R0)
+        // a thick rim at first: it bends in light from far outside, so the
+        // icons still flying in show up inside it as clones, then it thins
+        .fromTo(fx, { power: 0 }, { power: 1.7, duration: 0.12, ease: "sine.out", immediateRender: false }, R0)
+        .to(fx, { power: 1.05, duration: R1 - R0 - 0.12, ease: "sine.inOut" }, R0 + 0.12)
+        .fromTo(fx, { zoom: 1 }, { zoom: 2.2, duration: R1 - R0, ease: "sine.in", immediateRender: false }, R0)
+        .to(fx, { twirl: 0.8, duration: R1 - R0 - 0.25, ease: "power1.in" }, R0 + 0.25)
+        .to(fx, { squash: 1, duration: (R1 - R0) * 0.45, ease: "sine.inOut", yoyo: true, repeat: 1 }, R0 + 0.15)
+        .to(shape, { k: 1, duration: R1 - R0, ease: "power1.out", onUpdate: drawRing }, R0)
         .to(glass, { opacity: 1, duration: R1 - R0, ease: "power1.in" }, R0)
-        .to(head, { autoAlpha: 0, y: -24, scale: 0.96, duration: 0.45, ease: "power1.in" }, R0 + 0.1)
-        .to(
+        .to(head, { autoAlpha: 0, y: -24, scale: 0.96, duration: 0.35, ease: "power1.in" }, R0 + 0.2);
+      // the glass draws the icons in, each at its own pace (deeper ones slower)
+      const pullDur = (i: number) => (R1 - R0) * (0.9 + (TILES[i % N].d - 0.82) * 0.28);
+      if (lens) {
+        pull.forEach((p, i) => tl.to(p, { k: 1, ease: "power1.inOut", duration: pullDur(i) }, R0));
+      } else
+        tl.to(
           tiles,
           {
             x: (i: number) => ((50 - px(i)) * 0.84 * w) / 100,
             y: (i: number) => ((46 - py(i)) * 0.78 * h) / 100,
             scale: 1.1,
             ease: "power2.inOut",
-            duration: (i: number) => (R1 - R0 - 0.06) * (0.9 + (TILES[i % N].d - 0.82) * 0.28),
+            duration: pullDur,
           },
-          R0 + 0.06,
+          Math.max(R0 + 0.06, 1),
         );
       tl.addLabel("ring", R1);
 
       // 3 — the circle swirls tighter into a squircle, then the Trinity tile
       tl.to(shape, { k: 3, duration: 0.9, ease: "power2.inOut", onUpdate: drawRing }, R1)
-        .to(icons, { rotation: 32, scale: 0.55, duration: 0.9, ease: "power2.inOut" }, R1)
-        .to(tiles, { autoAlpha: 0, duration: 0.35, ease: "power1.in" }, R1 + 0.5)
-        .to(logo, { autoAlpha: 1, scale: 1, duration: 0.5, ease: "power2.out" }, R1 + 0.62)
+        .to(icons, { rotation: 32, scale: lens ? 0.6 : 0.55, duration: 0.9, ease: "power2.inOut" }, R1)
+        // inside the glass the icons twirl and melt, then frost over, colours and all
+        .to(fx, { twirl: 2.2, power: 1.35, duration: 0.9, ease: "power2.inOut" }, R1)
+        .to(fx, { frost: 1, duration: 0.6, ease: "power1.inOut" }, R1 + 0.45)
+        .to(fx, { glow: 1, duration: 0.7, ease: "sine.inOut" }, R1 + 0.25)
+        .to(tiles, { autoAlpha: 0, duration: 0.3, ease: "power1.in" }, lens ? R1 + 1.1 : R1 + 0.5)
+        // the mark lands on the coloured glass, then the glass turns to milk
+        .to(logo, { autoAlpha: 1, scale: 1, duration: 0.45, ease: "power2.out" }, R1 + 0.6)
+        .to(frostEl, { opacity: 1, duration: 0.4, ease: "sine.inOut" }, lens ? R1 + 0.9 : R1 + 0.6)
+        .to(fx, { alpha: 0, duration: 0.2, ease: "power1.in" }, R1 + 1.2)
         .to(glass, { opacity: 0, duration: 0.3 }, R1 + 0.7)
         .to(ringSvg, { autoAlpha: 0, duration: 0.3 }, R1 + 0.85)
         .to(".tt-tj-tag .tt-tj-line-in", { yPercent: 0, duration: 0.45, ease: "power2.out" }, R1 + 0.75);
-      const LOGO = R1 + 1.2;
+      const LOGO = R1 + 1.45;
       tl.addLabel("logo", LOGO);
 
-      // 4 — midnight blue → peach daylight, same camera
-      tl.to(".tt-tj-bg-day", { opacity: 1, duration: 1, ease: "sine.inOut" }, LOGO)
-        .to(".tt-tj-stars", { opacity: 0, duration: 0.7, ease: "sine.inOut" }, LOGO);
-      tl.addLabel("day", LOGO + 1);
+      // a breath on the finished logo, then the pin lets go and the projects
+      // follow straight on
+      tl.to({}, { duration: 0.12 }, LOGO);
 
       const ALIVE = R1 + 1;
-      tl.eventCallback("onUpdate", () => el.classList.toggle("is-alive", tl.time() >= ALIVE));
+      tl.eventCallback("onUpdate", () => {
+        el.classList.toggle("is-alive", tl.time() >= ALIVE);
+        drawLens();
+      });
 
-      // the scroll drives the steps...
-      const st = ScrollTrigger.create({
+      // the scroll plays the whole scene as one continuous flow
+      const pinST = ScrollTrigger.create({
         trigger: scene,
         start: "top top",
-        end: () => "+=" + window.innerHeight * (STEPS.length - 1) * 0.85,
+        end: () => "+=" + window.innerHeight * 0.92 * tl.duration(),
         pin: true,
         anticipatePin: 1,
-        scrub: 0.35,
+        // every bit of scroll moves the scene, and only scroll moves it
+        scrub: true,
         animation: tl,
+        // the scene is opaque while pinned: the stars behind it can sleep
+        onToggle: (st) => window.dispatchEvent(new CustomEvent("tt:cover", { detail: st.isActive })),
         invalidateOnRefresh: true,
         onRefreshInit: measure,
         onRefresh: drawRing,
       });
 
-      // ...and when the scroll comes to rest the page glides on to the next
-      // step in the direction it was going (or back, after only a nudge)
-      const stepY = () =>
-        STEPS.map((l) => st.start + (tl.labels[l] / tl.duration()) * (st.end - st.start));
-      let anchor: number | null = null;
-      let gliding = false;
-      const glide = (y: number, to: number) => {
-        gliding = true;
-        const done = () => {
-          gliding = false;
-          anchor = to;
-        };
-        const duration = gsap.utils.clamp(0.45, 0.95, Math.abs(to - y) / 900);
-        const lenis = getLenis();
-        if (lenis) lenis.scrollTo(to, { duration, easing: (t) => 1 - Math.pow(1 - t, 3), onComplete: done });
-        else {
-          window.scrollTo({ top: to, behavior: "smooth" });
-          gsap.delayedCall(duration + 0.3, done);
-        }
-      };
-      const onScrollEnd = () => {
-        if (gliding) return;
-        const y = window.scrollY;
-        if (y < st.start - 2 || y > st.end + 2) {
-          anchor = null;
-          return;
-        }
-        const ys = stepY();
-        const gap = ys[1] - ys[0];
-        // coming in from above or below, the step to measure from is the end it entered by
-        const from = anchor ?? (y - st.start < st.end - y ? ys[0] : ys[ys.length - 1]);
-        const d = y - from;
-        let to: number;
-        if (Math.abs(d) < gap * 0.12) to = from;
-        else if (d > 0) to = ys.find((v) => v > from + 1 && v >= y - 1) ?? ys[ys.length - 1];
-        else to = [...ys].reverse().find((v) => v < from - 1 && v <= y + 1) ?? ys[0];
-        if (Math.abs(to - y) < 2) anchor = to;
-        else glide(y, to);
-      };
-      ScrollTrigger.addEventListener("scrollEnd", onScrollEnd);
+      // 4 — midnight blue → peach daylight while the scene scrolls away and
+      // the projects rise in under it: no extra pinned stretch after the logo
+      const dayTl = gsap
+        .timeline({ paused: true })
+        .to(".tt-tj-bg-day", { opacity: 1, duration: 1, ease: "sine.inOut" }, 0)
+        .to(".tt-tj-stars", { opacity: 0, duration: 0.7, ease: "sine.inOut" }, 0);
+      ScrollTrigger.create({
+        start: () => pinST.end - window.innerHeight * 0.12,
+        end: () => pinST.end + window.innerHeight * 0.7,
+        scrub: true,
+        animation: dayTl,
+        invalidateOnRefresh: true,
+        onUpdate: (st) => el.classList.toggle("is-day", st.progress > 0.25),
+      });
 
       const onResize = () => {
         measure();
         drawRing();
+        drawLens();
       };
       window.addEventListener("resize", onResize);
       return () => {
         window.removeEventListener("resize", onResize);
-        ScrollTrigger.removeEventListener("scrollEnd", onScrollEnd);
-        el.classList.remove("is-alive");
+        lens?.destroy();
+        lens = null;
+        el.classList.remove("has-lens");
+        icons.style.visibility = "";
+        el.classList.remove("is-alive", "is-day");
+        window.dispatchEvent(new CustomEvent("tt:cover", { detail: false }));
       };
     });
 
@@ -333,7 +453,7 @@ export default function ToolsJourney() {
               srcSet="/brand/hero-mountain-night-1000.webp 1000w, /brand/hero-mountain-night.webp 2000w"
               sizes="100vw"
               alt=""
-              loading="lazy"
+              loading="eager"
               decoding="async"
             />
             <img
@@ -368,6 +488,9 @@ export default function ToolsJourney() {
             <rect className="tt-tj-halo" fill="none" stroke="url(#tt-tj-rimfill)" />
             <rect className="tt-tj-ring" fill="none" stroke="url(#tt-tj-rimfill)" />
           </svg>
+
+          {/* the real glass lens (WebGL); the ring above is its fallback */}
+          <canvas className="tt-tj-lens" aria-hidden="true" />
 
           {/* the finished Trinity tile */}
           <div className="tt-tj-logo" aria-hidden="true">

@@ -24,7 +24,7 @@ export function CompassStar({
         points="20,9 22,18 29,20 22,22 20,29 18,22 11,20 18,18"
         opacity="0.35"
       />
-      <circle cx="20" cy="20" r="1.6" fill="#f4eee1" />
+      <circle cx="20" cy="20" r="1.6" fill="#f4ecf6" />
     </svg>
   );
 }

@@ -1,0 +1,271 @@
+/* ==========================================================================
+   OPENING INTRO — the same glass as the Tools scene: a glowing glass ring
+   closes in from beyond the screen, tightens into the frosted Trinity tile,
+   then the name and tagline rise. Only transforms, opacity and one small
+   corner-radius change are animated, so it stays smooth on phones too.
+   ========================================================================== */
+.tt-intro3 {
+  --t: clamp(118px, 24vmin, 210px);
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: clamp(26px, 5vmin, 44px);
+  overflow: hidden;
+  background: #07041a;
+  color: #fff;
+  transition: opacity 0.75s cubic-bezier(0.6, 0, 0.3, 1);
+}
+.tt-intro3.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* the night mountain, dimmed, slowly settling */
+.tt-i3-bg {
+  position: absolute;
+  inset: -4%;
+  background:
+    radial-gradient(60% 55% at 50% 42%, rgba(120, 70, 200, 0.28), rgba(7, 4, 26, 0) 70%),
+    linear-gradient(180deg, rgba(7, 4, 26, 0.72), rgba(7, 4, 26, 0.35) 45%, rgba(7, 4, 26, 0.85)),
+    url("/brand/hero-mountain-night-1000.webp") center 62% / cover no-repeat;
+  opacity: 0;
+  transform: scale(1.12);
+  animation: tt-i3-bg 4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  will-change: transform, opacity;
+}
+.tt-intro3.is-leaving .tt-i3-bg {
+  transform: scale(1.02);
+}
+
+.tt-i3-stage {
+  position: relative;
+  width: var(--t);
+  height: var(--t);
+  transition: transform 0.75s cubic-bezier(0.6, 0, 0.3, 1);
+}
+.tt-intro3.is-leaving .tt-i3-stage {
+  transform: scale(1.35);
+}
+
+/* warm glow that wakes up once the tile has formed */
+.tt-i3-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 23%;
+  box-shadow:
+    0 0 22px 5px rgba(255, 176, 104, 0.6),
+    0 0 70px 16px rgba(255, 128, 84, 0.34),
+    0 0 150px 36px rgba(255, 96, 196, 0.2);
+  opacity: 0;
+  animation:
+    tt-i3-fade 0.8s ease 1.55s both,
+    tt-i3-breathe 3.2s ease-in-out 2.35s infinite;
+}
+
+/* the glass lens: a circle wider than the screen that closes in, spins a
+   little, and tightens into a rounded tile */
+.tt-i3-lens {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(7) rotate(-80deg);
+  animation:
+    tt-i3-close 1.35s cubic-bezier(0.65, 0, 0.25, 1) 0.1s both,
+    tt-i3-squircle 0.6s cubic-bezier(0.5, 0, 0.2, 1) 1.3s both;
+  will-change: transform, opacity;
+}
+.tt-i3-lens::before,
+.tt-i3-lens::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+/* the glass body: clear in the middle, bright where it curves */
+.tt-i3-lens::before {
+  background:
+    radial-gradient(120% 120% at 30% 18%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 45%),
+    radial-gradient(closest-side, rgba(255, 255, 255, 0) 72%, rgba(255, 190, 240, 0.16) 92%, rgba(255, 255, 255, 0.3));
+}
+/* the iridescent rim */
+.tt-i3-lens::after {
+  padding: 2.5px;
+  background: conic-gradient(from 20deg, #ff6ad5, #c58bff, #fff3d6, #ff6ad5, #c58bff, #ffd1f4, #ff6ad5);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  filter: drop-shadow(0 0 6px rgba(255, 106, 213, 0.7));
+}
+
+/* the frosted Trinity tile that the lens becomes */
+.tt-i3-tile {
+  position: absolute;
+  inset: 0;
+  border-radius: 23%;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 28% 12%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 58%),
+    radial-gradient(90% 70% at 80% 100%, rgba(255, 214, 196, 0.55), rgba(255, 214, 196, 0) 70%),
+    linear-gradient(160deg, #faf5ee, #ece4dc);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 190, 236, 0.75),
+    inset 0 0 36px rgba(255, 255, 255, 0.4);
+  opacity: 0;
+  transform: scale(0.92);
+  animation: tt-i3-frost 0.7s cubic-bezier(0.3, 0.6, 0.2, 1) 1.45s both;
+}
+.tt-i3-mark {
+  position: absolute;
+  left: 17%;
+  right: 17%;
+  top: 50%;
+  aspect-ratio: 490 / 337;
+  transform: translateY(-50%);
+  background: linear-gradient(170deg, #5a2fa0, #3b1f6e);
+  -webkit-mask: url("/brand/trinity-emblem.png") center / contain no-repeat;
+  mask: url("/brand/trinity-emblem.png") center / contain no-repeat;
+  opacity: 0;
+  animation: tt-i3-mark 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 1.75s both;
+}
+/* one pass of light across the glass */
+.tt-i3-sheen {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0));
+  transform: translateX(-160%) skewX(-18deg);
+  animation: tt-i3-sheen 0.9s ease-in-out 2.15s both;
+}
+
+/* name and tagline */
+.tt-i3-copy {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 0 16px;
+  text-align: center;
+}
+.tt-i3-copy h2 {
+  margin: 0;
+  font: 700 clamp(24px, 5.6vw, 54px) / 1 var(--font-brand, "Cinzel", serif);
+  letter-spacing: 0.22em;
+  white-space: nowrap;
+  color: #fff;
+}
+.tt-i3-copy h2 span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.6em);
+  animation: tt-i3-letter 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(1.7s + var(--i) * 0.05s);
+}
+.tt-i3-copy h2 span:nth-child(n + 9) {
+  color: #ffb3e6;
+}
+.tt-i3-copy p {
+  margin: 0;
+  font: italic 400 clamp(14px, 2.1vw, 19px) / 1.4 var(--font-head, serif);
+  color: rgba(236, 222, 255, 0.85);
+  opacity: 0;
+  animation: tt-i3-fade 0.8s ease 2.35s both;
+}
+
+.tt-intro3 > button {
+  position: absolute;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border: 1px solid rgba(255, 190, 236, 0.35);
+  border-radius: 999px;
+  background: rgba(20, 10, 44, 0.45);
+  color: rgba(246, 236, 255, 0.9);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  opacity: 0;
+  animation: tt-i3-fade 0.6s ease 0.6s both;
+}
+.tt-intro3 > button:hover,
+.tt-intro3 > button:focus-visible {
+  border-color: rgba(255, 190, 236, 0.75);
+  color: #fff;
+}
+
+@keyframes tt-i3-bg {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes tt-i3-close {
+  0% {
+    opacity: 0;
+    transform: scale(7) rotate(-80deg);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+@keyframes tt-i3-squircle {
+  to {
+    border-radius: 23%;
+  }
+}
+@keyframes tt-i3-frost {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tt-i3-mark {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+}
+@keyframes tt-i3-sheen {
+  to {
+    transform: translateX(330%) skewX(-18deg);
+  }
+}
+@keyframes tt-i3-letter {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tt-i3-fade {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes tt-i3-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}

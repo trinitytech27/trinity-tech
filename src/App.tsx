@@ -38,6 +38,7 @@ import { SectionLabel } from "./FX3D";
 import { ScrollProgress, useScrollReveal, useScrollState } from "./Motion";
 import { destroySmoothScroll, initSmoothScroll, resetScroll, scrollToElement, ScrollTrigger } from "./scroll";
 import FloatingSymbols from "./FloatingSymbols";
+import "./intro.css";
 import SiteNav from "./components/SiteNav";
 import { ChatProvider, useChat, STARTER_QUESTIONS } from "./chat-context";
 
@@ -623,18 +624,22 @@ export default function App() {
         </a>
         {intro && (
           <div
-            className={"intro tt-intro2" + (introLeaving ? " is-leaving" : "")}
+            className={"tt-intro3" + (introLeaving ? " is-leaving" : "")}
             role="dialog"
             aria-label="Trinity Tech introduction"
             aria-modal="true"
           >
-            <span className="tt-intro-glow" aria-hidden="true" />
-            <span className="tt-intro-ring" aria-hidden="true" />
-            <span className="tt-intro-ring two" aria-hidden="true" />
-            <div className="intro-mark">
-              <span className="tt-intro-logo">
-                <img src="/brand/trinity-emblem.webp" alt="Trinity Tech official logo" width={150} height={103} />
+            <span className="tt-i3-bg" aria-hidden="true" />
+            {/* a glass ring closes in and becomes the frosted Trinity tile */}
+            <div className="tt-i3-stage" role="img" aria-label="Trinity Tech official logo">
+              <span className="tt-i3-glow" />
+              <span className="tt-i3-tile">
+                <span className="tt-i3-mark" />
+                <span className="tt-i3-sheen" />
               </span>
+              <span className="tt-i3-lens" />
+            </div>
+            <div className="tt-i3-copy">
               <h2 aria-label="Trinity Tech">
                 {"TRINITY TECH".split("").map((c, i) => (
                   <span key={i} style={{ "--i": i } as React.CSSProperties} aria-hidden="true">

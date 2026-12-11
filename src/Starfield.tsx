@@ -463,10 +463,10 @@ const fragment = /* glsl */ `
 
 const PALETTE = [
   new THREE.Color("#ffffff"),
-  new THREE.Color("#f3dcb0"),
-  new THREE.Color("#e8a33d"),
-  new THREE.Color("#f6c66b"),
-  new THREE.Color("#f0c477"),
+  new THREE.Color("#f2cfe2"),
+  new THREE.Color("#f08bb4"),
+  new THREE.Color("#f6b6d2"),
+  new THREE.Color("#f3bcd6"),
 ];
 
 export default function Starfield({ route }: { route: string }) {
@@ -487,7 +487,8 @@ export default function Starfield({ route }: { route: string }) {
     } catch {
       return; // no WebGL: the CSS star fallback stays
     }
-    const dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.75);
+    // stars are soft points: past 1.25x nobody can tell, but the GPU can
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     renderer.setPixelRatio(dpr);
     renderer.setSize(window.innerWidth, window.innerHeight);
     el.appendChild(renderer.domElement);
@@ -809,12 +810,20 @@ export default function Starfield({ route }: { route: string }) {
       renderer.setAnimationLoop(loop);
     }
 
+    // asleep while the tab is hidden or a full-screen scene sits on top
+    let covered = false;
     const onVis = () => {
       if (reduced) return;
-      renderer.setAnimationLoop(document.hidden ? null : loop);
-      if (!document.hidden) clock.getDelta();
+      const sleep = document.hidden || covered;
+      renderer.setAnimationLoop(sleep ? null : loop);
+      if (!sleep) clock.getDelta();
+    };
+    const onCover = (e: Event) => {
+      covered = !!(e as CustomEvent<boolean>).detail;
+      onVis();
     };
     document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("tt:cover", onCover);
 
     return () => {
       renderer.setAnimationLoop(null);
@@ -824,6 +833,7 @@ export default function Starfield({ route }: { route: string }) {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("tt:cover", onCover);
       window.clearTimeout(resizeT);
       window.clearInterval(idleTimer);
       window.removeEventListener("pointerdown", onTap);
