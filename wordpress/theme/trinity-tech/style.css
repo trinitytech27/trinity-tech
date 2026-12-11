@@ -1,0 +1,13 @@
+/*
+Theme Name:   Trinity Tech
+Theme URI:    https://github.com/trinitytech27/trinity-tech
+Description:  Custom theme recreating the Trinity Tech site (dusk theme, Fuji hero, WebGL glass-lens scenes). Presentation only: business logic lives in the trinity-tech-core plugin.
+Version:      0.2.0
+Requires at least: 6.5
+Requires PHP: 8.0
+Author:       Trinity Tech
+License:      Proprietary
+Text Domain:  trinity-tech
+*/
+
+/* The design CSS is compiled into assets/css by wordpress/build (see README). */

@@ -10,7 +10,9 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "verify:smtp": "node scripts/verify-smtp.mjs",
-    "verify:ai": "node scripts/verify-ai.mjs"
+    "verify:ai": "node scripts/verify-ai.mjs",
+    "wp:build": "tsc --noEmit -p wordpress/build && vite build --config wordpress/build/vite.config.mjs && node wordpress/build/postbuild.mjs",
+    "wp:package": "node wordpress/build/package.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "5.3.0",

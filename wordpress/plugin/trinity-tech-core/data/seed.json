@@ -1,0 +1,649 @@
+{
+  "headline": "Your Vision. Our Technology.\nInfinite Possibilities.",
+  "intro": "Trinity Tech builds professional digital experiences for individuals, businesses and organizations.",
+  "about": "Trinity Tech is a modern web development and digital solutions brand helping businesses, startups, entrepreneurs and individuals build a strong online presence. We transform ideas into professional digital experiences through creative design, modern technologies and reliable web development.",
+  "email": "trinitytech27@gmail.com",
+  "instagram": "https://www.instagram.com/sanju_x_dev/",
+  "defaultTheme": "silver",
+  "introEnabled": true,
+  "assistantEnabled": true,
+  "services": [
+    {
+      "name": "Personal Portfolio",
+      "description": "Show your skills, projects, achievements and experience in a modern personal website.",
+      "example": "Developer portfolios, design showcases, executive resumes, creator brands.",
+      "items": "Skills, projects, resume download, contact pathways",
+      "category": "Personal Portfolio"
+    },
+    {
+      "name": "Blog / Content Website",
+      "description": "Share articles, stories, news and regular updates with an easy publishing workflow.",
+      "example": "Industry blogs, editorial magazines, news portals, thought-leadership platforms.",
+      "items": "Articles, categories, search, admin publishing area",
+      "category": "Blog / Content Website"
+    },
+    {
+      "name": "Business Website",
+      "description": "Help customers learn about your business, build credibility and contact you easily.",
+      "example": "Corporate companies, local service providers, professional consultancies, clinics.",
+      "items": "Business information, services, gallery, WhatsApp, map location",
+      "category": "Business Website"
+    },
+    {
+      "name": "Agency Website",
+      "description": "Showcase your agency, services, team members, client case studies and completed work.",
+      "example": "Design studios, marketing firms, software development agencies, production houses.",
+      "items": "Agency services, team profiles, case studies, client enquiry forms",
+      "category": "Agency Website"
+    },
+    {
+      "name": "E-Commerce Website",
+      "description": "Sell products and receive online orders with shopping carts, checkout and secure payments.",
+      "example": "Fashion boutiques, electronic shops, digital downloads, specialty merchandise.",
+      "items": "Product catalogue, shopping cart, checkout, payments, customer login, order tracking",
+      "category": "E-Commerce Website"
+    },
+    {
+      "name": "Restaurant / Food Business Website",
+      "description": "Show your food menu, opening hours, dining location, table bookings and ordering options.",
+      "example": "Cafes, dining restaurants, cloud kitchens, bakeries, food trucks.",
+      "items": "Food menu, online ordering, table booking, location, opening hours, WhatsApp",
+      "category": "Restaurant / Food Business Website"
+    },
+    {
+      "name": "Shop / Store Website",
+      "description": "Show products, seasonal offers, store location, and simple contact or ordering information.",
+      "example": "Local retail shops, jewelry stores, grocery outlets, home decor showrooms.",
+      "items": "Product gallery, product categories, WhatsApp ordering, payments, reviews",
+      "category": "Shop / Store Website"
+    },
+    {
+      "name": "Educational Website",
+      "description": "Create a website for a school, college, tuition institute, online course or learning service.",
+      "example": "Schools, coaching centers, online academies, individual tutors, skill workshops.",
+      "items": "Course info, about school/teacher, enrolment form, gallery, notice board",
+      "category": "Educational Website"
+    },
+    {
+      "name": "Booking Website",
+      "description": "Let customers request or schedule appointments, consultations and service slots online.",
+      "example": "Salons, dental clinics, fitness trainers, photography sessions, consultations.",
+      "items": "Service catalog, calendar booking, working hours, WhatsApp, reviews",
+      "category": "Booking Website"
+    },
+    {
+      "name": "Quiz App",
+      "description": "Engage visitors with fun, shareable quizzes that keep them coming back.",
+      "example": "Trivia games, movie quizzes, student practice tests, brand engagement quizzes.",
+      "items": "Timed questions, instant feedback, scores, leaderboard, WhatsApp sharing",
+      "category": "Quiz App"
+    },
+    {
+      "name": "Landing Page",
+      "description": "Launch a product, app or offer with one focused page that turns visitors into sign-ups.",
+      "example": "Product launches, app pre-registrations, event promotions, special offers.",
+      "items": "Hero section, features, pricing, testimonials, FAQ, sign-up form",
+      "category": "Landing Page"
+    },
+    {
+      "name": "Event / Wedding Invitation",
+      "description": "Share a beautiful digital invitation guests open on their phone, with RSVP and directions.",
+      "example": "Weddings, engagements, birthdays, housewarmings, college events.",
+      "items": "Event details, schedule, photo gallery, RSVP, map directions, countdown",
+      "category": "Event / Wedding Invitation"
+    },
+    {
+      "name": "Feedback / Survey Form",
+      "description": "Collect customer feedback or survey answers with a branded form and see the results in one place.",
+      "example": "Customer feedback, event surveys, student feedback, product research.",
+      "items": "Ratings, multiple-choice questions, results dashboard, CSV export, QR code",
+      "category": "Feedback / Survey Form"
+    },
+    {
+      "name": "Photography Gallery",
+      "description": "Show your photos full-screen in albums and turn viewers into shoot bookings.",
+      "example": "Wedding photographers, portrait studios, event photographers, artists.",
+      "items": "Photo albums, full-screen lightbox, packages, shoot enquiry, WhatsApp",
+      "category": "Photography Gallery"
+    },
+    {
+      "name": "Custom Website",
+      "description": "Build something completely tailored to your unique concept, workflow and requirements.",
+      "example": "Community portals, interactive utilities, web apps, member directories, custom tools.",
+      "items": "Custom pages, interactive forms, database integration, tailored workflows",
+      "category": "Other / Custom Website"
+    }
+  ],
+  "projects": [
+    {
+      "slug": "starx-live",
+      "name": "StarX Live — Official Website",
+      "short": "StarX Live",
+      "category": "Interactive Website / Entertainment",
+      "kind": "Websites",
+      "url": "https://starx-live-official.vercel.app/",
+      "image": "/media/starx.webp",
+      "mobile": "/media/starx-mobile.webp",
+      "color": "#9c233b",
+      "headline": "A live identity. A considered digital stage.",
+      "summary": "An entertainment website connecting artists, performances and enquiries.",
+      "story": "A rich collection of band content is organized around clear navigation. Artist profiles, performance media and contact pathways offer several useful ways to explore.",
+      "features": [
+        "Artist profiles and crew information",
+        "Performance and media sections",
+        "Events and contact navigation"
+      ],
+      "note": "Public pages inspected. Booking fulfilment was not tested. The live crew page identifies Sanjay as Digital Media & Creative Director, managing the website and digital presence.",
+      "published": true,
+      "order": 1,
+      "quote": "Lost in the noise. Found in the sound."
+    },
+    {
+      "slug": "ticketx",
+      "name": "TicketX",
+      "short": "TicketX",
+      "category": "Booking Platform / Web Application",
+      "kind": "Applications",
+      "url": "https://ticket-x-theta.vercel.app/",
+      "image": "/media/ticketx.webp",
+      "mobile": "/media/ticketx-mobile.webp",
+      "color": "#b23e32",
+      "headline": "From discovery to the next show.",
+      "summary": "Cinema and event discovery organized around locations, listings and showtimes.",
+      "story": "Movie listings, theatre directories, language browsing and event discovery connect to showtime and account entry points in a single public interface.",
+      "features": [
+        "Movie and language discovery",
+        "Theatre and event listings",
+        "Showtime links and account entry"
+      ],
+      "note": "Public interfaces inspected. Payment, seat fulfilment and authenticated booking records were not tested.",
+      "published": true,
+      "order": 2,
+      "quote": "Every great show begins with the right seat."
+    },
+    {
+      "slug": "abps-books",
+      "name": "ABPS Books — Learning Bookstore",
+      "short": "ABPS Books",
+      "category": "E-Commerce / Online Bookstore",
+      "kind": "Websites",
+      "url": "https://abps-books.vercel.app/",
+      "image": "/media/abps.webp",
+      "mobile": "/media/abps-mobile.webp",
+      "color": "#1e3a5f",
+      "headline": "A new chapter in learning.",
+      "summary": "An online bookstore for textbooks, reference books and learning resources for every class.",
+      "story": "Students and parents can search by title, ISBN, subject or class, browse categories, add books to a cart with bulk discounts, and follow their orders and branch details — all in a calm, readable storefront.",
+      "features": [
+        "Search by title, ISBN, subject or class",
+        "Class-wise catalogue and categories",
+        "Cart, bulk discounts and order tracking"
+      ],
+      "note": "Demo catalogue inspected. Titles, prices and availability on the live demo are illustrative; purchases were not tested.",
+      "published": true,
+      "order": 3,
+      "quote": "A new chapter in learning."
+    },
+    {
+      "slug": "starx-connect",
+      "name": "StarX Connect — Digital Card",
+      "short": "StarX Connect",
+      "category": "Digital Business Card / Smart Links",
+      "kind": "Digital experiences",
+      "url": "https://connect-starx.vercel.app/",
+      "image": "/media/connect.webp",
+      "mobile": "/media/connect-mobile.webp",
+      "color": "#315768",
+      "headline": "One link. Every important connection.",
+      "summary": "A compact branded contact experience for official channels and direct actions.",
+      "story": "The digital card collects the official website and social channels alongside call, email, WhatsApp, location and save-contact controls. Its focused presentation demonstrates the value of one shareable destination.",
+      "features": [
+        "Official social and website links",
+        "Call, email and contact-saving controls",
+        "Page-sharing and QR-code controls"
+      ],
+      "note": "Visible controls inspected. External messages were not sent.",
+      "published": true,
+      "order": 4,
+      "quote": "One tap. Every connection that matters."
+    }
+  ],
+  "faqs": [
+    {
+      "q": "What can you build?",
+      "a": "Business websites, e-commerce, UI/UX, custom applications, interactive experiences and redesigns."
+    },
+    {
+      "q": "Can I see your work?",
+      "a": "Explore StarX Live, TicketX, ABPS Books and StarX Connect in Our Work. Each has a case study and live link."
+    },
+    {
+      "q": "How much does a website cost?",
+      "a": "Pricing depends on scope, integrations and content. Share a brief for a tailored discussion. We confirm timelines after understanding the work."
+    }
+  ],
+  "knowledge": "Trinity Tech provides professional web development and digital solutions. Sanjay is Co-Founder at CodeXa Agency, a separate affiliation, not a sixth project.",
+  "seoTitle": "Trinity Tech — Build. Innovate. Transform.",
+  "seoDescription": "Trinity Tech builds modern websites, UI/UX and custom digital solutions for businesses, startups and personal brands. Your Vision. Our Technology. Infinite Possibilities.",
+  "assistantWelcome": "Hi, I’m spideyy! I can help you understand our services, suggest the right website for your business, explain features, or check your project status.",
+  "homepageQuestions": [
+    "What kind of website does my business need?",
+    "Can you build an online store?",
+    "How do I start a project?",
+    "How can I check my project status?"
+  ],
+  "websiteCategories": [
+    {
+      "id": "portfolio",
+      "label": "Personal Portfolio",
+      "desc": "Show your work, skills and achievements.",
+      "examples": [
+        "Student Portfolio",
+        "Developer Portfolio",
+        "Designer Portfolio"
+      ],
+      "features": [
+        "My Projects",
+        "Skills & Experience",
+        "Resume Download",
+        "Certificates",
+        "Contact Form",
+        "Social Media Links",
+        "Photo Gallery",
+        "Animations"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "blog",
+      "label": "Blog / Content Website",
+      "desc": "Publish stories, articles or regular updates.",
+      "examples": [
+        "Personal Blog",
+        "News Website",
+        "Educational Articles"
+      ],
+      "features": [
+        "Articles",
+        "Categories",
+        "Article Search",
+        "Photos & Videos",
+        "Author Profile",
+        "Admin Page to Add Posts",
+        "Reader Comments"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "business",
+      "label": "Business Website",
+      "desc": "Help customers learn about your business and contact you.",
+      "examples": [
+        "Local Business",
+        "Service Company",
+        "Professional Office"
+      ],
+      "features": [
+        "Services",
+        "Contact Form",
+        "WhatsApp",
+        "Google Maps",
+        "Gallery",
+        "Customer Reviews",
+        "Request a Quote",
+        "Booking Option"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "agency",
+      "label": "Agency Website",
+      "desc": "Present your agency, projects, services and team.",
+      "examples": [
+        "Digital Agency",
+        "Marketing Agency",
+        "Creative Studio"
+      ],
+      "features": [
+        "Services",
+        "Featured Work",
+        "Team",
+        "Client Reviews",
+        "Project Enquiry",
+        "Consultation Booking",
+        "Careers",
+        "Blog"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "ecommerce",
+      "label": "E-Commerce Website",
+      "desc": "Sell products online with a shopping cart and payment options.",
+      "examples": [
+        "Clothing Store",
+        "Electronics Store",
+        "Online Brand"
+      ],
+      "features": [
+        "Product Catalogue",
+        "Product Search",
+        "Shopping Cart",
+        "Online Checkout",
+        "UPI / Card Payments",
+        "Order Tracking",
+        "Customer Login",
+        "Offers & Discounts",
+        "Stock Management"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "restaurant",
+      "label": "Restaurant Website",
+      "desc": "Display food menus, restaurant information and ordering options.",
+      "examples": [
+        "Restaurant",
+        "Cafe",
+        "Bakery",
+        "Food Outlet"
+      ],
+      "features": [
+        "Digital Food Menu",
+        "Food Photos",
+        "Online Food Ordering",
+        "Table Reservation",
+        "Restaurant Location",
+        "Opening Hours",
+        "WhatsApp Contact",
+        "Customer Reviews"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "shop",
+      "label": "Shop / Local Store Website",
+      "desc": "Show your store's products and help customers enquire or order.",
+      "examples": [
+        "Clothing Shop",
+        "Grocery Store",
+        "Mobile Shop",
+        "Furniture Store"
+      ],
+      "features": [
+        "Product Gallery",
+        "Product Categories",
+        "Product Enquiry",
+        "WhatsApp Ordering",
+        "Store Location",
+        "Offers",
+        "Online Payments",
+        "Stock Information"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "booking",
+      "label": "Booking / Appointment Website",
+      "desc": "Let customers request or book appointments.",
+      "examples": [
+        "Salon",
+        "Clinic",
+        "Gym",
+        "Consulting Service"
+      ],
+      "features": [
+        "Available Services",
+        "Appointment Calendar",
+        "Choose Time Slot",
+        "Booking Confirmation",
+        "Online Payment",
+        "WhatsApp Reminders"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "educational",
+      "label": "Educational Website",
+      "desc": "Share courses, information and learning resources.",
+      "examples": [
+        "School",
+        "Coaching Centre",
+        "Online Courses"
+      ],
+      "features": [
+        "Courses",
+        "Admissions / Enquiry Form",
+        "Faculty / Teachers",
+        "Timetable",
+        "Learning Materials",
+        "Student Login",
+        "Announcements"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "quiz",
+      "label": "Quiz App",
+      "desc": "Create fun, shareable quizzes and practice tests.",
+      "examples": [
+        "Trivia Quiz",
+        "Practice Test",
+        "Brand Quiz"
+      ],
+      "features": [
+        "Multiple-Choice Questions",
+        "Question Timer",
+        "Instant Feedback",
+        "Score & Progress",
+        "Leaderboard",
+        "Share Score on WhatsApp"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "landing",
+      "label": "Landing Page",
+      "desc": "One focused page to launch a product or offer.",
+      "examples": [
+        "Product Launch",
+        "App Waitlist",
+        "Offer Page"
+      ],
+      "features": [
+        "Hero Section",
+        "Features",
+        "Pricing Plans",
+        "Testimonials",
+        "FAQ",
+        "Email Sign-up",
+        "Launch Countdown"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "invitation",
+      "label": "Event / Wedding Invitation",
+      "desc": "A digital invite link with RSVP and directions.",
+      "examples": [
+        "Wedding Invite",
+        "Birthday Invite",
+        "Event Invite"
+      ],
+      "features": [
+        "Event Details",
+        "Event Schedule",
+        "Photo Gallery",
+        "RSVP Form",
+        "Map Directions",
+        "Countdown",
+        "Background Music"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "survey",
+      "label": "Feedback / Survey Form",
+      "desc": "Collect feedback and see the results in one place.",
+      "examples": [
+        "Customer Feedback",
+        "Event Survey",
+        "Student Feedback"
+      ],
+      "features": [
+        "Star Ratings",
+        "Multiple-Choice Questions",
+        "Text Answers",
+        "Results Dashboard",
+        "Export to CSV",
+        "QR Code Link"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "gallery",
+      "label": "Photography Gallery",
+      "desc": "Show your photos in albums and get shoot bookings.",
+      "examples": [
+        "Wedding Photographer",
+        "Portrait Studio",
+        "Artist Gallery"
+      ],
+      "features": [
+        "Photo Albums",
+        "Full-Screen Lightbox",
+        "Album Filters",
+        "Packages",
+        "Shoot Enquiry",
+        "WhatsApp Contact"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "custom",
+      "label": "Other / Custom Website",
+      "desc": "For any website idea not listed above.",
+      "examples": [
+        "Custom Web App",
+        "Community Portal",
+        "Interactive Tool"
+      ],
+      "features": [
+        "Free-text requirements",
+        "Relevant suggested features",
+        "Not Sure option"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "not_sure",
+      "label": "Not Sure — Help Me Choose",
+      "desc": "For customers who need guidance selecting a website.",
+      "examples": [
+        "First-time Website",
+        "Flexible Scope",
+        "Free Consultation"
+      ],
+      "features": [
+        "Clean Modern Design",
+        "Mobile Friendly",
+        "Contact Form",
+        "WhatsApp Integration",
+        "Easy to Update",
+        "Guidance on Features"
+      ],
+      "enabled": true
+    }
+  ],
+  "designStyles": [
+    {
+      "id": "clean_simple",
+      "label": "Clean & Simple",
+      "desc": "Easy to read and professional."
+    },
+    {
+      "id": "modern_professional",
+      "label": "Modern & Professional",
+      "desc": "Stylish but suitable for business."
+    },
+    {
+      "id": "dark_premium",
+      "label": "Dark & Premium",
+      "desc": "Elegant darker colors and refined details."
+    },
+    {
+      "id": "colorful_creative",
+      "label": "Colorful & Creative",
+      "desc": "More personality and visual energy."
+    },
+    {
+      "id": "inspired",
+      "label": "Inspired by a Website",
+      "desc": "Share a reference link."
+    },
+    {
+      "id": "not_sure",
+      "label": "Not Sure",
+      "desc": "Suggest a design for me."
+    }
+  ],
+  "timelineChoices": [
+    "As Soon As Possible",
+    "Within 2 Weeks",
+    "Within 1 Month",
+    "Flexible",
+    "Not Sure"
+  ],
+  "budgetChoices": [
+    "Below ₹5,000",
+    "₹5,000–₹10,000",
+    "₹10,000–₹25,000",
+    "₹25,000+",
+    "I'd Like a Quote",
+    "Not Sure Yet"
+  ],
+  "formConfig": {
+    "defaultCategory": "",
+    "defaultDesignStyle": "Clean & Simple",
+    "requireDescription": false,
+    "customQuestions": []
+  },
+  "enquiryCategories": [
+    {
+      "id": "portfolio",
+      "label": "Personal Portfolio",
+      "desc": "Showcase your work, skills, achievements and experience in one beautiful website."
+    },
+    {
+      "id": "blog",
+      "label": "Blog / Content Website",
+      "desc": "Share articles, stories, knowledge or regular updates with your audience."
+    },
+    {
+      "id": "business",
+      "label": "Business Website",
+      "desc": "Give your business a professional online presence and help customers reach you."
+    },
+    {
+      "id": "agency",
+      "label": "Agency Website",
+      "desc": "Present your agency, services, team and completed projects professionally."
+    },
+    {
+      "id": "ecommerce",
+      "label": "E-Commerce Website",
+      "desc": "Showcase products, accept orders and sell online."
+    }
+  ],
+  "enquiryFeatures": [
+    "About Our Business",
+    "Services",
+    "Contact Form",
+    "WhatsApp Contact",
+    "Product / Service Gallery",
+    "Appointment Booking",
+    "FAQ Section",
+    "Customer Reviews"
+  ],
+  "facebook": "https://www.facebook.com/sanju.x.dev"
+}
