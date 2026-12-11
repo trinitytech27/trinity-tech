@@ -26,6 +26,19 @@ The generated folders are git-ignored:
 
 WordPress never runs Node. Upload the zips in wp-admin.
 
+## Run it locally
+
+```
+npm run wp:build
+npm run wp:playground   # WordPress Playground (official, no Docker) on http://127.0.0.1:9400
+```
+
+- The setup is in `playground/blueprint.json`. It mounts the theme and plugin live, so a PHP edit shows on the next reload. Re-run `wp:build` after changing CSS or TS.
+- It runs on PHP 8.0, the lowest version the theme and plugin support, so anything newer is caught.
+- The first visit to `/` answers 302: that is Playground setting its own cookie.
+- No `TT_*` values are set, so `/api/site` serves the seed and the other endpoints answer 503. Never point a local site at the production Supabase project.
+- The PHP log is at http://127.0.0.1:9400/wp-content/debug.log. On a real host, keep `WP_DEBUG_LOG` off: that file is publicly readable.
+
 ## Configuration
 
 Secrets go in `wp-config.php` only, never in this repository: it is public. The constants are `TT_` plus one of the names in `plugin/trinity-tech-core/includes/Config.php` (`Config::KNOWN`):
@@ -56,4 +69,4 @@ The site owner enters these values directly; they are never sent through chat or
 | Home scenes, services, about, contact, booking wizard, tracker, assistant, liquid nav | phase 3 |
 | Design CSS, Lenis/GSAP smooth scroll, scroll reveal, water ripple | compiled into the `core` bundle |
 
-**Not tested yet in WordPress.** No PHP or WordPress runtime has been set up on the development machine yet.
+**Tested in WordPress Playground** (WordPress latest, PHP 8.0): routes and status codes, headers, origin checks, /api/site byte-identical to the Node handler, no PHP notices, desktop and phone layouts.

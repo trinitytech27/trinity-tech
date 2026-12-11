@@ -1,0 +1,19 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "landingPage": "/",
+  "steps": [
+    {
+      "step": "defineWpConfigConsts",
+      "consts": {
+        "WP_ENVIRONMENT_TYPE": "local",
+        "WP_DEBUG": true,
+        "WP_DEBUG_LOG": true,
+        "WP_DEBUG_DISPLAY": false
+      }
+    },
+    { "step": "setSiteOptions", "options": { "blogname": "Trinity Tech (local)", "permalink_structure": "/%postname%/" } },
+    { "step": "activatePlugin", "pluginPath": "trinity-tech-core/trinity-tech-core.php" },
+    { "step": "activateTheme", "themeFolderName": "trinity-tech" },
+    { "step": "runPHP", "code": "<?php require '/wordpress/wp-load.php'; flush_rewrite_rules( false );" }
+  ]
+}

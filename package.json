@@ -12,7 +12,8 @@
     "verify:smtp": "node scripts/verify-smtp.mjs",
     "verify:ai": "node scripts/verify-ai.mjs",
     "wp:build": "tsc --noEmit -p wordpress/build && vite build --config wordpress/build/vite.config.mjs && node wordpress/build/postbuild.mjs",
-    "wp:package": "node wordpress/build/package.mjs"
+    "wp:package": "node wordpress/build/package.mjs",
+    "wp:playground": "npx -y @wp-playground/cli@3.1.68 server --php=8.0 --port=9400 --mount-dir ./wordpress/theme/trinity-tech /wordpress/wp-content/themes/trinity-tech --mount-dir ./wordpress/plugin/trinity-tech-core /wordpress/wp-content/plugins/trinity-tech-core --blueprint ./wordpress/playground/blueprint.json"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "5.3.0",

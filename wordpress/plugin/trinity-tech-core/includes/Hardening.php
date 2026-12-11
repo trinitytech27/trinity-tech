@@ -16,6 +16,16 @@ final class Hardening {
 
 	public function register(): void {
 		add_filter( 'xmlrpc_enabled', '__return_false' );
+		// xmlrpc_enabled only blocks the authenticated methods, and the system.* methods are always
+		// added, so refuse the endpoint outright. Pingbacks go with it.
+		if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) {
+			status_header( 403 );
+			header( 'Content-Type: text/plain; charset=utf-8' );
+			exit( 'XML-RPC is disabled.' );
+		}
+		add_filter( 'xmlrpc_methods', '__return_empty_array' );
+		add_filter( 'pings_open', '__return_false' );
+		add_filter( 'wp_headers', array( $this, 'drop_pingback_header' ) );
 		add_filter( 'wp_sitemaps_enabled', '__return_false' );
 		add_filter( 'rest_endpoints', array( $this, 'hide_user_endpoints' ) );
 		add_action( 'template_redirect', array( $this, 'not_found_for_unused_archives' ), 1 );
@@ -28,6 +38,17 @@ final class Hardening {
 		remove_action( 'wp_head', 'feed_links_extra', 3 );
 		remove_action( 'wp_head', 'wp_oembed_add_discovery_links' );
 		remove_action( 'template_redirect', 'wp_shortlink_header', 11 );
+		remove_action( 'wp_head', 'rest_output_link_wp_head', 10 );
+		remove_action( 'template_redirect', 'rest_output_link_header', 11 );
+	}
+
+	/**
+	 * @param array<string,string> $headers
+	 * @return array<string,string>
+	 */
+	public function drop_pingback_header( array $headers ): array {
+		unset( $headers['X-Pingback'] );
+		return $headers;
 	}
 
 	/**
