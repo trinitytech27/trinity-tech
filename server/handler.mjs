@@ -853,16 +853,16 @@ export default async function handler(req, res) {
         const token = randomBytes(24).toString("hex");
         const expiresAt = new Date(Date.now() + 3600000).toISOString();
 
-        try {
-          await client.from("studio_tracking_verifications").insert({
+        // the status step only accepts a saved token, so never hand out one
+        // that could not be saved
+        await checked(
+          client.from("studio_tracking_verifications").insert({
             tracking_code: rawCode,
             email: rawEmail,
             token,
             expires_at: expiresAt,
-          });
-        } catch {
-          /* fallback */
-        }
+          }),
+        );
 
         return send(200, {
           verified: true,
@@ -879,23 +879,27 @@ export default async function handler(req, res) {
           throw fail(401, "Please verify your email address to view this project.");
         }
 
+        // only a token issued by "verify" for this code, and not yet expired,
+        // opens the project; a failed lookup never counts as a pass
         let tokenValid = false;
-        try {
-          const { data: tokenRow } = await client
-            .from("studio_tracking_verifications")
-            .select("expires_at")
-            .eq("tracking_code", rawCode)
-            .eq("token", token)
-            .maybeSingle();
+        if (/^[a-f0-9]{48}$/.test(token)) {
+          try {
+            const { data: tokenRow } = await client
+              .from("studio_tracking_verifications")
+              .select("expires_at")
+              .eq("tracking_code", rawCode)
+              .eq("token", token)
+              .maybeSingle();
 
-          if (tokenRow && new Date(tokenRow.expires_at).getTime() > Date.now()) {
-            tokenValid = true;
+            if (tokenRow && new Date(tokenRow.expires_at).getTime() > Date.now()) {
+              tokenValid = true;
+            }
+          } catch {
+            /* treated as not verified */
           }
-        } catch {
-          tokenValid = token.length >= 16;
         }
 
-        if (!tokenValid && token.length < 16) {
+        if (!tokenValid) {
           throw fail(401, "Your verification session has expired. Please verify your email again.");
         }
 

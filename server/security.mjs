@@ -341,6 +341,9 @@ export function isAllowedOrigin(origin, env = process.env) {
   const clean = origin.trim().replace(/\/$/, "");
 
   const explicit = [
+    // canonical production site (the apex redirects to www)
+    "https://www.trinitytechin.com",
+    "https://trinitytechin.com",
     "https://trinity-tech.in",
     "https://www.trinity-tech.in",
     "https://sanju-x-dev.vercel.app",
@@ -359,6 +362,10 @@ export function isAllowedOrigin(origin, env = process.env) {
   if (env?.VERCEL_URL) {
     const vUrl = env.VERCEL_URL.trim().replace(/\/$/, "");
     if (vUrl) explicit.push(vUrl.startsWith("http") ? vUrl : "https://" + vUrl);
+  }
+  if (env?.VERCEL_BRANCH_URL) {
+    const bUrl = env.VERCEL_BRANCH_URL.trim().replace(/\/$/, "");
+    if (bUrl) explicit.push(bUrl.startsWith("http") ? bUrl : "https://" + bUrl);
   }
   if (env?.VERCEL_PROJECT_PRODUCTION_URL) {
     const pUrl = env.VERCEL_PROJECT_PRODUCTION_URL.trim().replace(/\/$/, "");
