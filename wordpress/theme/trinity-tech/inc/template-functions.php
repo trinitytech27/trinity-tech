@@ -51,3 +51,34 @@ function trinity_tech_icon( string $name, int $size = 18, float $stroke = 2 ): s
 		rtrim( rtrim( number_format( $stroke, 2, '.', '' ), '0' ), '.' )
 	);
 }
+
+/**
+ * Page heading for the server-rendered copy of an island page (same words as
+ * the React PageHero). Visitors with JS see the animated hero instead.
+ */
+function trinity_tech_fallback_hero( string $kicker, string $title, string $accent, string $sub = '' ): void {
+	printf(
+		'<header class="tt-ph wrap" data-section="%1$s"><span class="eyebrow">%2$s</span><h1>%3$s <em>%4$s</em></h1>%5$s</header>',
+		esc_attr( $kicker ),
+		esc_html( $kicker ),
+		esc_html( $title ),
+		esc_html( $accent ),
+		'' !== $sub ? '<p class="lede">' . esc_html( $sub ) . '</p>' : ''
+	);
+}
+
+/** A titled list of {title, desc} cards from content.json. */
+function trinity_tech_fallback_cards( array $items, string $title_key = 'title', string $desc_key = 'desc' ): void {
+	echo '<ul class="tt-fallback-list">';
+	foreach ( $items as $item ) {
+		if ( ! is_array( $item ) ) {
+			continue;
+		}
+		printf(
+			'<li><h3>%1$s</h3><p>%2$s</p></li>',
+			esc_html( (string) ( $item[ $title_key ] ?? '' ) ),
+			esc_html( (string) ( $item[ $desc_key ] ?? '' ) )
+		);
+	}
+	echo '</ul>';
+}

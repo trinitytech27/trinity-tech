@@ -12,7 +12,9 @@ $tt_contact = trinity_tech_contact();
 	</div><!-- .route-view -->
 	<?php
 	if ( 'contact' !== trinity_tech_page() ) {
+		echo '<div class="tt-slot" data-island="contact-strip">';
 		get_template_part( 'parts/contact-strip' );
+		echo '</div>';
 	}
 	?>
 </main>
@@ -53,6 +55,7 @@ $tt_contact = trinity_tech_contact();
 		<small>Build. Innovate. Transform.</small>
 	</div>
 </footer>
+<script type="application/json" id="tt-site"><?php echo wp_json_encode( trinity_tech_site(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ); ?></script>
 <?php wp_footer(); ?>
 </body>
 </html>

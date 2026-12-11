@@ -13,6 +13,7 @@ import "../../../src/upgrades.css";
 import "../../../src/brand.css";
 import "../../../src/intro.css";
 import "../../../src/components/site-nav.css";
+import "./wp-glue.css";
 
 import { initSmoothScroll } from "../../../src/scroll";
 import { installWaterRipple } from "../../../src/waterRipple";

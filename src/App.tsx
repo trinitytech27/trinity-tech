@@ -370,14 +370,14 @@ function HomepageAiConsole() {
   );
 }
 
-function Home() {
+export function Home() {
   const s = useSite();
   return (
     <HomePage site={s} console={<HomepageAiConsole />} />
   );
 }
 
-function CaseStudy() {
+export function CaseStudy() {
   const { slug } = useParams();
   const s = useSite();
   const p = s.projects.find((p) => p.slug === slug && p.published);

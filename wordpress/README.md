@@ -56,7 +56,17 @@ Secrets go in `wp-config.php` only, never in this repository: it is public. The 
 
 The site owner enters these values directly; they are never sent through chat or commits. Development and staging must point at a **non-production** Supabase project.
 
-## Status (phase 2 scaffold)
+## How the pages are built
+
+- **PHP renders every page first.** The templates output the page's real copy from `data/content.json` and the site data. Crawlers and visitors without JavaScript get readable pages with one `<h1>`.
+- **The `app` bundle then mounts the React components** (`wordpress/build/src/app.tsx`) into `data-island` slots, so the design and motion are the React site's own code.
+  - One React root drives every island through portals, so they share site data, chat state and the router.
+  - The site data is printed inline as `#tt-site`, with the same payload as `GET /api/site`.
+  - With JS on, the page body stays hidden for up to 3 s while its island loads, instead of flashing the server copy.
+- **Links to other pages do a normal page load**, so WordPress serves every URL. Links to a `#section` scroll.
+- **Image paths** in the components (`/brand/...`, `/media/...`) are rebased onto the theme's `assets/images/` at build time. `src/` is unchanged apart from two added `export` keywords in `App.tsx`.
+
+## Status
 
 | Area | State |
 |---|---|
@@ -65,8 +75,8 @@ The site owner enters these values directly; they are never sent through chat or
 | `/api/site` | working, from the bundled seed (the live `studio_content` table is empty, so this is what production serves too) |
 | `/api/enquiry`, `/api/track`, `/api/chat`, `/api/admin`, `/api/spideyy` | routed and origin-checked; answer 503 until ported (phases 4–6) |
 | Security headers, X-Robots-Tag, no-cache on private routes, WP hardening | in place |
-| Header, footer, contact strip, case study, work list, privacy, 404 | ported markup |
-| Home scenes, services, about, contact, booking wizard, tracker, assistant, liquid nav | phase 3 |
+| Header, footer, privacy, 404 | PHP markup |
+| Page bodies (home scenes, work, case studies, services, about, contact, booking wizard, tracker), liquid-glass menu, section label, contact strip, intro, starfield, page transition, assistant | the existing React components, mounted as islands by the `app` bundle over PHP-rendered copy |
 | Design CSS, Lenis/GSAP smooth scroll, scroll reveal, water ripple | compiled into the `core` bundle |
 
-**Tested in WordPress Playground** (WordPress latest, PHP 8.0): routes and status codes, headers, origin checks, /api/site byte-identical to the Node handler, no PHP notices, desktop and phone layouts.
+**Tested in WordPress Playground** (WordPress latest, PHP 8.0): routes and status codes, headers, origin checks, /api/site byte-identical to the Node handler, no PHP notices. Compared with the React site at 1280 px, every route has the same page height and the same element tree (home: all 10 sections at the same offsets); phone layouts match too.

@@ -13,12 +13,26 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Bundles per route. 'core' loads everywhere; page bundles are added in phase 3.
+ * Bundles for public pages: 'core' (design CSS, smooth scroll, reveals) and
+ * 'app' (the React islands; each page body loads as its own chunk).
  *
  * @return string[] Manifest entry keys.
  */
 function trinity_tech_bundles_for_route(): array {
-	return array( 'core.ts' );
+	return array( 'core.ts', 'app.tsx' );
+}
+
+/** Pages whose body is replaced by its React island (the rest are PHP only). */
+function trinity_tech_island_page(): string {
+	if ( is_404() ) {
+		return '';
+	}
+	$page = trinity_tech_page();
+	if ( '' === $page ) {
+		return is_front_page() ? 'home' : '';
+	}
+	$islands = array( 'work', 'case-study', 'services', 'about', 'project', 'contact', 'track' );
+	return in_array( $page, $islands, true ) ? $page : '';
 }
 
 /** @return array<string,array<string,mixed>> */
@@ -66,13 +80,18 @@ add_action(
 			null
 		);
 
+		$seen_css = array();
 		foreach ( trinity_tech_bundles_for_route() as $key ) {
 			if ( ! isset( $manifest[ $key ]['file'] ) ) {
 				continue; // Build not run yet: the page still renders (unstyled).
 			}
-			$handle = 'trinity-tech-' . sanitize_key( basename( $key, '.ts' ) );
-			foreach ( trinity_tech_manifest_css( $key ) as $i => $css ) {
-				wp_enqueue_style( $handle . '-' . $i, $base . $css, array(), null );
+			$handle = 'trinity-tech-' . sanitize_key( pathinfo( $key, PATHINFO_FILENAME ) );
+			foreach ( trinity_tech_manifest_css( $key ) as $css ) {
+				if ( isset( $seen_css[ $css ] ) ) {
+					continue; // CSS shared by both bundles is linked once.
+				}
+				$seen_css[ $css ] = true;
+				wp_enqueue_style( 'trinity-tech-' . sanitize_key( $css ), $base . $css, array(), null );
 			}
 			wp_enqueue_script_module( $handle, $base . $manifest[ $key ]['file'], array(), null );
 		}

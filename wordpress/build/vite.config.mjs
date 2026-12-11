@@ -4,6 +4,7 @@
  * Run with: npm run wp:build
  */
 import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
 import fs from "node:fs";
 import { fileURLToPath, URL } from "node:url";
 
@@ -15,7 +16,37 @@ for (const dir of ["js", "css", "files", ".vite"]) {
   fs.rmSync(outDir + "/" + dir, { recursive: true, force: true });
 }
 
+/**
+ * The React components point at images in the web root ("/brand/x.webp",
+ * `/brand/types/${id}.webp`). Runs after JSX is compiled and rebases those
+ * literals onto the theme's assets/images/ folder, resolved from the chunk's
+ * own URL (all chunks live in assets/js/). The source files are not changed.
+ */
+const IMG = 'new URL(/* @vite-ignore */ "../images/", import.meta.url).href';
+// "/brand/a.webp" or a srcSet "/brand/a.webp 1000w, /brand/b.webp 2000w": every path in the string is rebased.
+const rebase = (value) =>
+  value
+    .split(/(?:^|(?<=, ))\/(?=(?:brand|media)\/)/)
+    .map((part, i) => (i === 0 ? JSON.stringify(part) : `${IMG}+${JSON.stringify(part)}`))
+    .filter((part) => part !== '""')
+    .join("+");
+function themeImagePaths() {
+  return {
+    name: "trinity-tech-theme-image-paths",
+    enforce: "post",
+    transform(code, id) {
+      if (!/[\\/]src[\\/].*\.(tsx?|jsx?)$/.test(id) || /[\\/]wordpress[\\/]build[\\/]/.test(id)) return null;
+      const out = code
+        .replace(/"(\/(?:brand|media)\/[^"\\]*)"/g, (_m, value) => `(${rebase(value)})`)
+        .replace(/'(\/(?:brand|media)\/[^'\\]*)'/g, (_m, value) => `(${rebase(value)})`)
+        .replace(/`\/(brand|media)\//g, (_m, dir) => "`${" + IMG + "}" + dir + "/");
+      return out === code ? null : { code: out, map: null };
+    },
+  };
+}
+
 export default defineConfig({
+  plugins: [react(), themeImagePaths()],
   root,
   base: "./",
   publicDir: false,
@@ -28,10 +59,13 @@ export default defineConfig({
     emptyOutDir: false,
     manifest: true,
     sourcemap: false,
-    target: "es2020",
+    target: "es2022",
     cssCodeSplit: true,
     rollupOptions: {
-      input: { core: fileURLToPath(new URL("./src/core.ts", import.meta.url)) },
+      input: {
+        core: fileURLToPath(new URL("./src/core.ts", import.meta.url)),
+        app: fileURLToPath(new URL("./src/app.tsx", import.meta.url)),
+      },
       // url(/brand/...) etc. stay as written; postbuild.mjs rewrites them to the theme's images folder
       external: [/^\/(brand|media|assets)\//],
       output: {

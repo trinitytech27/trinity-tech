@@ -1,0 +1,11 @@
+/* WordPress-only glue around the React islands (no design changes). */
+
+/* Island slots must not add a layout box: the header lays out their contents. */
+.tt-slot {
+  display: contents;
+}
+
+/* With JS on, the page body is hidden until its island replaces the server copy (header.php sets a 3 s safety net). */
+html.tt-js:not(.tt-islands) [data-island="page"] {
+  visibility: hidden;
+}
