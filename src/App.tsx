@@ -585,7 +585,7 @@ export default function App() {
                   "/spideyy": "Admin Workspace",
                   "/admin": "Spideyy — Private Access",
                 } as Record<string, string>
-              )[loc.pathname] ?? "Page not found")) + " — ") + site.seoTitle;
+              )[loc.pathname] ?? "Page not found")) + " | ") + "Trinity Tech";
   }, [loc.pathname, loc.hash, site]);
 
   // The admin is a separate private workspace: none of the public site around it
@@ -671,6 +671,7 @@ export default function App() {
             </div>
           </header>
           <main id="main">
+            {loc.pathname !== "/" && <div className="tt-page-sky" aria-hidden="true" />}
             <div className="route-view" key={loc.pathname}>
             <Routes>
               <Route path="/" element={<Home />} />

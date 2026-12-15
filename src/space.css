@@ -333,6 +333,32 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   gap: 22px;
 }
 
+/* ---------- Mountain sky behind every inner page hero (matches the home page) ---------- */
+.tt-page-sky {
+  position: absolute;
+  top: -140px;
+  left: 0;
+  right: 0;
+  height: calc(100vh + 140px);
+  max-height: 1100px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(23, 12, 49, 0.82) 0%, rgba(23, 12, 49, 0.45) 55%, rgba(23, 12, 49, 0.2) 100%),
+    linear-gradient(180deg, rgba(23, 12, 49, 0.35) 0%, rgba(23, 12, 49, 0.25) 45%, rgba(23, 12, 49, 0.9) 85%, #170c31 100%),
+    url("/brand/hero-mountain-night.webp") center 62% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
+  opacity: 0;
+  animation: ttSkyIn 1.4s var(--ease-out) 0.1s forwards;
+}
+@keyframes ttSkyIn {
+  to { opacity: 0.9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-page-sky { animation: none; opacity: 0.9; }
+}
+
 /* ---------- Page hero (every inner page) ---------- */
 .tt-ph {
   padding: 120px 0 40px;

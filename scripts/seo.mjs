@@ -43,13 +43,13 @@ const leadershipList =
 
 const pages = [
   ["", HOME_TITLE, WHAT_WE_DO + " " + seed.seoDescription],
-  ["work", "Our Work — Selected Case Studies", "Explore live websites and web applications built by Trinity Tech including StarX Live, TicketX, ABPS Books and StarX Connect."],
-  ["about", "About the Business — Trinity Tech", seed.about],
-  ["services", "Services — Design & Digital Development", "Web development, UI/UX design, custom web applications, e-commerce storefronts, and interactive digital experiences."],
-  ["project", "Start a Project — Trinity Tech", "Choose your website type, select your features, and start your tailored web project with Trinity Tech."],
-  ["contact", "Start a Project — Trinity Tech", "Submit a project brief to start a conversation about tailored web development and design for your business."],
-  ["track", "Track Project — Trinity Tech", "Check live project status, milestones, and development updates for your Trinity Tech project."],
-  ["privacy", "Privacy, Clearly — Trinity Tech", "Learn how customer enquiries and visitor privacy are respected and stored securely at Trinity Tech."],
+  ["work", "Our Work", "Explore live websites and web applications built by Trinity Tech including StarX Live, TicketX, ABPS Books and StarX Connect."],
+  ["about", "About", seed.about],
+  ["services", "Services", "Web development, UI/UX design, custom web applications, e-commerce storefronts, and interactive digital experiences."],
+  ["project", "Start a Project", "Choose your website type, select your features, and start your tailored web project with Trinity Tech."],
+  ["contact", "Contact", "Submit a project brief to start a conversation about tailored web development and design for your business."],
+  ["track", "Track Your Project", "Check live project status, milestones, and development updates for your Trinity Tech project."],
+  ["privacy", "Privacy", "Learn how customer enquiries and visitor privacy are respected and stored securely at Trinity Tech."],
   ...leadership.map((m) => ["about/" + m.slug, m.pageTitle, m.name + " is the " + m.role + " of Trinity Tech. " + m.bio, null, m]),
   ...seed.projects.map((p) => [
     "work/" + p.slug,
@@ -61,7 +61,7 @@ const pages = [
 
 // Generate pre-rendered static routes with rich SEO metadata
 for (const [path, rawTitle, desc, projectData, person] of pages) {
-  const title = /Trinity Tech/.test(rawTitle) ? rawTitle : rawTitle + " — Trinity Tech";
+  const title = /Trinity Tech/.test(rawTitle) ? rawTitle : rawTitle + " | Trinity Tech";
   let out = html.replace(/<title>.*?<\/title>/, "<title>" + escape(title) + "</title>");
 
   const canonicalUrl = origin + (path ? "/" + path : "/");
