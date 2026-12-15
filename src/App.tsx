@@ -24,7 +24,9 @@ import {
   Smartphone,
   Expand,
 } from "lucide-react";
-import { defaults, projects as seed, mainContact } from "./content";
+import { defaults, projects as seed, mainContact, team } from "./content";
+
+const HOME_TITLE = "Trinity Tech | Website & Web App Development";
 import { ContactStrip } from "./pages/Shared";
 import Contact from "./Contact";
 import Assistant from "./Assistant";
@@ -32,6 +34,7 @@ import HomePage from "./Home";
 import WorkPage from "./pages/WorkPage";
 import ServicesPage from "./pages/ServicesPage";
 import AboutPage from "./pages/AboutPage";
+import ProfilePage from "./pages/ProfilePage";
 import ContactPage from "./pages/ContactPage";
 import PageTransition from "./PageTransition";
 import { SectionLabel } from "./FX3D";
@@ -559,6 +562,11 @@ export default function App() {
     }
 
     const p = site.projects.find((p) => loc.pathname === "/work/" + p.slug);
+    const person = team.find((m) => loc.pathname === "/about/" + m.slug);
+    if (loc.pathname === "/" || person) {
+      document.title = person ? person.pageTitle : HOME_TITLE;
+      return;
+    }
     document.title =
       (loc.pathname === "/"
         ? ""
@@ -670,6 +678,7 @@ export default function App() {
               <Route path="/work/:slug" element={<CaseStudy />} />
               <Route path="/services" element={<ServicesPage />} />
               <Route path="/about" element={<AboutPage />} />
+              <Route path="/about/:slug" element={<ProfilePage />} />
               <Route path="/project" element={<Contact />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route

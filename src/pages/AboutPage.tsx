@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Eye, Mail, Target, Sparkles, ArrowUpRight } from "lucide-react";
 import { audiences, brand, team, values } from "../content";
 import { PageHero, TiltCard, useRefreshOnLoad } from "../FX3D";
@@ -55,13 +56,13 @@ export default function AboutPage() {
 
       <Journey />
 
-      <section className="tt-section wrap" data-section="Team" aria-label="Our team" data-stars="trinity">
+      <section className="tt-section wrap" id="leadership" data-section="Leadership" aria-label="Leadership" data-stars="trinity">
         <header className="tt-section-head center" data-reveal>
-          <span className="tt-eyebrow">The Team</span>
+          <span className="tt-eyebrow">Leadership</span>
           <h2 className="tt-title">
             The people behind <span className="tt-gradient-text">the vision.</span>
           </h2>
-          <p className="tt-lede">Hover or tap a card to learn more.</p>
+          <p className="tt-lede">Hover or tap a card to learn more, or open a full profile.</p>
         </header>
         <div className="tt-team" data-reveal-stagger="140">
           {team.map((m) => (
@@ -71,6 +72,9 @@ export default function AboutPage() {
                   <div className="tt-avatar lg">{m.initials}</div>
                   <span className="tt-team-role">{m.role}</span>
                   <h3>{m.name}</h3>
+                  <Link to={"/about/" + m.slug} className="tt-team-mail">
+                    View profile <ArrowUpRight size={14} />
+                  </Link>
                   <span className="tt-flip-hint">Hover to flip ↻</span>
                 </div>
                 <div className="tt-flip-face back">
@@ -85,6 +89,9 @@ export default function AboutPage() {
                   <a href={"mailto:" + m.email} className="tt-team-mail">
                     <Mail size={14} /> {m.email}
                   </a>
+                  <Link to={"/about/" + m.slug} className="tt-team-mail">
+                    {m.name.split(" ")[0]}’s profile <ArrowUpRight size={14} />
+                  </Link>
                 </div>
               </div>
             </div>

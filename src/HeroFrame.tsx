@@ -165,9 +165,8 @@ export default function HeroFrame({ projects }: { projects: ProjectLike[] }) {
             <span className="tt-sr"> — Web Development &amp; Digital Solutions</span>
           </h1>
           <p>
-            We turn ideas into fast, beautiful websites and digital products that help
-            businesses, startups and creators grow online. Tell us the vision. We&apos;ll write
-            the code.
+            Trinity Tech builds business websites, booking platforms and custom web apps —{" "}
+            see our <Link to="/work">live work and case studies</Link>.
           </p>
           <div className="tt-hf-actions">
             <Link to="/project" className="tt-hf-btn solid">

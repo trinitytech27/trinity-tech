@@ -1,3 +1,4 @@
+import leadership from "./leadership.json";
 export const projects = [
   {
     slug: "starx-live",
@@ -1082,32 +1083,7 @@ export const audiences = [
 
 
 /* ---------- Team & contact ---------- */
-export const team = [
-  {
-    name: "Balajose",
-    role: "Founder",
-    email: "balajoseboddukuri@gmail.com",
-    initials: "B",
-    bio: "Leads Trinity Tech’s vision, client relationships and project direction — making sure every build serves a real business goal.",
-    focus: ["Vision & strategy", "Client partnerships", "Project direction"],
-  },
-  {
-    name: "Madhan Kumar",
-    role: "Developer",
-    email: "madhankumarvasimalla2008@gmail.com",
-    initials: "MK",
-    bio: "Builds fast, responsive interfaces and the features that make websites work smoothly on every device.",
-    focus: ["Frontend development", "Responsive layouts", "Web features"],
-  },
-  {
-    name: "Sanjay",
-    role: "Developer",
-    email: "boddukurisanjay@gmail.com",
-    initials: "S",
-    bio: "Designs and develops premium web experiences, interactions and the systems behind project booking and tracking.",
-    focus: ["UI/UX & interaction", "Full-stack development", "Booking & tracking systems"],
-  },
-];
+export const team = leadership;
 
 export const contactEmails = team.map((m) => ({ name: m.name, role: m.role, email: m.email }));
 

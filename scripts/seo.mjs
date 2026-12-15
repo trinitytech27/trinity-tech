@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import defaults from "../server/seed.json" with { type: "json" };
+import leadership from "../src/leadership.json" with { type: "json" };
 
 let seed = defaults;
 if (process.env.STUDIO_EDGE_URL && process.env.STUDIO_EDGE_ANON_KEY) {
@@ -25,15 +26,23 @@ const escape = (s) =>
     .replaceAll(">", "&gt;");
 
 const isPreview = process.env.VERCEL_ENV === "preview";
-const origin =
-  (process.env.SITE_URL && !process.env.SITE_URL.includes("127.0.0.1") && !process.env.SITE_URL.includes("localhost"))
-    ? process.env.SITE_URL.replace(/\/$/, "")
-    : (process.env.VERCEL_URL && !isPreview
-        ? "https://" + process.env.VERCEL_URL
-        : "https://sanju-x-dev.vercel.app");
+// canonical links, sitemap and structured data always use the www domain
+const origin = "https://www.trinitytechin.com";
+const HOME_TITLE = "Trinity Tech | Website & Web App Development";
+const WHAT_WE_DO = "Trinity Tech builds business websites, booking platforms and custom web apps.";
+const profileUrl = (m) => origin + "/about/" + m.slug;
+const personRef = (m) => ({ "@type": "Person", "@id": profileUrl(m) + "#person", name: m.name, jobTitle: m.role, url: profileUrl(m) });
+
+// Readable text placed inside #root, so it is in the initial HTML; React replaces it on load.
+const block = (inner) =>
+  '<div class="tt-prerender" style="max-width:860px;margin:0 auto;padding:120px 24px 64px;color:#f4ecff;font-family:Inter,system-ui,sans-serif;line-height:1.6">' + inner + "</div>";
+const leadershipList =
+  '<h2>Leadership</h2><ul>' +
+  leadership.map((m) => `<li><a href="/about/${m.slug}" style="color:inherit">${escape(m.name)}</a> — ${escape(m.role)}</li>`).join("") +
+  "</ul>";
 
 const pages = [
-  ["", "Build. Innovate. Transform.", seed.seoDescription],
+  ["", HOME_TITLE, WHAT_WE_DO + " " + seed.seoDescription],
   ["work", "Our Work — Selected Case Studies", "Explore live websites and web applications built by Trinity Tech including StarX Live, TicketX, ABPS Books and StarX Connect."],
   ["about", "About the Business — Trinity Tech", seed.about],
   ["services", "Services — Design & Digital Development", "Web development, UI/UX design, custom web applications, e-commerce storefronts, and interactive digital experiences."],
@@ -41,6 +50,7 @@ const pages = [
   ["contact", "Start a Project — Trinity Tech", "Submit a project brief to start a conversation about tailored web development and design for your business."],
   ["track", "Track Project — Trinity Tech", "Check live project status, milestones, and development updates for your Trinity Tech project."],
   ["privacy", "Privacy, Clearly — Trinity Tech", "Learn how customer enquiries and visitor privacy are respected and stored securely at Trinity Tech."],
+  ...leadership.map((m) => ["about/" + m.slug, m.pageTitle, m.name + " is the " + m.role + " of Trinity Tech. " + m.bio, null, m]),
   ...seed.projects.map((p) => [
     "work/" + p.slug,
     p.name,
@@ -50,11 +60,9 @@ const pages = [
 ];
 
 // Generate pre-rendered static routes with rich SEO metadata
-for (const [path, title, desc, projectData] of pages) {
-  let out = html.replace(
-    /<title>.*?<\/title>/,
-    "<title>" + escape(title) + " — Trinity Tech</title>",
-  );
+for (const [path, rawTitle, desc, projectData, person] of pages) {
+  const title = /Trinity Tech/.test(rawTitle) ? rawTitle : rawTitle + " — Trinity Tech";
+  let out = html.replace(/<title>.*?<\/title>/, "<title>" + escape(title) + "</title>");
 
   const canonicalUrl = origin + (path ? "/" + path : "/");
   const imageUrl = projectData?.image
@@ -71,17 +79,34 @@ for (const [path, title, desc, projectData] of pages) {
     // Homepage: Organization + ProfessionalService
     structuredData = JSON.stringify({
       "@context": "https://schema.org",
-      "@type": "ProfessionalService",
+      "@type": "Organization",
+      "@id": origin + "/#organization",
       "name": "Trinity Tech",
       "url": origin + "/",
       "logo": origin + "/media/trinity-logo.png",
       "image": origin + "/media/trinity-logo.png",
-      "description": seed.seoDescription,
+      "description": WHAT_WE_DO,
       "email": "trinitytech27@gmail.com",
+      "telephone": "+91 70754 52718",
+      "founder": leadership.filter((m) => /founder/i.test(m.role)).map(personRef),
+      "employee": leadership.map(personRef),
       "sameAs": [
         "https://instagram.com/sanju_x_dev/",
         "https://github.com/Sanjay200812/Sanju-X-Dev"
       ]
+    });
+  } else if (person) {
+    structuredData = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      "url": canonicalUrl,
+      "name": person.pageTitle,
+      "mainEntity": {
+        ...personRef(person),
+        "description": person.bio,
+        "knowsAbout": person.focus,
+        "worksFor": { "@type": "Organization", "@id": origin + "/#organization", "name": "Trinity Tech", "url": origin + "/" },
+      },
     });
   } else if (projectData) {
     // Project case study: CreativeWork
@@ -95,8 +120,8 @@ for (const [path, title, desc, projectData] of pages) {
       "image": imageUrl,
       "creator": {
         "@type": "Person",
-        "name": "Sanjay",
-        "jobTitle": "Digital Designer & Web Developer"
+        "name": "Trinity Tech",
+        "url": origin + "/"
       }
     });
   }
@@ -105,19 +130,37 @@ for (const [path, title, desc, projectData] of pages) {
     `<meta name="description" content="${escape(desc)}"/>` +
     robotsTag +
     `<link rel="canonical" href="${canonicalUrl}"/>` +
-    `<meta property="og:title" content="${escape(title)} — Trinity Tech"/>` +
+    `<meta property="og:title" content="${escape(title)}"/>` +
     `<meta property="og:description" content="${escape(desc)}"/>` +
     `<meta property="og:type" content="website"/>` +
     `<meta property="og:url" content="${canonicalUrl}"/>` +
     `<meta property="og:image" content="${imageUrl}"/>` +
     `<meta property="og:site_name" content="Trinity Tech"/>` +
     `<meta name="twitter:card" content="summary_large_image"/>` +
-    `<meta name="twitter:title" content="${escape(title)} — Trinity Tech"/>` +
+    `<meta name="twitter:title" content="${escape(title)}"/>` +
     `<meta name="twitter:description" content="${escape(desc)}"/>` +
     `<meta name="twitter:image" content="${imageUrl}"/>` +
     (structuredData ? `<script type="application/ld+json">${structuredData}</script>` : "");
 
   out = out.replace("</head>", meta + "</head>");
+
+  let body = "";
+  if (!path) {
+    body = block(
+      "<h1>Trinity Tech</h1><p>" + WHAT_WE_DO + '</p><p><a href="/work" style="color:inherit">See our live work and case studies</a>: ' +
+        seed.projects.map((p) => `<a href="/work/${p.slug}" style="color:inherit">${escape(p.name)}</a>`).join(", ") +
+        ".</p>" + leadershipList,
+    );
+  } else if (path === "about") {
+    body = block("<h1>About Trinity Tech</h1><p>" + escape(seed.about) + "</p>" + leadershipList);
+  } else if (person) {
+    body = block(
+      `<h1>${escape(person.name)}</h1><p><strong>${escape(person.role)}, Trinity Tech</strong></p><p>${escape(person.bio)}</p><ul>` +
+        person.focus.map((f) => "<li>" + escape(f) + "</li>").join("") +
+        '</ul><p><a href="/about#leadership" style="color:inherit">Leadership</a> · <a href="/work" style="color:inherit">Our work</a></p>',
+    );
+  }
+  if (body) out = out.replace('<div id="root"></div>', '<div id="root">' + body + "</div>");
   await fs.mkdir("dist/" + path, { recursive: true });
   await fs.writeFile("dist/" + (path ? path + "/" : "") + "index.html", out);
 }
@@ -151,7 +194,7 @@ const sitemapXml =
   '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   pages
-    .map(([p]) => `  <url>\n    <loc>${origin}${p ? "/" + p : "/"}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>${p === "" ? "1.0" : p.startsWith("work/") ? "0.8" : "0.7"}</priority>\n  </url>`)
+    .map(([p]) => `  <url>\n    <loc>${origin}${p ? "/" + p : "/"}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>${p === "" ? "1.0" : p.startsWith("work/") || p.startsWith("about/") ? "0.8" : "0.7"}</priority>\n  </url>`)
     .join("\n") +
   "\n</urlset>";
 

@@ -1,0 +1,32 @@
+[
+  {
+    "slug": "balu-boddukuri",
+    "name": "Balu Boddukuri",
+    "role": "Founder",
+    "pageTitle": "Balu Boddukuri | Founder of Trinity Tech",
+    "email": "balajoseboddukuri@gmail.com",
+    "initials": "BB",
+    "bio": "Leads Trinity Tech’s vision, client relationships and project direction — making sure every build serves a real business goal.",
+    "focus": ["Vision & strategy", "Client partnerships", "Project direction"]
+  },
+  {
+    "slug": "madan-kumar-vasimalla",
+    "name": "Madan Kumar Vasimalla",
+    "role": "Co-founder",
+    "pageTitle": "Madan Kumar Vasimalla | Co-founder of Trinity Tech",
+    "email": "madhankumarvasimalla2008@gmail.com",
+    "initials": "MV",
+    "bio": "Builds fast, responsive interfaces and the features that make websites work smoothly on every device.",
+    "focus": ["Frontend development", "Responsive layouts", "Web features"]
+  },
+  {
+    "slug": "sanjay-boddukuri",
+    "name": "Sanjay Boddukuri",
+    "role": "CEO",
+    "pageTitle": "Sanjay Boddukuri | CEO of Trinity Tech",
+    "email": "boddukurisanjay@gmail.com",
+    "initials": "SB",
+    "bio": "Designs and develops premium web experiences, interactions and the systems behind project booking and tracking.",
+    "focus": ["UI/UX & interaction", "Full-stack development", "Booking & tracking systems"]
+  }
+]
