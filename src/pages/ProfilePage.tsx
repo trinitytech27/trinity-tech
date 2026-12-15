@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { team } from "../content";
 import { PageHero, useRefreshOnLoad } from "../FX3D";
 
@@ -44,6 +44,9 @@ export default function ProfilePage() {
                 <li key={f}>{f}</li>
               ))}
             </ul>
+            <a href={person.linkedin} target="_blank" rel="noopener noreferrer" className="tt-team-mail">
+              {person.name} on LinkedIn <ArrowUpRight size={14} />
+            </a>
           </div>
         </div>
         <div className="tt-hf-actions" style={{ marginTop: "2rem", flexWrap: "wrap" }}>

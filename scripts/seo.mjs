@@ -103,6 +103,7 @@ for (const [path, rawTitle, desc, projectData, person] of pages) {
       "name": person.pageTitle,
       "mainEntity": {
         ...personRef(person),
+        "sameAs": [person.linkedin],
         "description": person.bio,
         "knowsAbout": person.focus,
         "worksFor": { "@type": "Organization", "@id": origin + "/#organization", "name": "Trinity Tech", "url": origin + "/" },
@@ -157,7 +158,7 @@ for (const [path, rawTitle, desc, projectData, person] of pages) {
     body = block(
       `<h1>${escape(person.name)}</h1><p><strong>${escape(person.role)}, Trinity Tech</strong></p><p>${escape(person.bio)}</p><ul>` +
         person.focus.map((f) => "<li>" + escape(f) + "</li>").join("") +
-        '</ul><p><a href="/about#leadership" style="color:inherit">Leadership</a> · <a href="/work" style="color:inherit">Our work</a></p>',
+        '</ul><p><a href="' + person.linkedin + '" rel="noopener noreferrer" style="color:inherit">' + escape(person.name) + ' on LinkedIn</a></p><p><a href="/about#leadership" style="color:inherit">Leadership</a> · <a href="/work" style="color:inherit">Our work</a></p>',
     );
   }
   if (body) out = out.replace('<div id="root"></div>', '<div id="root">' + body + "</div>");
