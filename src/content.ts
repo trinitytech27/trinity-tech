@@ -955,7 +955,7 @@ export const defaults = {
   email: "trinitytech27@gmail.com",
   phone: SANJU_BUSINESS_PHONE,
   whatsapp: `https://wa.me/${SANJU_WHATSAPP_NUMBER}`,
-  instagram: "https://www.instagram.com/sanju_x_dev/",
+  instagram: "https://www.instagram.com/trinitytechin.com_/",
   facebook: "https://www.facebook.com/sanju.x.dev",
   defaultTheme: "silver",
   introEnabled: true,

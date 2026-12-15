@@ -91,7 +91,7 @@ for (const [path, rawTitle, desc, projectData, person] of pages) {
       "founder": leadership.filter((m) => /founder/i.test(m.role)).map(personRef),
       "employee": leadership.map(personRef),
       "sameAs": [
-        "https://instagram.com/sanju_x_dev/",
+        "https://www.instagram.com/trinitytechin.com_/",
         "https://github.com/Sanjay200812/Sanju-X-Dev"
       ]
     });
