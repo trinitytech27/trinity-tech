@@ -60,21 +60,21 @@ const RETIRED_PROJECTS = new Set(["yuva-shakti"]);
 
 /** Every website type we build, with a prototype or live project to show clients. */
 const DOMAINS = [
-  ["Business Website", "companies, clinics, consultants", "https://trinity-business-demo.vercel.app/#/dental", "prototype"],
-  ["E-Commerce Website / Online Store", "online stores with cart, checkout and payments", "https://trinity-ecommerce-demo.vercel.app/#/coffee", "prototype"],
-  ["Booking / Appointment Website", "events, salons, clinics, slot booking", "https://trinity-booking-demo.vercel.app/#/salon", "prototype"],
-  ["Personal Portfolio", "developers, designers, students, professionals", "https://trinity-portfolio-demo.vercel.app/#/developer", "prototype"],
-  ["Restaurant Website", "menus, online orders, table booking, QR menus", "https://trinity-restaurant-demo.vercel.app/#/biryani", "prototype"],
-  ["Shop / Local Store Website", "local stores with catalogue and WhatsApp orders", "https://trinity-shop-demo.vercel.app/#/boutique", "prototype"],
-  ["Blog / Content Website", "articles, recipes, guides, company news", "https://trinity-blog-demo.vercel.app/#/food", "prototype"],
-  ["Agency Website", "agencies and studios with case studies", "https://trinity-agency-demo.vercel.app/#/marketing", "prototype"],
-  ["Educational Website", "schools, coaching, online courses, academies", "https://trinity-educational-demo.vercel.app/#/school", "prototype"],
-  ["Quiz App", "timed quizzes with scores and leaderboards", "https://trinity-quiz-demo.vercel.app", "prototype"],
-  ["Landing Page", "product, app or offer launches", "https://trinity-landing-demo.vercel.app/#/app-launch", "prototype"],
-  ["Event / Wedding Invitation", "digital invites with RSVP and directions", "https://trinity-invitation-demo.vercel.app/#/wedding", "prototype"],
-  ["Feedback / Survey Form", "feedback forms with a results dashboard", "https://trinity-survey-demo.vercel.app/#/restaurant", "prototype"],
-  ["Photography Gallery", "albums, lightbox and shoot enquiries", "https://trinity-gallery-demo.vercel.app/#/wedding", "prototype"],
-  ["Other / Custom Website", "dashboards, logins and custom web apps", "https://trinity-webapp-demo.vercel.app/#/billing", "prototype"],
+  ["Business Website", "companies, clinics, consultants", "https://business.trinitytechin.com/#/dental", "prototype"],
+  ["E-Commerce Website / Online Store", "online stores with cart, checkout and payments", "https://ecommerce.trinitytechin.com/#/coffee", "prototype"],
+  ["Booking / Appointment Website", "events, salons, clinics, slot booking", "https://booking.trinitytechin.com/#/salon", "prototype"],
+  ["Personal Portfolio", "developers, designers, students, professionals", "https://portfolio.trinitytechin.com/#/developer", "prototype"],
+  ["Restaurant Website", "menus, online orders, table booking, QR menus", "https://restaurant.trinitytechin.com/#/biryani", "prototype"],
+  ["Shop / Local Store Website", "local stores with catalogue and WhatsApp orders", "https://shop.trinitytechin.com/#/boutique", "prototype"],
+  ["Blog / Content Website", "articles, recipes, guides, company news", "https://blog.trinitytechin.com/#/food", "prototype"],
+  ["Agency Website", "agencies and studios with case studies", "https://agency.trinitytechin.com/#/marketing", "prototype"],
+  ["Educational Website", "schools, coaching, online courses, academies", "https://education.trinitytechin.com/#/school", "prototype"],
+  ["Quiz App", "timed quizzes with scores and leaderboards", "https://quiz.trinitytechin.com", "prototype"],
+  ["Landing Page", "product, app or offer launches", "https://landing.trinitytechin.com/#/app-launch", "prototype"],
+  ["Event / Wedding Invitation", "digital invites with RSVP and directions", "https://invitation.trinitytechin.com/#/wedding", "prototype"],
+  ["Feedback / Survey Form", "feedback forms with a results dashboard", "https://survey.trinitytechin.com/#/restaurant", "prototype"],
+  ["Photography Gallery", "albums, lightbox and shoot enquiries", "https://gallery.trinitytechin.com/#/wedding", "prototype"],
+  ["Other / Custom Website", "dashboards, logins and custom web apps", "https://webapp.trinitytechin.com/#/billing", "prototype"],
 ];
 const DOMAIN_LIST_TEXT = DOMAINS.map(([label, use]) => "• " + label + " — " + use).join("\n");
 
