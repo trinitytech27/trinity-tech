@@ -40,14 +40,12 @@ import PageTransition from "./PageTransition";
 import { SectionLabel } from "./FX3D";
 import { ScrollProgress, useScrollReveal, useScrollState } from "./Motion";
 import { destroySmoothScroll, initSmoothScroll, resetScroll, scrollToElement, ScrollTrigger } from "./scroll";
-import FloatingSymbols from "./FloatingSymbols";
 import "./intro.css";
 import SiteNav from "./components/SiteNav";
 import { ChatProvider, useChat, STARTER_QUESTIONS } from "./chat-context";
 
 const Admin = lazy(() => import("./Admin"));
 // three.js loads in its own chunk after the page is interactive
-const Starfield = lazy(() => import("./Starfield"));
 const Track = lazy(() => import("./Track"));
 
 export type Site = typeof defaults;
@@ -619,13 +617,6 @@ export default function App() {
     <Context.Provider value={site}>
       <ChatProvider>
         <ScrollProgress />
-        <div className="tt-space-fallback" aria-hidden="true" />
-        {!isOwner && (
-          <Suspense fallback={null}>
-            <Starfield route={loc.pathname} />
-          </Suspense>
-        )}
-        <FloatingSymbols />
         <PageTransition />
         <a className="skip" href="#main">
           Skip to content
