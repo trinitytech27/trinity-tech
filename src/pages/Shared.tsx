@@ -38,7 +38,7 @@ export function ContactStrip({ page = false }: { page?: boolean }) {
             Your project <span className="tt-gradient-text">starts here.</span>
           </h2>
           <p className="tt-lede">
-            Talk to us directly — or start your project in five easy steps and get a
+            We’re based in Narasaraopet, Andhra Pradesh. Talk to us directly — or start your project in five easy steps and get a
             tracking ID to follow every stage.
           </p>
           <div className="tt-cshow-cards">

@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 import { defaults, projects as seed, mainContact, team } from "./content";
 
-const HOME_TITLE = "Trinity Tech | Website & Web App Development";
+const HOME_TITLE = "Trinity Tech | Web & App Development in Narasaraopet";
 import { ContactStrip } from "./pages/Shared";
 import Contact from "./Contact";
 import Assistant from "./Assistant";
@@ -98,6 +98,7 @@ function Footer() {
         <div className="tt-footer-brand">
           <Brand />
           <p>Your Vision. Our Technology. Infinite Possibilities.</p>
+          <p>Based in Narasaraopet, Andhra Pradesh.</p>
           <Link to="/project" className="tt-btn tt-btn-primary sm">
             Start Your Project <ArrowRight size={16} />
           </Link>
