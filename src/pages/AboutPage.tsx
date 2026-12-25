@@ -13,7 +13,7 @@ export default function AboutPage() {
         kicker="About Us"
         title="Your digital partner,"
         accent="from idea to impact."
-        sub="Trinity Tech is a modern web development and digital solutions brand helping businesses, startups, entrepreneurs and individuals build a strong online presence."
+        sub="Based in Narasaraopet, Andhra Pradesh, Trinity Tech is a modern web development and digital solutions brand helping businesses, startups, entrepreneurs and individuals build a strong online presence."
       />
 
       <section className="tt-section wrap tt-first" data-section="Story" aria-label="Our story">

@@ -28,8 +28,10 @@ const escape = (s) =>
 const isPreview = process.env.VERCEL_ENV === "preview";
 // canonical links, sitemap and structured data always use the www domain
 const origin = "https://www.trinitytechin.com";
-const HOME_TITLE = "Trinity Tech | Website & Web App Development";
-const WHAT_WE_DO = "Trinity Tech builds business websites, booking platforms and custom web apps.";
+const HOME_TITLE = "Trinity Tech | Web & App Development in Narasaraopet";
+const LOCATION = "Based in Narasaraopet, Palnadu, Andhra Pradesh.";
+const WHAT_WE_DO = "Trinity Tech is a web and app development company based in Narasaraopet, Andhra Pradesh. We build business websites, online stores, booking platforms and custom web apps.";
+const localDescription = (text) => /Narasaraopet(?:a)?/i.test(String(text || "")) ? String(text) : LOCATION + " " + String(text || "");
 const profileUrl = (m) => origin + "/about/" + m.slug;
 const personRef = (m) => ({ "@type": "Person", "@id": profileUrl(m) + "#person", name: m.name, jobTitle: m.role, url: profileUrl(m) });
 
@@ -42,12 +44,12 @@ const leadershipList =
   "</ul>";
 
 const pages = [
-  ["", HOME_TITLE, WHAT_WE_DO + " " + seed.seoDescription],
+  ["", HOME_TITLE, localDescription(seed.seoDescription || WHAT_WE_DO)],
   ["work", "Our Work", "Explore live websites and web applications built by Trinity Tech including StarX Live, TicketX, ABPS Books and StarX Connect."],
-  ["about", "About", seed.about],
+  ["about", "About", localDescription(seed.about)],
   ["services", "Services", "Web development, UI/UX design, custom web applications, e-commerce storefronts, and interactive digital experiences."],
   ["project", "Start a Project", "Choose your website type, select your features, and start your tailored web project with Trinity Tech."],
-  ["contact", "Contact", "Submit a project brief to start a conversation about tailored web development and design for your business."],
+  ["contact", "Contact", "Contact Trinity Tech in Narasaraopet, Andhra Pradesh, for tailored web development, online stores, booking platforms and web apps."],
   ["track", "Track Your Project", "Check live project status, milestones, and development updates for your Trinity Tech project."],
   ["privacy", "Privacy", "Learn how customer enquiries and visitor privacy are respected and stored securely at Trinity Tech."],
   ...leadership.map((m) => ["about/" + m.slug, m.pageTitle, m.name + " is the " + m.role + " of Trinity Tech. " + m.bio, null, m]),
@@ -63,6 +65,9 @@ const pages = [
 for (const [path, rawTitle, desc, projectData, person] of pages) {
   const title = /Trinity Tech/.test(rawTitle) ? rawTitle : rawTitle + " | Trinity Tech";
   let out = html.replace(/<title>.*?<\/title>/, "<title>" + escape(title) + "</title>");
+
+  // The base index contains one description; replace it with the route-specific one.
+  out = out.replace(/<meta\s+name=["\']description["\'][^>]*>/gi, "");
 
   const canonicalUrl = origin + (path ? "/" + path : "/");
   const imageUrl = projectData?.image
@@ -86,6 +91,13 @@ for (const [path, rawTitle, desc, projectData, person] of pages) {
       "logo": origin + "/media/trinity-logo.png",
       "image": origin + "/media/trinity-logo.png",
       "description": WHAT_WE_DO,
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Narasaraopet",
+        "addressRegion": "Andhra Pradesh",
+        "postalCode": "522601",
+        "addressCountry": "IN"
+      },
       "email": "trinitytech27@gmail.com",
       "telephone": "+91 70754 52718",
       "founder": leadership.filter((m) => /founder/i.test(m.role)).map(personRef),
@@ -153,7 +165,9 @@ for (const [path, rawTitle, desc, projectData, person] of pages) {
         ".</p>" + leadershipList,
     );
   } else if (path === "about") {
-    body = block("<h1>About Trinity Tech</h1><p>" + escape(seed.about) + "</p>" + leadershipList);
+    body = block("<h1>About Trinity Tech</h1><p>" + escape(localDescription(seed.about)) + "</p>" + leadershipList);
+  } else if (path === "contact") {
+    body = block("<h1>Contact Trinity Tech</h1><p>" + escape(desc) + "</p>");
   } else if (person) {
     body = block(
       `<h1>${escape(person.name)}</h1><p><strong>${escape(person.role)}, Trinity Tech</strong></p><p>${escape(person.bio)}</p><ul>` +
