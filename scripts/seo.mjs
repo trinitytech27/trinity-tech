@@ -32,6 +32,10 @@ const HOME_TITLE = "Trinity Tech | Web & App Development in Narasaraopet";
 const LOCATION = "Based in Narasaraopet, Palnadu, Andhra Pradesh.";
 const WHAT_WE_DO = "Trinity Tech is a web and app development company based in Narasaraopet, Andhra Pradesh. We build business websites, online stores, booking platforms and custom web apps.";
 const localDescription = (text) => /Narasaraopet(?:a)?/i.test(String(text || "")) ? String(text) : LOCATION + " " + String(text || "");
+const CONTACT_EMAIL = "trinitytech27@gmail.com";
+const CONTACT_PHONE = "+91 70754 52718";
+const CONTACT_TEL = "+917075452718";
+const orgRef = { "@type": "Organization", "@id": origin + "/#organization", name: "Trinity Tech", url: origin + "/" };
 const profileUrl = (m) => origin + "/about/" + m.slug;
 const personRef = (m) => ({ "@type": "Person", "@id": profileUrl(m) + "#person", name: m.name, jobTitle: m.role, url: profileUrl(m) });
 
@@ -42,6 +46,9 @@ const leadershipList =
   '<h2>Leadership</h2><ul>' +
   leadership.map((m) => `<li><a href="/about/${m.slug}" style="color:inherit">${escape(m.name)}</a> — ${escape(m.role)}</li>`).join("") +
   "</ul>";
+
+const contactBlock =
+  '<h2>Business contact details</h2><p>' + LOCATION + '</p><p>Email: <a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a> · Phone: <a href="tel:' + CONTACT_TEL + '">' + CONTACT_PHONE + '</a></p><p><a href="/contact">Contact and enquiries</a> · <a href="/about#leadership">Meet our leadership</a></p>';
 
 const pages = [
   ["", HOME_TITLE, localDescription(seed.seoDescription || WHAT_WE_DO)],
@@ -98,14 +105,29 @@ for (const [path, rawTitle, desc, projectData, person] of pages) {
         "postalCode": "522601",
         "addressCountry": "IN"
       },
-      "email": "trinitytech27@gmail.com",
-      "telephone": "+91 70754 52718",
+      "email": CONTACT_EMAIL,
+      "telephone": CONTACT_PHONE,
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "business enquiries",
+        "email": CONTACT_EMAIL,
+        "telephone": CONTACT_TEL
+      },
       "founder": leadership.filter((m) => /founder/i.test(m.role)).map(personRef),
       "employee": leadership.map(personRef),
       "sameAs": [
-        "https://www.instagram.com/trinitytechin.com_/",
-        "https://github.com/Sanjay200812/Sanju-X-Dev"
+        "https://www.instagram.com/trinitytechin.com_/"
       ]
+    });
+  } else if (path === "about" || path === "contact") {
+    structuredData = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": path === "about" ? "AboutPage" : "ContactPage",
+      "@id": canonicalUrl + "#webpage",
+      "url": canonicalUrl,
+      "name": title,
+      "description": desc,
+      "about": orgRef
     });
   } else if (person) {
     structuredData = JSON.stringify({
@@ -162,12 +184,12 @@ for (const [path, rawTitle, desc, projectData, person] of pages) {
     body = block(
       "<h1>Trinity Tech</h1><p>" + WHAT_WE_DO + '</p><p><a href="/work" style="color:inherit">See our live work and case studies</a>: ' +
         seed.projects.map((p) => `<a href="/work/${p.slug}" style="color:inherit">${escape(p.name)}</a>`).join(", ") +
-        ".</p>" + leadershipList,
+        ".</p>" + leadershipList + contactBlock,
     );
   } else if (path === "about") {
-    body = block("<h1>About Trinity Tech</h1><p>" + escape(localDescription(seed.about)) + "</p>" + leadershipList);
+    body = block("<h1>About Trinity Tech</h1><p>" + escape(localDescription(seed.about)) + "</p>" + leadershipList + contactBlock);
   } else if (path === "contact") {
-    body = block("<h1>Contact Trinity Tech</h1><p>" + escape(desc) + "</p>");
+    body = block("<h1>Contact Trinity Tech</h1><p>" + escape(desc) + "</p>" + contactBlock);
   } else if (person) {
     body = block(
       `<h1>${escape(person.name)}</h1><p><strong>${escape(person.role)}, Trinity Tech</strong></p><p>${escape(person.bio)}</p><ul>` +
