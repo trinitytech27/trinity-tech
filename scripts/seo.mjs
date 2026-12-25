@@ -50,6 +50,20 @@ const leadershipList =
 const contactBlock =
   '<h2>Business contact details</h2><p>' + LOCATION + '</p><p>Email: <a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a> · Phone: <a href="tel:' + CONTACT_TEL + '">' + CONTACT_PHONE + '</a></p><p><a href="/contact">Contact and enquiries</a> · <a href="/about#leadership">Meet our leadership</a></p>';
 
+// Only records visible in the public portfolio belong in crawlable pages.
+const publicProjects = (seed.projects || []).filter((p) => p.published);
+const publicProjectLink = (p) => {
+  try {
+    const u = new URL(p.url);
+    return u.protocol === "https:" || u.protocol === "http:" ? escape(u.href) : "";
+  } catch {
+    return "";
+  }
+};
+const projectList = '<ul>' + publicProjects.map((p) =>
+  '<li><a href="/work/' + escape(p.slug) + '">' + escape(p.name) + '</a>: ' + escape(p.summary) + '</li>'
+).join("") + '</ul>';
+
 const pages = [
   ["", HOME_TITLE, localDescription(seed.seoDescription || WHAT_WE_DO)],
   ["work", "Our Work", "Explore live websites and web applications built by Trinity Tech including StarX Live, TicketX, ABPS Books and StarX Connect."],
@@ -60,7 +74,7 @@ const pages = [
   ["track", "Track Your Project", "Check live project status, milestones, and development updates for your Trinity Tech project."],
   ["privacy", "Privacy", "Learn how customer enquiries and visitor privacy are respected and stored securely at Trinity Tech."],
   ...leadership.map((m) => ["about/" + m.slug, m.pageTitle, m.name + " is the " + m.role + " of Trinity Tech. " + m.bio, null, m]),
-  ...seed.projects.map((p) => [
+  ...publicProjects.map((p) => [
     "work/" + p.slug,
     p.name,
     p.summary + " " + p.headline,
@@ -153,11 +167,7 @@ for (const [path, rawTitle, desc, projectData, person] of pages) {
       "description": projectData.summary,
       "url": canonicalUrl,
       "image": imageUrl,
-      "creator": {
-        "@type": "Person",
-        "name": "Trinity Tech",
-        "url": origin + "/"
-      }
+      "creator": orgRef
     });
   }
 
@@ -183,11 +193,13 @@ for (const [path, rawTitle, desc, projectData, person] of pages) {
   if (!path) {
     body = block(
       "<h1>Trinity Tech</h1><p>" + WHAT_WE_DO + '</p><p><a href="/work" style="color:inherit">See our live work and case studies</a>: ' +
-        seed.projects.map((p) => `<a href="/work/${p.slug}" style="color:inherit">${escape(p.name)}</a>`).join(", ") +
+        publicProjects.map((p) => `<a href="/work/${p.slug}" style="color:inherit">${escape(p.name)}</a>`).join(", ") +
         ".</p>" + leadershipList + contactBlock,
     );
   } else if (path === "about") {
     body = block("<h1>About Trinity Tech</h1><p>" + escape(localDescription(seed.about)) + "</p>" + leadershipList + contactBlock);
+  } else if (path === "work") {
+    body = block("<h1>Our Work — Trinity Tech</h1><p>Explore the live projects presented in our portfolio.</p>" + projectList);
   } else if (path === "contact") {
     body = block("<h1>Contact Trinity Tech</h1><p>" + escape(desc) + "</p>" + contactBlock);
   } else if (person) {
@@ -195,6 +207,16 @@ for (const [path, rawTitle, desc, projectData, person] of pages) {
       `<h1>${escape(person.name)}</h1><p><strong>${escape(person.role)}, Trinity Tech</strong></p><p>${escape(person.bio)}</p><ul>` +
         person.focus.map((f) => "<li>" + escape(f) + "</li>").join("") +
         '</ul><p><a href="' + person.linkedin + '" rel="noopener noreferrer" style="color:inherit">' + escape(person.name) + ' on LinkedIn</a></p><p><a href="/about#leadership" style="color:inherit">Leadership</a> · <a href="/work" style="color:inherit">Our work</a></p>',
+    );
+  } else if (projectData) {
+    const live = publicProjectLink(projectData);
+    body = block(
+      '<h1>' + escape(projectData.name) + '</h1><p>' + escape(projectData.headline) + '</p><p>' + escape(projectData.summary) + '</p>' +
+      '<h2>Project overview</h2><p>' + escape(projectData.story) + '</p><h2>Features</h2><ul>' +
+      (Array.isArray(projectData.features) ? projectData.features.map((f) => '<li>' + escape(f) + '</li>').join("") : "") + '</ul>' +
+      (projectData.note ? '<h2>Verification note</h2><p>' + escape(projectData.note) + '</p>' : '') +
+      (live ? '<p><a href="' + live + '" rel="noopener noreferrer">View the public demo</a></p>' : '') +
+      '<p><a href="/work">Trinity Tech portfolio</a> · <a href="/contact">Contact Trinity Tech</a></p>'
     );
   }
   if (body) out = out.replace('<div id="root"></div>', '<div id="root">' + body + "</div>");
