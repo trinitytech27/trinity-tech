@@ -1,0 +1,57 @@
+/* A brief, original gold-particle celebration. No hit testing or page layout. */
+.tt-new-year {
+  position: fixed;
+  z-index: 2147483000;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none !important;
+  isolation: isolate;
+}
+.tt-new-year * { pointer-events: none !important; }
+.tt-new-year-fireworks { position: absolute; inset: 0; }
+.tt-new-year-burst { position:absolute; width:0; height:0; --spread:clamp(64px,15vmin,148px); }
+.tt-new-year-burst > i {
+  position:absolute;
+  display:block;
+  width:var(--size);
+  height:var(--size);
+  border-radius:50%;
+  background:var(--spark-color);
+  box-shadow:0 0 8px var(--spark-color);
+  opacity:0;
+  animation:tt-new-year-spark 2.7s cubic-bezier(.13,.68,.4,1) var(--delay) both;
+  will-change:transform,opacity;
+}
+@keyframes tt-new-year-spark {
+  0% { opacity:0; transform:scale(.1); }
+  12% { opacity:1; transform:scale(1.4); }
+  42% { opacity:1; }
+  100% { opacity:0; transform:translate(
+    calc(var(--dx) * var(--spread) * var(--spread-multiplier)),
+    calc(var(--dy) * var(--spread) * var(--spread-multiplier) + 18px)
+  ) scale(.15); }
+}
+.tt-new-year-greeting {
+  position: absolute;
+  top: max(85px, calc(env(safe-area-inset-top) + 66px));
+  left:50%;
+  transform:translateX(-50%);
+  max-width:calc(100% - 28px);
+  padding:11px clamp(15px,3vw,25px);
+  border:1px solid #eed3a170;
+  border-radius:999px;
+  background:linear-gradient(135deg,rgba(15,15,20,.91),rgba(41,31,20,.91));
+  box-shadow:inset 0 1px 0 #ffefbc26,0 6px 32px #0007;
+  color:#fff2d2;
+  white-space:nowrap;
+  letter-spacing:.045em;
+  font:600 clamp(14px,3.2vw,19px)/1.35 var(--font-body,system-ui,sans-serif);
+  text-align:center;
+  animation:tt-new-year-greeting 8.7s ease both;
+}
+.tt-new-year-greeting b {color:#efc673;}
+@keyframes tt-new-year-greeting { 0%,100% { opacity:0; } 7%,87% { opacity:1; } }
+@media(prefers-reduced-motion:reduce) {
+  .tt-new-year-fireworks { display:none; }
+  .tt-new-year-greeting { animation:none; }
+}

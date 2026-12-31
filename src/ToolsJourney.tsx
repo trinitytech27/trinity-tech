@@ -1,7 +1,10 @@
+import { T } from "./locale";
+import { useLanguage } from "./ThemeControl";
 import { useLayoutEffect, useRef } from "react";
 
 import { gsap, ScrollTrigger } from "./scroll";
 import { AppTile, type AppId } from "./AppIcons";
+import { TRINITY_MARK_PATH } from "./trinityMark";
 import { buildAtlas, createLens, type Lens, type LensTile } from "./glassLens";
 import "./tools-journey.css";
 
@@ -12,17 +15,17 @@ const MOTION = "(prefers-reduced-motion: no-preference)";
 type Tile = { app: AppId; x: number; y: number; mx: number; my: number; s: number; d: number };
 const TILES: Tile[] = [
   // left side
-  { app: "codex", x: 20.2, y: 25, mx: 17, my: 24, s: 1, d: 1.0 },
-  { app: "pencil", x: 35.5, y: 27, mx: 45, my: 30, s: 0.8, d: 0.82 },
-  { app: "blocks", x: 10.2, y: 55.5, mx: 13, my: 40, s: 0.78, d: 0.9 },
-  { app: "claude", x: 21.8, y: 54, mx: 18, my: 66, s: 1, d: 1.08 },
-  { app: "github", x: 32, y: 80.4, mx: 27, my: 86, s: 1, d: 1.18 },
+  { app: "codex", x: 20.2, y: 15, mx: 17, my: 6, s: 1, d: 1.0 },
+  { app: "pencil", x: 35.5, y: 19, mx: 45, my: 10, s: 0.8, d: 0.82 },
+  { app: "blocks", x: 9.2, y: 57, mx: 13, my: 25, s: 0.78, d: 0.9 },
+  { app: "claude", x: 21.8, y: 54, mx: 18, my: 58, s: 1, d: 1.08 },
+  { app: "github", x: 32, y: 86, mx: 27, my: 86, s: 1, d: 1.18 },
   // right side
-  { app: "supabase", x: 64, y: 24, mx: 76, my: 60, s: 0.9, d: 1.12 },
-  { app: "vscode", x: 78.5, y: 30, mx: 72, my: 38, s: 1, d: 0.94 },
-  { app: "figma", x: 89.5, y: 47, mx: 86, my: 70, s: 1, d: 1.15 },
-  { app: "tailwind", x: 73.6, y: 61, mx: 56, my: 79, s: 0.8, d: 0.86 },
-  { app: "vercel", x: 79, y: 88, mx: 82, my: 90, s: 0.78, d: 1.04 },
+  { app: "supabase", x: 69, y: 12, mx: 76, my: 56, s: 0.9, d: 1.12 },
+  { app: "vscode", x: 83, y: 27, mx: 78, my: 20, s: 1, d: 0.94 },
+  { app: "figma", x: 92, y: 45, mx: 86, my: 70, s: 1, d: 1.15 },
+  { app: "tailwind", x: 73.6, y: 61, mx: 56, my: 76, s: 0.8, d: 0.86 },
+  { app: "vercel", x: 80, y: 94, mx: 82, my: 94, s: 0.78, d: 1.04 },
 ];
 
 function Icons() {
@@ -64,376 +67,399 @@ export default function ToolsJourney() {
     const mm = gsap.matchMedia();
 
     mm.add(MOTION, () => {
-      const q = gsap.utils.selector(el);
-      const scene = q(".tt-tj-scene")[0] as HTMLElement;
-      const stage = q(".tt-tj-stage")[0] as HTMLElement;
-      const bg = q(".tt-tj-bg")[0] as HTMLElement;
-      const icons = q(".tt-tj-icons")[0] as HTMLElement;
-      const tiles = q(".tt-tj-tile");
-      const glass = q(".tt-tj-glass")[0] as HTMLElement;
-      const ring = el.querySelector(".tt-tj-ring") as SVGRectElement;
-      const halo = el.querySelector(".tt-tj-halo") as SVGRectElement;
-      const ringSvg = el.querySelector(".tt-tj-ringsvg") as SVGSVGElement;
-      const logo = q(".tt-tj-logo")[0] as HTMLElement;
-      const welcome = q(".tt-tj-welcome")[0] as HTMLElement;
-      const welcomeIn = q(".tt-tj-welcome-in")[0] as HTMLElement;
-      const frostEl = q(".tt-tj-frost")[0] as HTMLElement;
-      const head = q(".tt-tj-head")[0] as HTMLElement;
-      const lensCanvas = q(".tt-tj-lens")[0] as HTMLCanvasElement;
-      const nightImg = q(".tt-tj-bg-night")[0] as HTMLImageElement;
+      const q = <T extends Element>(selector: string) => el.querySelector<T>(selector)!;
+      const scene = q<HTMLElement>(".tt-tj-scene");
+      const stage = q<HTMLElement>(".tt-tj-stage");
+      const bg = q<HTMLElement>(".tt-tj-bg");
+      const icons = q<HTMLElement>(".tt-tj-icons");
+      const tiles = Array.from(el.querySelectorAll<HTMLElement>(".tt-tj-tile"));
+      const glass = q<HTMLElement>(".tt-tj-glass");
+      const ring = q<SVGRectElement>(".tt-tj-ring");
+      const halo = q<SVGRectElement>(".tt-tj-halo");
+      const ringSvg = q<SVGSVGElement>(".tt-tj-ringsvg");
+      const logo = q<HTMLElement>(".tt-tj-logo");
+      const mark = q<HTMLElement>(".tt-tj-mark");
+      const frost = q<HTMLElement>(".tt-tj-frost");
+      const glow = q<HTMLElement>(".tt-tj-glow");
+      const welcome = q<HTMLElement>(".tt-tj-welcome");
+      const welcomeIn = q<HTMLElement>(".tt-tj-welcome-in");
+      const promise = q<HTMLElement>(".tt-tj-promise");
+      const head = q<HTMLElement>(".tt-tj-head");
+      const tag = q<HTMLElement>(".tt-tj-tag");
+      const tagLine = q<HTMLElement>(".tt-tj-tag .tt-tj-line-in");
+      const day = q<HTMLImageElement>(".tt-tj-bg-day");
+      const stars = q<HTMLElement>(".tt-tj-stars");
+      const lensCanvas = q<HTMLCanvasElement>(".tt-tj-lens");
+      const nightImg = q<HTMLImageElement>(".tt-tj-bg-night");
+      const controlled = [icons, ...tiles, glass, ringSvg, logo, frost, mark, glow, welcome, promise, head, tag, tagLine, day, stars, lensCanvas];
+      const originalStyles = controlled.map(node => node.getAttribute("style"));
 
-      const small = () => window.innerWidth <= 700;
-      const N = TILES.length;
-      const px = (i: number) => (small() ? TILES[i % N].mx : TILES[i % N].x);
-      const py = (i: number) => (small() ? TILES[i % N].my : TILES[i % N].y);
-      const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-      const clamp = gsap.utils.clamp(0, 1);
-
-      /* ---- the ring: one SVG rectangle that is a circle, then a squircle,
-         then the tile's outline ---- */
-      const shape = { k: 0 };
-      const lensBox = { size: 0, r: 0.5 };
-      // what the glass does: bend light, twirl what it holds, frost over
-      const fx = { alpha: 0, power: 1.05, twirl: 0, frost: 0, zoom: 1, glow: 0, squash: 0 };
-      let lens: Lens | null = createLens(lensCanvas, small() ? 1 : 1.25);
-      let lensOn = false;
-      // while the lens is on screen it draws the tiles itself; the DOM ones hide
-      // the icons have the first ~30% of the scroll to themselves; the glass
-      // comes the moment the last one lands, so none of them ever rests
-      const R0 = 0.55;
-      const R1 = 1.3;
-      const LENS_END = R1 + 1.45;
-      let tileW = (q(".tt-tj-tile")[0] as HTMLElement | undefined)?.offsetWidth ?? 100;
-      const lensTiles: LensTile[] = [];
-      // how far each icon has been drawn into the glass (0..1); added on top of
-      // its own flight, so the two motions blend instead of fighting
-      const pull = TILES.map(() => ({ k: 0 }));
-      const pullTo = (i: number) => ({
-        x: ((50 - px(i)) * 0.74 * w) / 100,
-        y: ((46 - py(i)) * 0.7 * h) / 100,
-      });
-      const drawLens = () => {
-        if (!lens || !lens.ready()) return;
-        const t = tl.time();
-        const live = t > R0 && t < LENS_END;
-        if (live !== lensOn) icons.style.visibility = live ? "hidden" : "";
-        if (!live) {
-          if (lensOn) lens.clear();
-          lensOn = false;
-          return;
-        }
-        lensOn = true;
-        // where each tile really is: its own move, then the group's turn and scale
-        const ox = w * 0.5;
-        const oy = h * 0.46;
-        const gr = ((gsap.getProperty(icons, "rotation") as number) * Math.PI) / 180;
-        const gsc = gsap.getProperty(icons, "scale") as number;
-        const cs = Math.cos(gr);
-        const sn = Math.sin(gr);
-        for (let i = 0; i < tiles.length; i++) {
-          const t = tiles[i] as HTMLElement;
-          const pk = pull[i % N].k;
-          const to = pullTo(i);
-          const bx = (px(i) / 100) * w + (gsap.getProperty(t, "x") as number) + to.x * pk;
-          const by = (py(i) / 100) * h + (gsap.getProperty(t, "y") as number) + to.y * pk;
-          const dx = (bx - ox) * gsc;
-          const dy = (by - oy) * gsc;
-          const sc = (gsap.getProperty(t, "scale") as number) * (1 + 0.1 * pk) * gsc;
-          lensTiles[i] = {
-            x: ox + cs * dx - sn * dy,
-            y: oy + sn * dx + cs * dy,
-            half: ((tileW / TILES[0].s) * TILES[i % N].s * sc) / 2,
-            rot: gr,
-            alpha: gsap.getProperty(t, "opacity") as number,
-          };
-        }
-        const half = lensBox.size / 2;
-        // like a drop of water, the glass narrows a little as it falls in
-        const sq = fx.squash;
-        lens.render(
-          {
-            cx: w / 2,
-            cy: h * 0.46,
-            hx: half * (1 - 0.13 * sq),
-            hy: half * (1 + 0.03 * sq),
-            rad: lensBox.size * lensBox.r,
-            power: fx.power,
-            twirl: fx.twirl,
-            frost: fx.frost,
-            alpha: fx.alpha,
-            phase: shape.k * 1.4,
-            // once the glass is here, nothing of the icons shows outside it
-            clip: fx.alpha,
-            zoom: fx.zoom,
-            glow: fx.glow,
-          },
-          lensTiles,
-        );
+      const clamp = (x: number) => Math.max(0, Math.min(1, x));
+      const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+      const ramp = (a: number, b: number, p: number) => clamp((p - a) / (b - a));
+      const smooth = (a: number, b: number, p: number) => {
+        const k = ramp(a, b, p);
+        return k * k * (3 - 2 * k);
       };
-      if (lens) {
-        el.classList.add("has-lens");
-        const l = lens;
-        const appEls = TILES.map((_, i) => (tiles[i] as HTMLElement).querySelector(".tt-app") as HTMLElement);
-        // the night photo is lazy: wait for it to arrive rather than decode early
-        const photo = new Promise<HTMLImageElement>((resolve, reject) => {
-          if (nightImg.complete && nightImg.naturalWidth) resolve(nightImg);
-          else {
-            nightImg.addEventListener("load", () => resolve(nightImg), { once: true });
-            nightImg.addEventListener("error", reject, { once: true });
-          }
-        });
-        Promise.all([buildAtlas(appEls), photo])
-          .then(([atlas, img]) => {
-            if (lens !== l) return;
-            l.resize(w, h);
-            l.setAtlas(atlas.canvas, atlas.cols);
-            l.setBackground(img, 0.62);
-            drawLens();
-          })
-          .catch(() => {
-            // no lens after all: the outline ring takes over
-            l.destroy();
-            lens = null;
-            el.classList.remove("has-lens");
-            drawRing();
-          });
-      }
-      // the stage size, read once per resize rather than on every frame
+      const easeOut = (a: number, b: number, p: number) => 1 - (1 - ramp(a, b, p)) ** 3;
+      const setOpacity = (node: HTMLElement | SVGElement, value: number) => {
+        node.style.opacity = String(value);
+        node.style.visibility = value > 0.001 ? "visible" : "hidden";
+      };
+      const move = (node: HTMLElement, x: number, y: number, scale = 1) => {
+        node.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${scale.toFixed(4)})`;
+      };
+
+      // The colourful clustered glass has a fixed composition. Every tile keeps
+      // its orientation while moving from its original position into the lens.
+      // Keep the irregular scattered arrangement seen in the reference.
+      // The slots are an organic mosaic, never a circular carousel.
+      // Measured from the three supplied phone reference frames (720px wide).
+      // Upper: Codex, pencil, blocks, VS Code; lower: Claude, Supabase,
+      // Figma, Tailwind, GitHub and Vercel. Not rim-mounted icons.
+      // x/y are offsets from the lens centre in viewport-width units.
+      const mobileFrames = [
+        { p: .325, diameter: 1.65, aspect: 1, tools: [
+          [-.31,-.415,.084,-.12],[-.142,-.326,.074,0],[-.369,-.121,.075,0],
+          [-.312,.386,.091,.10],[-.20,.639,.075,.14],[.278,.294,.086,0],
+          [.25,-.163,.094,0],[.328,.453,.077,-.14],[.126,.586,.067,-.08],[.24,.66,.057,-.12]
+        ] },
+        { p: .425, diameter: 1.25, aspect: .96, tools: [
+          [-.236,-.356,.101,-.15],[-.05,-.28,.102,0],[-.294,-.111,.098,0],
+          [-.232,.336,.109,.10],[-.14,.527,.077,.12],[.215,.264,.105,-.03],
+          [.187,-.146,.124,-.02],[.261,.385,.091,-.13],[.046,.478,.083,-.08],[.174,.543,.067,-.12]
+        ] },
+        { p: .515, diameter: 1.085, aspect: .85, tools: [
+          [-.181,-.278,.127,-.14],[-.031,-.217,.128,0],[-.214,-.081,.121,0],
+          [-.168,.276,.132,.09],[-.106,.452,.070,.12],[.171,.203,.122,0],
+          [.122,-.128,.149,-.025],[.201,.328,.106,-.13],[.032,.403,.108,-.08],[.142,.46,.071,-.12]
+        ] },
+      ];
+      const mobileFrame = (p: number) => {
+        const i = p < mobileFrames[1].p ? 0 : 1;
+        const a = mobileFrames[i], b = mobileFrames[i+1];
+        const t = smooth(a.p,b.p,p);
+        return {
+          diameter: mix(a.diameter,b.diameter,t),
+          aspect: mix(a.aspect,b.aspect,t),
+          tools: a.tools.map((tool,i) => tool.map((v,j) => mix(v,b.tools[i][j],t)))
+        };
+      };
+      const cluster = [
+        [-.32, -.33, .25], [-.06, -.29, .27], [-.34, .32, .25],
+        [-.27, -.01, .29], [-.40, .40, .17], [.36, -.35, .23],
+        [.30, -.16, .27], [.34, .22, .28], [-.02, .27, .27],
+        [.44, .43, .16],
+      ];
       let w = stage.clientWidth;
       let h = stage.clientHeight;
-      const measure = () => {
+      let base = logo.offsetWidth;
+      let widths = tiles.map(tile => tile.offsetWidth);
+      let phone = window.innerWidth <= 700;
+      let lens: Lens | null = null;
+      let lensReady = false;
+      let lensLive = false;
+      let disposed = false;
+      let prepared = false;
+      let progress = 0;
+      let navHeight = 0;
+      let dockClearance = 0;
+      let lastP = -1;
+      let lastLens = false;
+      let idleId = 0;
+      let timeoutId = 0;
+      let observer: IntersectionObserver | null = null;
+      const lensTiles: LensTile[] = tiles.map(() => ({ x: 0, y: 0, half: 1, rot: 0, alpha: 0 }));
+      const metrics = () => {
         w = stage.clientWidth;
         h = stage.clientHeight;
-        tileW = (tiles[0] as HTMLElement | undefined)?.offsetWidth ?? tileW;
+        phone = window.innerWidth <= 700;
+        base = logo.offsetWidth || Math.min(w * .56, h * .47);
+        widths = tiles.map(tile => tile.offsetWidth);
+        navHeight = Math.min(h * .30, document.querySelector<HTMLElement>(".scrapbook-header")?.offsetHeight || 0);
+        dockClearance = phone ? (document.querySelector<HTMLElement>(".tt-mobile-dock")?.offsetHeight || 52) + 18 : 0;
+        lastP = -1;
         lens?.resize(w, h);
       };
-      const drawRing = () => {
-        const k = shape.k;
-        const circle = small() ? Math.min(w * 0.9, h * 0.58) : Math.min(h * 0.9, w * 0.78);
-        const squircle = circle * 0.78;
-        const tile = small() ? Math.min(w * 0.56, h * 0.32) : Math.min(h * 0.32, w * 0.26);
-        // the glass starts just inside the screen's long side, so its rim is
-        // on screen the moment it comes and sweeps straight in
-        const huge = Math.max(w, h) * 0.92;
-        let size: number;
-        let r: number;
-        if (k <= 1) {
-          size = lerp(huge, circle, clamp(k));
-          r = 0.5;
-        } else if (k <= 2) {
-          size = lerp(circle, squircle, k - 1);
-          r = lerp(0.5, 0.31, k - 1);
+
+      // The reference's film holds the icons on screen before the very large
+      // glass circle arrives. The mark emerges *inside* the colourful glass,
+      // which then whitens into the same solid tile. No independently sized
+      // logo layers, no rotation, and no second silhouette at the handoff.
+      const render = (raw: number) => {
+        progress = clamp(raw);
+        // Stop on the requested frosted frame. The remaining scroll only
+        // holds this identical logo before the scene naturally releases.
+        const p = Math.min(progress * .80, .74);
+        const canRenderLens = lensReady && !!lens?.ready();
+        if (p === lastP && canRenderLens === lastLens) return;
+        lastP = p;
+        lastLens = canRenderLens;
+        const cx = w * .5;
+        const cy = phone ? navHeight + (h-navHeight-dockClearance)*.49 : h*.50;
+        // Restore the broad, off-screen VIBR lens, but trim its starting
+        // diameter slightly. Only the top navigation remains unobstructed.
+        const outer = phone ? Math.min(w * 1.54, (h-navHeight-dockClearance)*.94) : Math.min(w * .98, h * 1.72);
+        const circle = phone ? Math.min(w * .96, (h-navHeight-dockClearance)*.73) : Math.min(outer * .87, h * 1.47);
+        const square = phone ? Math.min(w * .87, circle * .98) : Math.min(w * .65, h * .71, circle * .95);
+        const settled = Math.min(base, square * .90);
+        const targetRadius = .5;
+        let size = outer;
+        let radius = .5;
+        if (p < .50) size = mix(outer, circle, smooth(phone ? .275 : .425, .50, p));
+        else if (p < .58) {
+          const k = smooth(.50, .58, p);
+          size = mix(circle, square, k);
+          radius = mix(.5, targetRadius, k);
         } else {
-          size = lerp(squircle, tile, clamp(k - 2));
-          r = lerp(0.31, 0.23, clamp(k - 2));
+          size = mix(square, settled, smooth(.58, .70, p));
+          radius = targetRadius;
         }
-        const x = (w - size) / 2;
-        const y = h * 0.46 - size / 2;
-        lensBox.size = size;
-        lensBox.r = r;
-        if (lens) return;
-        // the glass is a circle-sized disc, scaled; its corners follow the ring
-        glass.style.width = glass.style.height = circle.toFixed(0) + "px";
-        glass.style.marginLeft = glass.style.marginTop = (-circle / 2).toFixed(0) + "px";
-        const gs = size / circle;
-        glass.style.transform = `scale(${gs.toFixed(4)})`;
-        const gr = (r * 100).toFixed(1) + "%";
-        if (glass.style.borderRadius !== gr) glass.style.borderRadius = gr;
-        for (const node of [halo, ring]) {
-          node.setAttribute("x", x.toFixed(1));
-          node.setAttribute("y", y.toFixed(1));
-          node.setAttribute("width", size.toFixed(1));
-          node.setAttribute("height", size.toFixed(1));
-          node.setAttribute("rx", (size * r).toFixed(1));
+        const frame = mobileFrame(p);
+        const refUnit = phone ? Math.min(w, (h-navHeight-dockClearance)/1.65) : w;
+        const gather = smooth(.515,.68,p);
+        let lensW = size, lensH = size;
+        if (phone) {
+          // Same fixed centre across all frames. The lens shrinks and
+          // narrows, rather than sweeping down from the header.
+          const target = frame.diameter * refUnit;
+          size = mix(target, settled, gather);
+          lensH = size;
+          lensW = mix(target * frame.aspect, settled, gather);
+        }
+        const lensCy = cy;
+        const lensStart = phone ? .275 : .425;
+        const zoom = phone ? 1 : mix(1, 1.72, smooth(.445, .59, p));
+        const capture = phone ? gather : smooth(.425,.585,p);
+        const lensAlpha = smooth(lensStart, phone ? .31 : .452, p) * (1 - smooth(.71, .74, p));
+        const lensActive = canRenderLens && p > lensStart && p < .74;
+        el.classList.toggle("has-lens", canRenderLens);
+        const tileFade = 1 - smooth(phone ? .57 : .69, .74, p);
+        const outsideClip = phone ? 1 : smooth(.425,.452,p);
+
+        // Text uses the same central rhythm as the reference's scroll film.
+        setOpacity(welcome, 1 - smooth(.055, .135, p));
+        move(welcome, 0, -h * .045 * smooth(.055, .135, p));
+        setOpacity(promise, smooth(.10, .16, p) * (1 - smooth(.22, .29, p)));
+        move(promise, 0, mix(h * .035, 0, smooth(.10, .16, p)) - h * .03 * smooth(.22, .29, p));
+        for(const line of [welcome,promise,head]) line.style.top = phone ? cy+"px" : "50%";
+        const textRefract = phone ? smooth(.392,.552,p) : smooth(.382,.425,p);
+        setOpacity(head, smooth(.265, .325, p) * (1 - textRefract));
+        if (phone) head.style.transform = "translate3d(0,0,0)";
+        else head.style.transform = `translate3d(0,${mix(h * .04, 0, easeOut(.265, .325, p)) - textRefract * h * .035}px,0) scale(${1 - .07 * textRefract},${1 + .27 * textRefract})`;
+
+        // Cache all tile positions in one pass, rather than reading GSAP/DOM
+        // transforms every frame. This also gives the non-WebGL fallback an
+        // identical flight path and avoids a blank scene on slow GPUs.
+        const domVisible = !lensActive && p < .74;
+        icons.style.visibility = domVisible ? "visible" : "hidden";
+        icons.style.opacity = domVisible ? "1" : "0";
+        for (let i = 0; i < tiles.length; i++) {
+          const t = TILES[i];
+          const px = phone ? t.mx : t.x;
+          const py = phone ? t.my : t.y;
+          const tw = widths[i] || 80;
+          const cssX = w * px / 100;
+          const cssY = h * py / 100;
+          const bx = Math.max(tw / 2 + 12, Math.min(w - tw / 2 - 12, cssX));
+          const top = navHeight + tw / 2 + 14;
+          const bottom = Math.max(top, h - dockClearance - tw / 2 - 14);
+          const by = mix(top, bottom, py / 100);
+          const mobileX = bx;
+          const stagger = (i % 5) * .008;
+          const inAt = .265 + stagger;
+          const arrived = easeOut(inAt, .38 + stagger, p);
+          const fromLeft = phone ? mobileX < cx : px < 50;
+          const startX = fromLeft ? -tw * .65 : w + tw * .65;
+          const upperArc = py < 50;
+          const startY = by + (upperArc ? -.11 : .11) * h;
+          const flyX = mix(startX, mobileX, arrived);
+          const flyY = mix(startY, by, arrived) + (phone ? (upperArc ? -.04 : .04) * h * Math.sin(Math.PI * arrived) : 0);
+          const [gx, gy, gs] = cluster[i];
+          // Pull each scattered icon directly into the shrinking glass.
+          // Magnification is controlled by its depth; no radial formation.
+          let tx = mix(flyX, cx + gx * size / zoom, capture);
+          let ty = mix(flyY, lensCy + gy * size / zoom, capture);
+          const targetHalf = Math.min(size * gs / zoom, square * gs / zoom * 1.18);
+          let half = mix(tw * mix(.86, 1, arrived) / 2, targetHalf, capture);
+          let alpha = smooth(inAt, inAt + .065, p) * tileFade;
+          let rot = 0;
+          if (phone) {
+            const [fx, fy, fs, fr] = frame.tools[i];
+            // Direct interpolation of the supplied layout, not a grid
+            // or carousel. Each tile can tilt but the group never rotates.
+            const entry = smooth(.265,.325,p);
+            tx = cx + mix(fx * refUnit * (1.12 - .12*entry),fx*refUnit*.11,gather);
+            ty = cy + mix(fy * refUnit,fy*refUnit*.11,gather);
+            half = mix(fs*refUnit*mix(.8,1,entry),settled*.09,gather);
+            rot = fr * (1-gather);
+            alpha = entry * tileFade;
+          }
+          const tstate = lensTiles[i];
+          tstate.x = tx; tstate.y = ty; tstate.half = half; tstate.alpha = alpha; tstate.rot = rot;
+          if (domVisible) {
+            move(tiles[i], tx - cssX, ty - cssY, half * 2 / tw);
+            if(phone) tiles[i].style.transform += " rotate("+rot+"rad)";
+            setOpacity(tiles[i], alpha);
+          }
+        }
+
+        // Exactly the same geometry drives the lens, fallback rim, emblem and
+        // frost. The T is revealed on top of the *one* glass, not a second tile.
+        const tileScale = size / Math.max(base, 1);
+        move(logo, 0, cy-h*.50, p >= .553 ? tileScale : 1);
+        logo.style.borderRadius = `${radius * 100}%`;
+        const markAlpha = smooth(.553, .68, p);
+        const glassFinish = smooth(.665, .74, p);
+        setOpacity(logo, Math.max(markAlpha, glassFinish) > .001 ? 1 : 0);
+        setOpacity(mark, markAlpha);
+        setOpacity(frost, glassFinish);
+        setOpacity(glow, smooth(.67, .74, p));
+        el.classList.toggle("is-alive", p >= .74);
+        el.classList.remove("is-day");
+        tag.style.top = `${Math.min(phone ? h-dockClearance-30 : h*.91, cy + size * .5 + (phone ? 24 : h * .065))}px`;
+        setOpacity(tag, smooth(.605, .665, p));
+        tagLine.style.transform = `translateY(${(1 - smooth(.605, .67, p)) * 105}%)`;
+        day.style.opacity = "0";
+        stars.style.opacity = ".8";
+
+        lensCanvas.style.visibility = lensActive ? "visible" : "hidden";
+        lensCanvas.style.clipPath = `inset(${navHeight}px 0 ${phone ? dockClearance : 0}px 0)`;
+        ringSvg.style.clipPath = `inset(${navHeight}px 0 ${phone ? dockClearance : 0}px 0)`;
+        if (lensActive && lens) {
+          lensLive = true;
+          const power = mix(.05, phone ? .28 : 1.27, smooth(lensStart, .49, p)) * mix(1, .55, smooth(.53, .73, p));
+          lens.render({
+            cx, cy: lensCy, hx: lensW / 2, hy: lensH / 2, rad: Math.min(lensW,lensH) * radius,
+            power, twirl: 0,
+            frost: smooth(phone ? .57 : .53, .745, p),
+            alpha: lensAlpha,
+            phase: p * 4.2,
+            clip: outsideClip,
+            zoom,
+            glow: smooth(.51, .66, p) * (1 - smooth(.71, .74, p)),
+          }, lensTiles);
+          setOpacity(glass, 0);
+          setOpacity(ringSvg, 0);
+        } else {
+          if (lensLive) lens?.clear();
+          lensLive = false;
+          // Keep the fallback smooth and reversible even before atlas loading
+          // completes. The single frosted logo takes over at the same cue.
+          const fade = canRenderLens ? 0 : lensAlpha;
+          setOpacity(glass, fade);
+          setOpacity(ringSvg, fade);
+          if (fade > .001) {
+            glass.style.width = glass.style.height = `${base}px`;
+            glass.style.marginLeft = glass.style.marginTop = `${-base / 2}px`;
+            glass.style.borderRadius = `${radius * 100}%`;
+            move(glass, 0, lensCy-h*.50, tileScale);
+            if (phone) glass.style.transform += " scaleX("+(lensW/lensH)+")";
+            for (const node of [halo, ring]) {
+              node.setAttribute("x", String(cx - lensW / 2));
+              node.setAttribute("y", String(lensCy - lensH / 2));
+              node.setAttribute("width", String(lensW));
+              node.setAttribute("height", String(lensH));
+              node.setAttribute("rx", String(Math.min(lensW,lensH) * radius));
+            }
+          }
         }
       };
 
-      /* ---- opening state: only the welcome ---- */
-      gsap.set(welcome, { autoAlpha: 1, y: 0 });
-      gsap.set(head, { autoAlpha: 0, y: 36 });
-      gsap.set(icons, { rotation: 0, scale: 1 });
-      gsap.set(tiles, { x: 0, y: 0, scale: 1, autoAlpha: 0 });
-      gsap.set(ringSvg, { autoAlpha: 0 });
-      gsap.set(glass, { opacity: 0 });
-      gsap.set(logo, { autoAlpha: 0, scale: 1.08 });
-      gsap.set(frostEl, { opacity: 0 });
-      gsap.set(".tt-tj-tag .tt-tj-line-in", { yPercent: 110 });
-      gsap.set(".tt-tj-bg-day", { opacity: 0 });
-      gsap.set(".tt-tj-stars", { opacity: 0.8 });
-      el.classList.remove("is-alive");
-      drawRing();
-
-      /* ---- the entrance: a framed card, like the hero's, opens out to the
-         full screen as it comes up; the welcome rises with it ---- */
-      const inset = () => Math.max(10, Math.min(18, window.innerWidth * 0.012));
-      const radius = () => Math.max(16, Math.min(26, window.innerWidth * 0.016));
-      gsap.fromTo(
-        stage,
-        { clipPath: () => `inset(0px ${inset()}px 0px ${inset()}px round ${radius()}px)` },
-        {
-          clipPath: "inset(0px 0px 0px 0px round 0px)",
-          ease: "none",
-          scrollTrigger: {
-            trigger: scene,
-            start: "top 85%",
-            end: "top top",
-            scrub: true,
-            invalidateOnRefresh: true,
-          },
-        },
-      );
-      gsap.fromTo(
-        bg,
-        { scale: 1.14, yPercent: -4 },
-        {
-          scale: 1,
-          yPercent: 0,
-          ease: "none",
-          scrollTrigger: { trigger: scene, start: "top bottom", end: "top top", scrub: true },
-        },
-      );
-      gsap.fromTo(
-        welcomeIn,
-        { y: 70, autoAlpha: 0 },
-        {
-          y: 0,
-          autoAlpha: 1,
-          ease: "power2.out",
-          scrollTrigger: { trigger: scene, start: "top 70%", end: "top 10%", scrub: true },
-        },
-      );
-
-      /* ---- the steps ---- */
-      const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
-      tl.addLabel("welcome", 0);
-
-      // 1 — the welcome lifts away; the icons glide in from both sides
-      tl.to(welcome, { autoAlpha: 0, y: -46, duration: 0.22, ease: "power1.in" }, 0)
-        .to(head, { autoAlpha: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.22);
-      tiles.forEach((tile, i) => {
-        const left = px(i) < 50;
-        // the outermost icons arrive first, the ones nearest the text last
-        const edge = left ? px(i) : 100 - px(i);
-        tl.fromTo(
-          tile,
-          {
-            x: () => (left ? -1 : 1) * w * (0.2 + edge / 250),
-            autoAlpha: 0,
-            scale: 0.9,
-          },
-          { x: 0, autoAlpha: 1, scale: 1, duration: 0.62, ease: "power1.out", immediateRender: false },
-          0.12 + (edge / 50) * 0.26,
-        );
-      });
-      tl.addLabel("tools", 1);
-
-      // 2 — a ring wider than the screen closes in and gathers the icons;
-      // the headline lets go as it passes
-      tl.to(ringSvg, { autoAlpha: 1, duration: 0.15 }, R0)
-        // no fade: the glass is there at once but does nothing yet, so the
-        // page looks exactly the same; then its bending grows in
-        .set(fx, { alpha: 1 }, R0)
-        // a thick rim at first: it bends in light from far outside, so the
-        // icons still flying in show up inside it as clones, then it thins
-        .fromTo(fx, { power: 0 }, { power: 1.7, duration: 0.12, ease: "sine.out", immediateRender: false }, R0)
-        .to(fx, { power: 1.05, duration: R1 - R0 - 0.12, ease: "sine.inOut" }, R0 + 0.12)
-        .fromTo(fx, { zoom: 1 }, { zoom: 2.2, duration: R1 - R0, ease: "sine.in", immediateRender: false }, R0)
-        .to(fx, { twirl: 0.8, duration: R1 - R0 - 0.25, ease: "power1.in" }, R0 + 0.25)
-        .to(fx, { squash: 1, duration: (R1 - R0) * 0.45, ease: "sine.inOut", yoyo: true, repeat: 1 }, R0 + 0.15)
-        .to(shape, { k: 1, duration: R1 - R0, ease: "power1.out", onUpdate: drawRing }, R0)
-        .to(glass, { opacity: 1, duration: R1 - R0, ease: "power1.in" }, R0)
-        .to(head, { autoAlpha: 0, y: -24, scale: 0.96, duration: 0.35, ease: "power1.in" }, R0 + 0.2);
-      // the glass draws the icons in, each at its own pace (deeper ones slower)
-      const pullDur = (i: number) => (R1 - R0) * (0.9 + (TILES[i % N].d - 0.82) * 0.28);
-      if (lens) {
-        pull.forEach((p, i) => tl.to(p, { k: 1, ease: "power1.inOut", duration: pullDur(i) }, R0));
-      } else
-        tl.to(
-          tiles,
-          {
-            x: (i: number) => ((50 - px(i)) * 0.84 * w) / 100,
-            y: (i: number) => ((46 - py(i)) * 0.78 * h) / 100,
-            scale: 1.1,
-            ease: "power2.inOut",
-            duration: pullDur,
-          },
-          Math.max(R0 + 0.06, 1),
-        );
-      tl.addLabel("ring", R1);
-
-      // 3 — the circle swirls tighter into a squircle, then the Trinity tile
-      tl.to(shape, { k: 3, duration: 0.9, ease: "power2.inOut", onUpdate: drawRing }, R1)
-        .to(icons, { rotation: 32, scale: lens ? 0.6 : 0.55, duration: 0.9, ease: "power2.inOut" }, R1)
-        // inside the glass the icons twirl and melt, then frost over, colours and all
-        .to(fx, { twirl: 2.2, power: 1.35, duration: 0.9, ease: "power2.inOut" }, R1)
-        .to(fx, { frost: 1, duration: 0.6, ease: "power1.inOut" }, R1 + 0.45)
-        .to(fx, { glow: 1, duration: 0.7, ease: "sine.inOut" }, R1 + 0.25)
-        .to(tiles, { autoAlpha: 0, duration: 0.3, ease: "power1.in" }, lens ? R1 + 1.1 : R1 + 0.5)
-        // the mark lands on the coloured glass, then the glass turns to milk
-        .to(logo, { autoAlpha: 1, scale: 1, duration: 0.45, ease: "power2.out" }, R1 + 0.6)
-        .to(frostEl, { opacity: 1, duration: 0.4, ease: "sine.inOut" }, lens ? R1 + 0.9 : R1 + 0.6)
-        .to(fx, { alpha: 0, duration: 0.2, ease: "power1.in" }, R1 + 1.2)
-        .to(glass, { opacity: 0, duration: 0.3 }, R1 + 0.7)
-        .to(ringSvg, { autoAlpha: 0, duration: 0.3 }, R1 + 0.85)
-        .to(".tt-tj-tag .tt-tj-line-in", { yPercent: 0, duration: 0.45, ease: "power2.out" }, R1 + 0.75);
-      const LOGO = R1 + 1.45;
-      tl.addLabel("logo", LOGO);
-
-      // a breath on the finished logo, then the pin lets go and the projects
-      // follow straight on
-      tl.to({}, { duration: 0.12 }, LOGO);
-
-      const ALIVE = R1 + 1;
-      tl.eventCallback("onUpdate", () => {
-        el.classList.toggle("is-alive", tl.time() >= ALIVE);
-        drawLens();
-      });
-
-      // the scroll plays the whole scene as one continuous flow
-      const pinST = ScrollTrigger.create({
-        trigger: scene,
-        start: "top top",
-        end: () => "+=" + window.innerHeight * 0.92 * tl.duration(),
-        pin: true,
-        anticipatePin: 1,
-        // every bit of scroll moves the scene, and only scroll moves it
-        scrub: true,
-        animation: tl,
-        // the scene is opaque while pinned: the stars behind it can sleep
-        onToggle: (st) => window.dispatchEvent(new CustomEvent("tt:cover", { detail: st.isActive })),
-        invalidateOnRefresh: true,
-        onRefreshInit: measure,
-        onRefresh: drawRing,
-      });
-
-      // 4 — midnight blue → peach daylight while the scene scrolls away and
-      // the projects rise in under it: no extra pinned stretch after the logo
-      const dayTl = gsap
-        .timeline({ paused: true })
-        .to(".tt-tj-bg-day", { opacity: 1, duration: 1, ease: "sine.inOut" }, 0)
-        .to(".tt-tj-stars", { opacity: 0, duration: 0.7, ease: "sine.inOut" }, 0);
-      ScrollTrigger.create({
-        start: () => pinST.end - window.innerHeight * 0.12,
-        end: () => pinST.end + window.innerHeight * 0.7,
-        scrub: true,
-        animation: dayTl,
-        invalidateOnRefresh: true,
-        onUpdate: (st) => el.classList.toggle("is-day", st.progress > 0.25),
-      });
-
-      const onResize = () => {
-        measure();
-        drawRing();
-        drawLens();
+      // Prepare the texture off the first paint, with a nearby-scene observer
+      // as a fast path. The CSS fallback is always visible until ready.
+      const refreshPhoto = () => {
+        if (disposed || !lensReady || !lens || !nightImg.naturalWidth) return;
+        lens.setBackground(nightImg, .78);
+        lastP = -1;
+        render(progress);
       };
+      const prepare = () => {
+        if (disposed || prepared) return;
+        prepared = true;
+        observer?.disconnect();
+        if (idleId) window.cancelIdleCallback(idleId);
+        if (timeoutId) window.clearTimeout(timeoutId);
+        lens = createLens(lensCanvas, phone ? 1 : 1.25);
+        if (!lens) return;
+        const current = lens;
+        const photo = nightImg.complete && nightImg.naturalWidth ? Promise.resolve(nightImg) : new Promise<HTMLImageElement>((resolve, reject) => {
+          nightImg.addEventListener("load", () => resolve(nightImg), { once: true });
+          nightImg.addEventListener("error", reject, { once: true });
+        });
+        Promise.all([buildAtlas(tiles.map(t => t.querySelector<HTMLElement>(".tt-app")!)), photo])
+          .then(([atlas, img]) => {
+            if (disposed || lens !== current) return;
+            current.resize(w, h);
+            current.setAtlas(atlas.canvas, atlas.cols);
+            current.setBackground(img, .78);
+            lensReady = true;
+            lastP = -1;
+            el.classList.add("has-lens");
+            render(progress);
+          })
+          .catch(() => {
+            if (disposed || lens !== current) return;
+            current.destroy();
+            lens = null;
+            lensReady = false;
+            lastP = -1;
+            el.classList.remove("has-lens");
+            render(progress);
+          });
+      };
+      observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) prepare(); }, { rootMargin: "35% 0px" });
+      observer.observe(scene);
+      if (typeof window.requestIdleCallback === "function") idleId = window.requestIdleCallback(prepare, { timeout: 1100 });
+      else timeoutId = window.setTimeout(prepare, 100);
+      nightImg.addEventListener("load", refreshPhoto);
+
+      // Retain the branded frame opening and background parallax, then pin
+      // the visual for the same approximately three-screen scroll distance.
+      // Move the shared atmosphere gently during entry instead of opening
+      // a second clipped photograph. No hard scene edges or duplicate Earth.
+      const atmosphere = document.querySelector<HTMLElement>(".tt-global-earth");
+      const atmosphericEntry = ScrollTrigger.create({
+        trigger: scene, start: "top bottom", end: "top top",
+        onUpdate: self => atmosphere?.style.setProperty("--tt-earth-zoom", String(1 + .04 * Math.sin(Math.PI * self.progress))),
+        onLeave: () => atmosphere?.style.removeProperty("--tt-earth-zoom"),
+        onLeaveBack: () => atmosphere?.style.removeProperty("--tt-earth-zoom"),
+      });
+            gsap.fromTo(welcomeIn, { y: 48, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, ease: "power2.out",
+          scrollTrigger: { trigger: scene, start: "top 70%", end: "top 10%", scrub: true } });
+
+      metrics();
+      render(0);
+      const driver = { p: 0 };
+      const tl = gsap.to(driver, { p: 1, duration: 1, ease: "none", paused: true, onUpdate: () => render(driver.p) });
+      const st = ScrollTrigger.create({
+        trigger: scene, start: "top top", end: () => "+=" + window.innerHeight * (phone ? 1.6 : 2.1),
+        pin: true, anticipatePin: 1, scrub: true, animation: tl,
+        invalidateOnRefresh: true,
+        onRefresh: () => { metrics(); render(driver.p); },
+        onToggle: s => window.dispatchEvent(new CustomEvent("tt:cover", { detail: s.isActive })),
+      });
+      const onResize = () => { metrics(); render(driver.p); };
       window.addEventListener("resize", onResize);
       return () => {
+        disposed = true;
+        observer?.disconnect();
+        if (idleId) window.cancelIdleCallback(idleId);
+        if (timeoutId) window.clearTimeout(timeoutId);
+        nightImg.removeEventListener("load", refreshPhoto);
         window.removeEventListener("resize", onResize);
+        atmosphericEntry.kill();
+        atmosphere?.style.removeProperty("--tt-earth-zoom");
+        st.kill();
+        tl.kill();
         lens?.destroy();
-        lens = null;
-        el.classList.remove("has-lens");
-        icons.style.visibility = "";
-        el.classList.remove("is-alive", "is-day");
+        el.classList.remove("has-lens", "is-alive", "is-day");
+        controlled.forEach((node, index) => {
+          const style = originalStyles[index];
+          if (style === null) node.removeAttribute("style");
+          else node.setAttribute("style", style);
+        });
         window.dispatchEvent(new CustomEvent("tt:cover", { detail: false }));
       };
     });
@@ -441,7 +467,6 @@ export default function ToolsJourney() {
     ScrollTrigger.refresh();
     return () => mm.revert();
   }, []);
-
   return (
     <section ref={root} className="tt-tj" data-section="Tools" aria-label="Built with the tools you trust">
       <div className="tt-tj-scene">
@@ -449,8 +474,9 @@ export default function ToolsJourney() {
           <div className="tt-tj-bg">
             <img
               className="tt-tj-bg-night"
-              src="/brand/hero-mountain-night.webp"
-              srcSet="/brand/hero-mountain-night-1000.webp 1000w, /brand/hero-mountain-night.webp 2000w"
+              data-earth-image
+              src="/brand/cosmic-earth-night.webp"
+              srcSet="/brand/cosmic-earth-night.webp 1600w"
               sizes="100vw"
               alt=""
               loading="eager"
@@ -458,8 +484,9 @@ export default function ToolsJourney() {
             />
             <img
               className="tt-tj-bg-day"
-              src="/brand/hero-mountain.webp"
-              srcSet="/brand/hero-mountain-1000.webp 1000w, /brand/hero-mountain.webp 2000w"
+              data-earth-image
+              src="/brand/cosmic-earth-night.webp"
+              srcSet="/brand/cosmic-earth-night.webp 1600w"
               sizes="100vw"
               alt=""
               loading="lazy"
@@ -478,11 +505,11 @@ export default function ToolsJourney() {
           <svg className="tt-tj-ringsvg" aria-hidden="true">
             <defs>
               <linearGradient id="tt-tj-rimfill" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#ffd1f4" />
-                <stop offset="0.35" stopColor="#ff6ad5" />
-                <stop offset="0.6" stopColor="#c58bff" />
-                <stop offset="0.82" stopColor="#fff3d6" />
-                <stop offset="1" stopColor="#ff6ad5" />
+                <stop offset="0" stopColor="#b9eaff" />
+                <stop offset="0.35" stopColor="#1689ff" />
+                <stop offset="0.6" stopColor="#4fc5ff" />
+                <stop offset="0.82" stopColor="#d7f5ff" />
+                <stop offset="1" stopColor="#1689ff" />
               </linearGradient>
             </defs>
             <rect className="tt-tj-halo" fill="none" stroke="url(#tt-tj-rimfill)" />
@@ -495,25 +522,40 @@ export default function ToolsJourney() {
           {/* the finished Trinity tile */}
           <div className="tt-tj-logo" aria-hidden="true">
             <span className="tt-tj-glow" />
-            <span className="tt-tj-frost" />
-            <span className="tt-tj-mark" />
+            <span className="tt-tj-frost"><span className="tt-tj-frost-patches">{Array.from({length:6}, (_, i) => <i key={i} />)}</span></span>
+            <span className="tt-tj-mark">
+              {/* The main approved brand lockup, without its circular border
+                  or duplicate Earth picture. Same Model 05 vector as the site. */}
+              <svg className="tt-tj-lockup" viewBox="0 0 620 402" aria-label="Trinity Tech — Design, Build, Grow">
+                <defs>
+                  <linearGradient id="tt-tj-brand-ink" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor="#17466c" />
+                    <stop offset="1" stopColor="#06182d" />
+                  </linearGradient>
+                </defs>
+                <g fill="url(#tt-tj-brand-ink)">
+                  <path d={TRINITY_MARK_PATH} transform="translate(133 3) scale(.72)" />
+                  <text x="310" y="309" textAnchor="middle" fontFamily="Space Grotesk, Manrope, Arial, sans-serif" fontSize="65" fontWeight="700" letterSpacing="2.2" textLength="552" lengthAdjust="spacingAndGlyphs">TRINITY TECH</text>
+                  <text x="310" y="359" textAnchor="middle" fontFamily="Space Grotesk, Manrope, Arial, sans-serif" fontSize="28" fontWeight="600" letterSpacing="3.1" textLength="435" lengthAdjust="spacingAndGlyphs">DESIGN • BUILD • GROW</text>
+                  <path d="M29 350 H76 V353 H29 Z M544 350 H591 V353 H544 Z" />
+                </g>
+              </svg>
+            </span>
             <span className="tt-tj-edge" />
           </div>
 
           <div className="tt-tj-copy">
             <h2 className="tt-tj-text tt-tj-welcome">
-              <span className="tt-tj-welcome-in">
-                <span className="tt-tj-kicker">Welcome to</span>
-                <span className="tt-tj-name">Trinity Tech</span>
-              </span>
+              <WelcomeLockup />
             </h2>
+            <p className="tt-tj-text tt-tj-promise"><span>Built for businesses</span><span>that grow.</span></p>
             <p className="tt-tj-text tt-tj-head">
-              <span>Work in the tools</span>
-              <span>you already trust.</span>
+              <span><T>{"Work in the tools"}</T></span>
+              <span><T>{"you already trust."}</T></span>
             </p>
             <p className="tt-tj-text tt-tj-tag">
               <span className="tt-tj-line">
-                <span className="tt-tj-line-in">Your vision. Our code.</span>
+                <span className="tt-tj-line-in"><T>{"Your vision. Our code."}</T></span>
               </span>
             </p>
           </div>
@@ -521,4 +563,20 @@ export default function ToolsJourney() {
       </div>
     </section>
   );
+}
+
+function WelcomeLockup() {
+  const language = useLanguage();
+  return <span className="tt-tj-welcome-in">
+    {language === "te" ? <>
+      <span className="tt-tj-name">TRINITY</span>
+      <span className="tt-tj-name">TECH</span>
+      <span className="tt-tj-welcome-word">కి స్వాగతం</span>
+    </> : <>
+      <span className="tt-tj-welcome-word">{language === "de" ? "Willkommen" : "Welcome"}</span>
+      <span className="tt-tj-welcome-to">{language === "de" ? "bei" : "to"}</span>
+      <span className="tt-tj-name">TRINITY</span>
+      <span className="tt-tj-name">TECH</span>
+    </>}
+  </span>;
 }

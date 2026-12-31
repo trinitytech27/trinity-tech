@@ -1,3 +1,4 @@
+import { T } from "./locale";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
@@ -65,7 +66,7 @@ export function useHeroParallax(ref: React.RefObject<HTMLElement>) {
    direction flips when the visitor scrolls back up.
    -------------------------------------------------------------------------- */
 export function VelocityMarquee({
-  a = ["Build", "Innovate", "Transform", "Your Vision", "Our Technology"],
+  a = ["Design", "Build", "Grow", "Your Vision", "Our Technology"],
   b = ["Websites", "Web Apps", "UI/UX Design", "E-Commerce", "Redesign", "Digital Identity"],
 }: {
   a?: string[];
@@ -188,7 +189,7 @@ export function DemoStage({ items }: { items: Project[] }) {
             if (self.isActive) showStars(starsFor(activeRef.current));
           },
           onUpdate: (self) => {
-            const t = self.progress * (self.animation ? self.animation.duration() : 0);
+            const t = self.animation?.time() ?? 0;
             let idx = 0;
             marks.forEach((m, i) => t >= m - 0.05 && (idx = i));
             setActive(idx);
@@ -198,6 +199,7 @@ export function DemoStage({ items }: { items: Project[] }) {
       tl.addLabel("p0", 0).to({}, { duration: 0.5 });
       panels.forEach((panel, i) => {
         if (i === 0) return;
+        const transitionStart = tl.duration();
         const prev = panels[i - 1];
         const frame = panel.querySelector(".tt-demo-frame");
         const copy = panel.querySelectorAll(".tt-demo-copy > *");
@@ -207,7 +209,7 @@ export function DemoStage({ items }: { items: Project[] }) {
           .fromTo(panel, { xPercent: 100 * dir(i), opacity: 0 }, { xPercent: 0, opacity: 1, duration: 1 }, "<")
           .fromTo(frame, { rotateY: -22 * dir(i), scale: 0.86 }, { rotateY: 0, scale: 1, duration: 1 }, "<")
           .fromTo(copy, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.06 }, "<0.35");
-        marks.push(tl.duration());
+        marks.push(transitionStart + 0.5);
         tl.addLabel("p" + i).to({}, { duration: 0.5 });
       });
       return () => {
@@ -223,7 +225,7 @@ export function DemoStage({ items }: { items: Project[] }) {
     <section ref={root} id="featured-projects" className="tt-demos" aria-label="Live demo projects">
       <div className="tt-demos-head wrap">
         <div>
-          <span className="tt-eyebrow">Live Demo Projects</span>
+          <span className="tt-eyebrow"><T>{"Live Demo Projects"}</T></span>
           <h2 className="tt-title light tt-demo-quote" key={cur?.slug}>
             {cur?.quote || "Real work, live on the web."}
           </h2>
@@ -241,9 +243,9 @@ export function DemoStage({ items }: { items: Project[] }) {
             <div className="tt-demo-inner wrap">
               <div className="tt-demo-copy">
                 <span className="tt-demo-index">{String(i + 1).padStart(2, "0")}</span>
-                <span className="tt-eyebrow">{p.category}</span>
+                <span className="tt-eyebrow"><T>{p.category}</T></span>
                 <h3>{p.short}</h3>
-                <p>{p.summary}</p>
+                <p><T>{p.summary}</T></p>
                 <ul className="tt-feature-list">
                   {p.features.map((f) => (
                     <li key={f}>
@@ -253,10 +255,10 @@ export function DemoStage({ items }: { items: Project[] }) {
                 </ul>
                 <div className="tt-showcase-actions">
                   <a href={p.url} target="_blank" rel="noreferrer" className="tt-btn tt-btn-primary">
-                    Visit Live Site <ArrowUpRight size={17} />
+                    <T>{"Visit Live Site"}</T> <ArrowUpRight size={17} />
                   </a>
                   <Link to={"/work/" + p.slug} className="tt-btn tt-btn-ghost">
-                    View Full Details
+                    <T>{"View Full Details"}</T>
                   </Link>
                 </div>
               </div>
@@ -284,10 +286,12 @@ export function DemoStage({ items }: { items: Project[] }) {
    -------------------------------------------------------------------------- */
 export function Statement({
   lineA = "Your Vision ✦ Our Technology",
+  compact = false,
   lineB = "Infinite Possibilities ✦ Build ✦ Innovate",
 }: {
   lineA?: string;
   lineB?: string;
+  compact?: boolean;
 }) {
   const root = useRef<HTMLElement>(null);
   const a = useRef<HTMLDivElement>(null);
@@ -305,15 +309,14 @@ export function Statement({
           : { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.6 },
       });
       tl.fromTo(a.current, { xPercent: 12 }, { xPercent: -38 }, 0)
-        .fromTo(b.current, { xPercent: -42 }, { xPercent: 6 }, 0)
-        .fromTo(b.current, { backgroundPosition: "100% 0" }, { backgroundPosition: "0% 0" }, 0);
+        .fromTo(b.current, { xPercent: -42 }, { xPercent: 6 }, 0);
     };
-    mm.add(DESKTOP, () => build(true));
+    mm.add(DESKTOP, () => build(!compact));
     return () => mm.revert();
   }, []);
 
   return (
-    <section ref={root} className="tt-statement" aria-label="Your Vision. Our Technology. Infinite Possibilities.">
+    <section ref={root} className={"tt-statement" + (compact ? " tt-statement-compact" : "")} aria-label="Your Vision. Our Technology. Infinite Possibilities.">
       <div ref={a} className="tt-statement-line is-outline" aria-hidden="true">
         {lineA} ✦ {lineA}
       </div>
@@ -403,7 +406,7 @@ export function WorkGallery({ items }: { items: Project[] }) {
     <section ref={root} className="tt-work" aria-label="Our work">
       <div className="tt-work-head wrap">
         <div>
-          <span className="tt-eyebrow">Our Work</span>
+          <span className="tt-eyebrow"><T>{"Our Work"}</T></span>
           <h2 className="tt-title">Selected projects, built end to end.</h2>
         </div>
         <div className="tt-work-meter" aria-hidden="true">
@@ -431,7 +434,7 @@ export function WorkGallery({ items }: { items: Project[] }) {
                 <div className="tt-work-meta">
                   <span className="tt-work-num">{String(i + 1).padStart(2, "0")}</span>
                   <div>
-                    <span className="tt-work-cat">{p.category}</span>
+                    <span className="tt-work-cat"><T>{p.category}</T></span>
                     <h3>{p.short}</h3>
                   </div>
                   <a href={p.url} target="_blank" rel="noreferrer" className="tt-work-go" aria-label={"Open " + p.short}>
@@ -446,7 +449,7 @@ export function WorkGallery({ items }: { items: Project[] }) {
             <h3>Your project here.</h3>
             <p>Tell us about your idea and we&apos;ll design and build it with you.</p>
             <span className="tt-btn tt-btn-primary">
-              Start Your Project <ArrowRight size={18} />
+              <T>{"Start Your Project"}</T> <ArrowRight size={18} />
             </span>
           </Link>
         </div>

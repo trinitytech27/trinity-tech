@@ -6,25 +6,25 @@
 
 :root,
 html {
-  --space: #120a28;
-  --bg: #120a28;
-  --bg-deep: #160c30;
-  --panel: #1a0f36;
-  --paper: #1e113c;
-  --paper-white: #231544;
-  --text: #f4eef8;
+  --space: #020409;
+  --bg: #020409;
+  --bg-deep: #071b35;
+  --panel: #0b1628;
+  --paper: #0d1b2e;
+  --paper-white: #101e33;
+  --text: #f4f7ff;
   --heading: #fbf7fd;
-  --text-secondary: #d2c6de;
-  --muted: #a597b6;
+  --text-secondary: #c5d0df;
+  --muted: #94a3b8;
   --line: rgba(255, 255, 255, 0.1);
   --line-light: rgba(255, 255, 255, 0.06);
-  --soft: rgba(240, 139, 180, 0.14);
+  --soft: rgba(0, 140, 255, 0.14);
   --glass: rgba(30, 17, 58, 0.72);
   --glass-strong: rgba(30, 17, 58, 0.9);
   --glass-line: rgba(255, 255, 255, 0.09);
   --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 20px 50px rgba(0, 0, 0, 0.35);
   --card-shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 30px 70px rgba(0, 0, 0, 0.45),
-    0 0 0 1px rgba(240, 139, 180, 0.25);
+    0 0 0 1px rgba(0, 140, 255, 0.25);
   color-scheme: dark;
 }
 
@@ -36,7 +36,7 @@ html.theme-owner {
   --paper: #ffffff;
   --paper-white: #ffffff;
   --text: #0f172a;
-  --heading: #1a0f36;
+  --heading: #0b1628;
   --text-secondary: #334155;
   --muted: #5b6478;
   --line: #e3e6ef;
@@ -56,10 +56,10 @@ body {
 body {
   /* the hero's dusk: pink light from above melting into deep violet */
   background:
-    radial-gradient(1400px 800px at 80% -12%, rgba(236, 112, 170, 0.26), transparent 62%),
-    radial-gradient(1100px 700px at 8% 40%, rgba(150, 92, 230, 0.16), transparent 64%),
-    radial-gradient(1000px 700px at 50% 115%, rgba(214, 96, 168, 0.18), transparent 62%),
-    linear-gradient(180deg, #1c0f3a 0%, #170c31 55%, #120a28 100%);
+    radial-gradient(1400px 800px at 80% -12%, rgba(0, 140, 255, 0.26), transparent 62%),
+    radial-gradient(1100px 700px at 8% 40%, rgba(56, 189, 248, 0.16), transparent 64%),
+    radial-gradient(1000px 700px at 50% 115%, rgba(0, 140, 255, 0.18), transparent 62%),
+    linear-gradient(180deg, #080f1e 0%, #07101e 55%, #020409 100%);
   background-attachment: fixed;
 }
 
@@ -84,11 +84,11 @@ body {
   opacity: 0.55;
   background-image:
     radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 28% 72%, #f2cfe2 50%, transparent 51%),
+    radial-gradient(1px 1px at 28% 72%, #c4eaff 50%, transparent 51%),
     radial-gradient(1.5px 1.5px at 47% 33%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 63% 81%, #f6b6d2 50%, transparent 51%),
+    radial-gradient(1px 1px at 63% 81%, #b9eaff 50%, transparent 51%),
     radial-gradient(1px 1px at 78% 22%, #fff 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 89% 57%, #f3bcd6 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 89% 57%, #9bddff 50%, transparent 51%),
     radial-gradient(1px 1px at 6% 52%, #fff 50%, transparent 51%),
     radial-gradient(1px 1px at 38% 92%, #fff 50%, transparent 51%);
   background-size: 420px 420px;
@@ -125,12 +125,12 @@ main :is(h1, h2, h3, h4) {
   color: var(--muted);
 }
 .tt-eyebrow {
-  color: #f3bcd6;
+  color: #9bddff;
 }
 
 /* ---------- Header ---------- */
 .scrapbook-header {
-  background: rgba(18, 10, 40, 0.72) !important;
+  background: rgba(2, 7, 15, 0.72) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
   -webkit-backdrop-filter: blur(12px) saturate(140%);
   backdrop-filter: blur(12px) saturate(140%);
@@ -142,7 +142,7 @@ html.theme-owner .scrapbook-header {
   color: var(--heading) !important;
 }
 nav a:not(.nav-cta-btn) {
-  color: #d2c6de;
+  color: #c5d0df;
   position: relative;
 }
 nav a:not(.nav-cta-btn):hover,
@@ -152,17 +152,17 @@ nav a.active:not(.nav-cta-btn) {
 .nav-cta-btn {
   background: var(--brand-grad) !important;
   border: 0 !important;
-  box-shadow: 0 8px 26px rgba(196, 90, 149, 0.35) !important;
+  box-shadow: 0 8px 26px rgba(0, 140, 255, 0.35) !important;
 }
 .nav-cta-btn.active {
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3), 0 8px 26px rgba(196, 90, 149, 0.35) !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3), 0 8px 26px rgba(0, 140, 255, 0.35) !important;
 }
 .menu-toggle {
   color: #fff;
 }
 @media (max-width: 900px) {
   nav.expanded {
-    background: rgba(18, 10, 40, 0.97) !important;
+    background: rgba(2, 7, 15, 0.97) !important;
     border-color: var(--line) !important;
   }
 }
@@ -190,13 +190,13 @@ nav a.active:not(.nav-cta-btn) {
 .builder-category-card:hover,
 .builder-option-card:hover,
 .tt-work-card:hover {
-  border-color: rgba(240, 139, 180, 0.4) !important;
+  border-color: rgba(0, 140, 255, 0.4) !important;
   box-shadow: var(--card-shadow-hover) !important;
 }
 .builder-category-card.selected,
 .builder-option-card.selected {
-  border-color: #f08bb4 !important;
-  box-shadow: 0 0 0 1px #f08bb4, 0 18px 50px rgba(196, 90, 149, 0.3) !important;
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 0 1px #38bdf8, 0 18px 50px rgba(0, 140, 255, 0.3) !important;
 }
 .builder-input,
 input,
@@ -218,8 +218,8 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
 .builder-cat-icon,
 .contact-item-icon,
 .tt-service-icon {
-  background: rgba(240, 139, 180, 0.16) !important;
-  color: #f3bcd6 !important;
+  background: rgba(0, 140, 255, 0.16) !important;
+  color: #9bddff !important;
 }
 .builder-example-tag,
 .builder-pill {
@@ -233,8 +233,8 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
 }
 .tt-mv-card.accent {
   background:
-    radial-gradient(circle at 90% 10%, rgba(246, 182, 210, 0.28), transparent 50%),
-    linear-gradient(135deg, rgba(196, 90, 149, 0.4), rgba(30, 17, 58, 0.9)) !important;
+    radial-gradient(circle at 90% 10%, rgba(56, 189, 248, 0.28), transparent 50%),
+    linear-gradient(135deg, rgba(0, 140, 255, 0.4), rgba(30, 17, 58, 0.9)) !important;
 }
 .tt-btn-quiet {
   background: rgba(255, 255, 255, 0.06);
@@ -269,9 +269,9 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
 .tt-statement-line.is-fill {
   background-image: linear-gradient(
     90deg,
-    #f08bb4 0%,
+    #38bdf8 0%,
     #f2a0c8 25%,
-    #f6b6d2 50%,
+    #b9eaff 50%,
     rgba(255, 255, 255, 0.1) 50.1%,
     rgba(255, 255, 255, 0.1) 100%
   );
@@ -292,8 +292,8 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   background: rgba(255, 255, 255, 0.1);
 }
 .tt-step-badge {
-  background: linear-gradient(135deg, #4e1e48, #7a2f66);
-  box-shadow: 0 12px 30px rgba(196, 90, 149, 0.35);
+  background: linear-gradient(135deg, #0b2c4d, #07518f);
+  box-shadow: 0 12px 30px rgba(0, 140, 255, 0.35);
 }
 .tt-audience em {
   background: rgba(255, 255, 255, 0.05);
@@ -344,9 +344,9 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   z-index: -1;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(23, 12, 49, 0.82) 0%, rgba(23, 12, 49, 0.45) 55%, rgba(23, 12, 49, 0.2) 100%),
-    linear-gradient(180deg, rgba(23, 12, 49, 0.35) 0%, rgba(23, 12, 49, 0.25) 45%, rgba(23, 12, 49, 0.9) 85%, #170c31 100%),
-    url("/brand/hero-mountain-night.webp") center 62% / cover no-repeat;
+    linear-gradient(90deg, rgba(2, 8, 18, 0.82) 0%, rgba(2, 8, 18, 0.45) 55%, rgba(2, 8, 18, 0.2) 100%),
+    linear-gradient(180deg, rgba(2, 8, 18, 0.35) 0%, rgba(2, 8, 18, 0.25) 45%, rgba(2, 8, 18, 0.9) 85%, #07101e 100%),
+    var(--earth-image, url("/brand/cosmic-earth-night.webp")) center 76% / cover no-repeat;
   -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
   opacity: 0;
@@ -377,9 +377,9 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
 .tt-ph-index {
   font-family: var(--font-mono) !important;
   font-size: 12px;
-  color: #f6b6d2;
+  color: #b9eaff;
   padding: 4px 10px;
-  border: 1px solid rgba(246, 182, 210, 0.3);
+  border: 1px solid rgba(56, 189, 248, 0.3);
   border-radius: 999px;
 }
 .tt-ph-title {
@@ -496,14 +496,14 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   display: inline-block;
   color: #fbf7fd;
   text-shadow:
-    0 1px 0 #f2cfe2,
-    0 2px 0 #f3bcd6,
-    0 3px 0 #f08bb4,
+    0 1px 0 #c4eaff,
+    0 2px 0 #9bddff,
+    0 3px 0 #38bdf8,
     0 4px 0 #d06aa0,
-    0 5px 0 #c45a95,
+    0 5px 0 #008cff,
     0 6px 0 #a3447c,
     0 18px 30px rgba(0, 0, 0, 0.6),
-    0 0 60px rgba(240, 139, 180, 0.35);
+    0 0 60px rgba(0, 140, 255, 0.35);
   transform: rotateX(18deg);
   transform-origin: 50% 100%;
   animation: ttBrandIn 1.3s var(--ease-out) both;
@@ -512,13 +512,13 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   color: #fff3dc;
   text-shadow:
     0 1px 0 #fbe3b2,
-    0 2px 0 #f6b6d2,
-    0 3px 0 #f6b6d2,
-    0 4px 0 #f6b6d2,
-    0 5px 0 #a3478a,
-    0 6px 0 #7a2f66,
+    0 2px 0 #b9eaff,
+    0 3px 0 #b9eaff,
+    0 4px 0 #b9eaff,
+    0 5px 0 #0877cb,
+    0 6px 0 #07518f,
     0 18px 30px rgba(0, 0, 0, 0.6),
-    0 0 60px rgba(246, 182, 210, 0.35);
+    0 0 60px rgba(56, 189, 248, 0.35);
   animation-delay: 0.12s;
 }
 @keyframes ttBrandIn {
@@ -535,7 +535,7 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   font-family: var(--font-head) !important;
   font-size: clamp(20px, 2.4vw, 30px);
   font-weight: 600;
-  color: #f4eef8;
+  color: #f4f7ff;
   margin: 0 0 16px;
 }
 .tt-scroll-cue {
@@ -547,7 +547,7 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #a597b6;
+  color: #94a3b8;
 }
 .tt-scroll-cue span {
   width: 22px;
@@ -605,7 +605,7 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   width: min(88vw, 620px);
   border-radius: 18px;
   overflow: hidden;
-  background: #1a0f36;
+  background: #0b1628;
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 40px 90px rgba(0, 0, 0, 0.55);
 }
@@ -634,7 +634,7 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #f3bcd6;
+  color: #9bddff;
 }
 .tt-fly-caption,
 .tt-fly-cta {
@@ -700,7 +700,7 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   gap: 12px;
   font-family: var(--font-mono) !important;
   font-size: 12px;
-  color: #a597b6;
+  color: #94a3b8;
 }
 .tt-fly-progress i {
   flex: 1;
@@ -767,7 +767,7 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
 .tt-ring-num {
   font-family: var(--font-mono) !important;
   font-size: 13px;
-  color: #f6b6d2;
+  color: #b9eaff;
 }
 .tt-ring-card h3 {
   font-size: 22px;
@@ -818,7 +818,7 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   transform-style: preserve-3d;
 }
 .tt-ring.is-spinning .tt-ring-card {
-  background: linear-gradient(160deg, #140d24, #1a0f36) !important;
+  background: linear-gradient(160deg, #140d24, #0b1628) !important;
   position: absolute;
   left: 0;
   top: 0;
@@ -827,8 +827,8 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   transition: border-color 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out);
 }
 .tt-ring.is-spinning .tt-ring-card.is-front {
-  border-color: rgba(240, 139, 180, 0.55) !important;
-  box-shadow: 0 0 0 1px rgba(240, 139, 180, 0.35), 0 40px 90px rgba(196, 90, 149, 0.35);
+  border-color: rgba(0, 140, 255, 0.55) !important;
+  box-shadow: 0 0 0 1px rgba(0, 140, 255, 0.35), 0 40px 90px rgba(0, 140, 255, 0.35);
 }
 .motion-ready .tt-ring.is-spinning [data-reveal] {
   transition: none;
@@ -859,7 +859,7 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   pointer-events: none;
   background: radial-gradient(
     400px circle at var(--mx, 50%) var(--my, 0%),
-    rgba(243, 188, 214, 0.14),
+    rgba(56, 189, 248, 0.14),
     transparent 45%
   );
   opacity: 0;
@@ -892,7 +892,7 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   font-weight: 700;
   color: #fff;
   background: var(--brand-grad);
-  box-shadow: 0 18px 40px rgba(196, 90, 149, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: 0 18px 40px rgba(0, 140, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   transform: translateZ(40px);
 }
 .tt-avatar.lg {
@@ -906,14 +906,14 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   font-size: 12px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #f6b6d2;
+  color: #b9eaff;
 }
 .tt-team-mail {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  color: #f2cfe2;
+  color: #c4eaff;
   word-break: break-all;
 }
 .tt-team-mail:hover {
@@ -959,7 +959,7 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   justify-content: center;
   text-align: center;
   background:
-    radial-gradient(circle at 50% 0%, rgba(240, 139, 180, 0.3), transparent 60%),
+    radial-gradient(circle at 50% 0%, rgba(0, 140, 255, 0.3), transparent 60%),
     var(--glass-strong);
 }
 .tt-flip-face.front h3 {
@@ -969,12 +969,12 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
 .tt-flip-hint {
   margin-top: 22px;
   font-size: 12px;
-  color: #a597b6;
+  color: #94a3b8;
 }
 .tt-flip-face.back {
   transform: rotateY(180deg);
   background:
-    radial-gradient(circle at 100% 0%, rgba(246, 182, 210, 0.22), transparent 55%),
+    radial-gradient(circle at 100% 0%, rgba(56, 189, 248, 0.22), transparent 55%),
     var(--glass-strong);
 }
 .tt-flip-face.back h3 {
@@ -1056,12 +1056,12 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   background: var(--brand-grad);
   color: #fff;
   margin-bottom: 16px;
-  box-shadow: 0 10px 26px rgba(196, 90, 149, 0.45);
+  box-shadow: 0 10px 26px rgba(0, 140, 255, 0.45);
 }
 .tt-flow-num {
   font-family: var(--font-mono) !important;
   font-size: 12px;
-  color: #f6b6d2;
+  color: #b9eaff;
 }
 .tt-flow-step h3 {
   font-size: 19px;
@@ -1124,12 +1124,12 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   font-size: 15px;
 }
 .tt-feature-icon {
-  color: #f6b6d2;
+  color: #b9eaff;
 }
 .tt-value-num {
   font-family: var(--font-mono) !important;
   font-size: 12px;
-  color: #f6b6d2;
+  color: #b9eaff;
 }
 .tt-faq {
   display: grid;
@@ -1143,7 +1143,7 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   transition: border-color 0.3s var(--ease-out);
 }
 .tt-faq-item.open {
-  border-color: rgba(240, 139, 180, 0.45);
+  border-color: rgba(0, 140, 255, 0.45);
 }
 .tt-faq-item button {
   width: 100%;
@@ -1191,7 +1191,7 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   background: var(--brand-grad);
   color: #fff;
   margin-bottom: 18px;
-  box-shadow: 0 14px 32px rgba(196, 90, 149, 0.45);
+  box-shadow: 0 14px 32px rgba(0, 140, 255, 0.45);
   transform: translateZ(30px);
 }
 .tt-mailcard h3 {
@@ -1200,7 +1200,7 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
 }
 .tt-mailcard-link {
   display: block;
-  color: #f2cfe2;
+  color: #c4eaff;
   font-size: 15px;
   word-break: break-all;
   margin-bottom: 22px;
@@ -1220,7 +1220,7 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
 }
 .tt-action > svg:first-child {
   flex-shrink: 0;
-  color: #f6b6d2;
+  color: #b9eaff;
 }
 .tt-action h3 {
   margin: 0 0 6px;
@@ -1237,7 +1237,7 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   transition: transform 0.3s var(--ease-out);
 }
 .tt-action:hover {
-  border-color: rgba(240, 139, 180, 0.45) !important;
+  border-color: rgba(0, 140, 255, 0.45) !important;
 }
 .tt-action:hover .tt-action-go {
   transform: translateX(6px);
@@ -1273,11 +1273,11 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   background: var(--brand-grad) !important;
   border-color: transparent !important;
   color: #fff !important;
-  box-shadow: 0 0 0 6px rgba(240, 139, 180, 0.18);
+  box-shadow: 0 0 0 6px rgba(0, 140, 255, 0.18);
 }
 .stepper-item.completed .stepper-num {
-  background: rgba(246, 182, 210, 0.2) !important;
-  color: #f6b6d2 !important;
+  background: rgba(56, 189, 248, 0.2) !important;
+  color: #b9eaff !important;
 }
 /* each step swings in on its own 3D hinge */
 .tt-booking-page .builder-step-form {
@@ -1334,7 +1334,7 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
 .tt-footer {
   margin-top: 60px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: linear-gradient(180deg, rgba(18, 10, 40, 0.4), rgba(18, 10, 40, 0.92));
+  background: linear-gradient(180deg, rgba(2, 7, 15, 0.4), rgba(2, 7, 15, 0.92));
   padding: 64px 0 26px;
 }
 .tt-footer-grid {
@@ -1356,11 +1356,11 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   font-size: 13px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #f3bcd6;
+  color: #9bddff;
   margin-bottom: 4px;
 }
 .tt-footer-col a {
-  color: #d2c6de;
+  color: #c5d0df;
   font-size: 14px;
   transition: color 0.25s var(--ease-out);
   word-break: break-all;
@@ -1398,20 +1398,20 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   pointer-events: none;
   font-family: var(--font-mono) !important;
   font-size: 11px;
-  color: #a597b6;
+  color: #94a3b8;
   animation: ttFadeUp 0.6s var(--ease-out) both;
 }
 .tt-sectionlabel i {
   width: 1px;
   height: 46px;
-  background: linear-gradient(180deg, transparent, #f08bb4, transparent);
+  background: linear-gradient(180deg, transparent, #38bdf8, transparent);
 }
 .tt-sectionlabel b {
   writing-mode: vertical-rl;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   font-weight: 500;
-  color: #f2cfe2;
+  color: #c4eaff;
 }
 @media (max-width: 1100px) {
   .tt-sectionlabel {
@@ -1428,9 +1428,9 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   display: grid;
   place-items: center;
   background:
-    radial-gradient(circle at 50% 45%, rgba(196, 90, 149, 0.45), transparent 55%),
-    radial-gradient(circle at 50% 120%, rgba(246, 182, 210, 0.3), transparent 50%),
-    #120a28;
+    radial-gradient(circle at 50% 45%, rgba(0, 140, 255, 0.45), transparent 55%),
+    radial-gradient(circle at 50% 120%, rgba(56, 189, 248, 0.3), transparent 50%),
+    #020409;
   pointer-events: none;
 }
 .tt-pt-inner {
@@ -1445,13 +1445,13 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   width: 56px;
   height: 56px;
   border-radius: 16px;
-  box-shadow: 0 16px 50px rgba(196, 90, 149, 0.55);
+  box-shadow: 0 16px 50px rgba(0, 140, 255, 0.55);
 }
 .tt-pt-kicker {
   font-size: 12px;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: #f6b6d2;
+  color: #b9eaff;
 }
 .tt-pt-title {
   margin: 0;
@@ -1522,9 +1522,9 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
   }
   .tt-3d-text {
     text-shadow:
-      0 1px 0 #f3bcd6,
-      0 2px 0 #f08bb4,
-      0 3px 0 #c45a95,
+      0 1px 0 #9bddff,
+      0 2px 0 #38bdf8,
+      0 3px 0 #008cff,
       0 12px 22px rgba(0, 0, 0, 0.6);
   }
   .tt-footer-grid {
@@ -1567,7 +1567,7 @@ html.theme-owner :is(.builder-input, input, textarea, select) {
 .tt-lede,
 .tt-fly-title p,
 .tt-statement-note {
-  text-shadow: 0 1px 2px rgba(18, 10, 40, 0.9), 0 0 18px rgba(18, 10, 40, 0.85);
+  text-shadow: 0 1px 2px rgba(2, 7, 15, 0.9), 0 0 18px rgba(2, 7, 15, 0.85);
 }
 
 /* owner workspace header on the light theme */
@@ -1580,10 +1580,10 @@ html.theme-owner nav a.active:not(.nav-cta-btn) {
 }
 html.theme-owner .brand-title,
 html.theme-owner main :is(h1, h2, h3, h4) {
-  color: #1a0f36 !important;
+  color: #0b1628 !important;
 }
 html.theme-owner .menu-toggle {
-  color: #1a0f36;
+  color: #0b1628;
 }
 
 .tt-gradient-text {
@@ -1617,14 +1617,14 @@ html.theme-owner .menu-toggle {
   border-radius: 14px;
   display: grid;
   place-items: center;
-  color: #26143f;
+  color: #041321;
   background: var(--brand-grad);
 }
 .tt-proto-models {
   font-size: 12px;
   font-weight: 600;
-  color: #f6b6d2;
-  border: 1px solid rgba(240, 139, 180, 0.35);
+  color: #b9eaff;
+  border: 1px solid rgba(0, 140, 255, 0.35);
   border-radius: 999px;
   padding: 4px 10px;
 }
@@ -1642,7 +1642,7 @@ html.theme-owner .menu-toggle {
 .tt-proto h3 small {
   font-size: 13px;
   font-weight: 500;
-  color: #f6b6d2;
+  color: #b9eaff;
 }
 .tt-proto p {
   flex: 1;
@@ -1667,7 +1667,7 @@ html.theme-owner .menu-toggle {
   color: var(--text-secondary);
 }
 .tt-proto-link:hover {
-  color: #f6b6d2;
+  color: #b9eaff;
 }
 
 /* ---------- Faint web symbols wandering along the screen edges ---------- */
@@ -1682,7 +1682,7 @@ html.theme-owner .menu-toggle {
   position: absolute;
   left: 0;
   top: 0;
-  color: #f08bb4;
+  color: #38bdf8;
   opacity: 0;
   transition-property: transform, opacity;
   transition-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1), ease;
@@ -1694,7 +1694,7 @@ html.theme-owner .menu-toggle {
 }
 .tt-float-item svg {
   display: block;
-  filter: drop-shadow(0 0 6px rgba(240, 139, 180, 0.35));
+  filter: drop-shadow(0 0 6px rgba(0, 140, 255, 0.35));
 }
 .tt-float-item b {
   display: inline-block;

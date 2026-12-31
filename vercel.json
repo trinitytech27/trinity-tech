@@ -13,7 +13,7 @@
     { "source": "/track", "destination": "/track/index.html" },
     { "source": "/privacy", "destination": "/privacy/index.html" },
     {
-      "source": "/((?!api/|assets/|media/|robots.txt|sitemap.xml).*)",
+      "source": "/((?!api/|assets/|media/|brand/|robots.txt|sitemap.xml).*)",
       "destination": "/index.html"
     }
   ],

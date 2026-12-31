@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import gsap from "gsap";
 import { STAR_ICONS } from "./starIcons";
+import { TRINITY_MARK_PATH } from "./trinityMark";
 
 /**
  * Living star background (single WebGL canvas behind every page).
@@ -159,21 +160,12 @@ const drawers: Partial<Record<Shape, (ctx: CanvasRenderingContext2D, W: number, 
     ctx.fillText("</>", W / 2, H * 0.54);
   },
   logo: (ctx, W, H) => {
-    // the Trinity Tech mark: two bars + stem, inside a rounded tile outline
-    const s = H / 64;
-    const ox = W / 2 - 32 * s;
-    const rr = (x: number, y: number, w: number, h: number, r: number) => {
-      ctx.beginPath();
-      ctx.roundRect(ox + x * s, y * s, w * s, h * s, r * s);
-      ctx.fill();
-    };
-    rr(13, 15, 17, 9, 4.5);
-    rr(34, 15, 17, 9, 4.5);
-    rr(27.5, 28, 9, 22, 4.5);
-    ctx.lineWidth = 2.2 * s;
-    ctx.beginPath();
-    ctx.roundRect(ox + 2 * s, 2 * s, 60 * s, 60 * s, 15 * s);
-    ctx.stroke();
+    const scale = Math.min(W / 490, H / 337) * 0.94;
+    ctx.save();
+    ctx.translate((W - 490 * scale) / 2, (H - 337 * scale) / 2);
+    ctx.scale(scale, scale);
+    ctx.fill(new Path2D(TRINITY_MARK_PATH));
+    ctx.restore();
   },
 };
 

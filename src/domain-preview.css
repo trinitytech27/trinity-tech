@@ -1,0 +1,305 @@
+/* Accessible website-type selector with manual controls and optional autoplay. */
+.tt-domain-preview{position:relative;margin:0;width:100%;color:#eef7ff}
+.tt-domain-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:22px}
+.tt-domain-heading .tt-title{font-size:clamp(34px,4.5vw,58px);line-height:1.08;margin:7px 0 0}
+.tt-domain-all,.tt-domain-back{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:#c5eaff;min-height:44px;font-weight:600;font-size:14px;text-decoration:none}
+.tt-domain-all:hover,.tt-domain-back:hover{color:#fff}
+.tt-domain-carousel{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:clamp(10px,1.4vw,20px);align-items:center}
+.tt-domain-slide-window{min-width:0;overflow:hidden;border-radius:26px;position:relative;touch-action:pan-y pinch-zoom}
+.tt-domain-slide{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:center;gap:clamp(20px,3.2vw,48px);padding:clamp(26px,4vw,58px);min-height:clamp(320px,31vw,460px);border:1px solid #e7f6ff45;border-radius:26px;isolation:isolate;text-decoration:none!important;color:#f2f8ff!important;background:radial-gradient(ellipse at 75% 35%,#48a4db19,transparent 62%),linear-gradient(145deg,#ffffff0e,#04122284);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);box-shadow:inset 0 1px 2px #ffffff32,0 12px 30px #0004;animation:ttDomainSlideIn .38s cubic-bezier(.2,.75,.25,1) both}
+@keyframes ttDomainSlideIn{from{opacity:.45;transform:translateX(var(--tt-slide-from,16px))}to{opacity:1;transform:none}}
+.tt-domain-slide:hover{border-color:#b6e7ff9c;background:radial-gradient(ellipse at 75% 35%,#48a4db28,transparent 62%),linear-gradient(145deg,#ffffff14,#04122298)}
+.tt-domain-slide:focus-visible{outline:2px solid #bcecff;outline-offset:-4px}
+.tt-domain-slide-copy{min-width:0}
+.tt-domain-index{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.16em;color:#9edaff;margin-bottom:18px}
+.tt-domain-slide h3{font-family:inherit;font-size:clamp(30px,4.4vw,62px);font-weight:750;line-height:1.08;letter-spacing:-.045em;margin:0 0 14px;overflow-wrap:break-word;color:#fff}
+.tt-domain-slide p{font-size:clamp(16px,1.5vw,22px);line-height:1.5;color:#d0e1ed;margin:0;max-width:34ch}
+.tt-domain-detail-link{display:inline-flex;align-items:center;gap:9px;margin-top:24px;min-height:46px;padding:10px 18px;border:1px solid #cbeaff66;background:#ffffff10;border-radius:999px;color:#eff8ff;font-size:15px;font-weight:650}
+.tt-domain-art{position:relative;min-width:0;aspect-ratio:1.3;display:grid;place-items:center;isolation:isolate;padding:7%;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,#173a60a6,transparent 70%),#04101d96;border:1px solid #d1efff27}
+.tt-domain-art-frame{position:absolute;inset:11%;border-radius:16px;border:1px solid #c2e7ff26;transform:perspective(600px) rotateY(-9deg) rotateX(7deg);box-shadow:inset 0 0 30px #49a7f117,0 0 20px #4abfff16;pointer-events:none}
+.tt-domain-art-glow{position:absolute;inset:12%;border-radius:50%;background:radial-gradient(ellipse,#168cff22,transparent 66%);pointer-events:none}
+.tt-domain-art>img:not(.tt-domain-art-mark){width:100%;height:100%;max-height:310px;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 9px 12px #0005)}
+.tt-domain-art-icon{width:45%;height:45%;max-width:150px;max-height:150px;color:#c1ebff;filter:drop-shadow(0 0 14px #55b5ff77);position:relative;z-index:1}
+.tt-domain-art .tt-domain-art-mark{position:absolute;width:34px;height:28px;object-fit:contain;right:13px;top:13px;opacity:.66}
+.tt-domain-arrow{display:grid;place-items:center;width:56px;height:56px;min-width:44px;min-height:44px;border:1px solid #ffffff55;border-radius:50%;background:#ffffff0d;color:#f1f8ff;box-shadow:inset 0 1px 2px #ffffff42,0 5px 13px #0004;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);cursor:pointer;transition:background .2s ease,transform .18s ease}
+.tt-domain-arrow:hover{background:#b4e1ff30;border-color:#e7f6ff9e}
+.tt-domain-arrow:active{transform:scale(.94)}
+.tt-domain-arrow:focus-visible{outline:2px solid #c6eaff;outline-offset:3px}
+.tt-domain-pagination{grid-column:2;grid-row:2;display:flex;align-items:center;justify-content:center;gap:12px;font-size:12px;letter-spacing:.12em;color:#bfdcf0;font-weight:650}
+.tt-domain-pagination>div{width:min(50%,160px);height:3px;background:#c5e9ff27;border-radius:4px;overflow:hidden}
+.tt-domain-pagination i{display:block;height:100%;background:#b9eaff;transition:width .3s ease;border-radius:4px}
+.tt-domain-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tt-domain-service-wrap{padding-top:clamp(100px,11vw,150px);padding-bottom:clamp(42px,6vw,90px)}
+.tt-domain-back{margin-bottom:18px}
+.tt-domain-service-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(22px,4vw,62px);align-items:center;padding:clamp(24px,4vw,54px);border:1px solid #ecf7ff39;border-radius:26px;background:linear-gradient(145deg,#ffffff0d,#04101dc0);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:inset 0 1px 2px #ffffff20;animation:ttDomainSlideIn .4s ease both}
+.tt-domain-service-text{min-width:0}
+.tt-domain-service h1{font-size:clamp(38px,4.7vw,68px);line-height:1.07;letter-spacing:-.04em;color:#fff;margin:12px 0 16px;overflow-wrap:break-word}
+.tt-domain-service-text p,.tt-domain-info-panel p{color:#d0e1ef;font-size:clamp(15px,1.25vw,18px);line-height:1.6;margin:0 0 14px}
+.tt-domain-service-text .tt-domain-service-sub{color:#b7e6ff;font-size:clamp(18px,1.55vw,23px);font-weight:650}
+.tt-domain-service-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.tt-domain-service-actions .tt-btn{min-height:48px;justify-content:center;font-size:15px;white-space:normal;text-align:center;line-height:1.35}
+.tt-domain-service-actions .tt-btn svg{flex:none}
+.tt-domain-service-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.tt-domain-info-panel{padding:clamp(20px,3vw,34px);border:1px solid #e6f6ff35;border-radius:20px;background:#031222a6;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:inset 0 1px 2px #ffffff14}
+.tt-domain-info-panel h2{font-size:clamp(22px,2.6vw,30px);color:#fff;margin:8px 0 14px}
+.tt-domain-info-panel ul{padding:0;margin:0 0 16px;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tt-domain-info-panel li{display:flex;gap:9px;align-items:flex-start;color:#e4f2ff;line-height:1.45;font-size:15px}
+.tt-domain-info-panel li svg{color:#9cddff;flex:none;margin-top:2px}
+.tt-domain-info-panel .tt-domain-detail-note{font-size:13px;color:#bbd0e4;margin:0}
+.tt-project-preselected{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:15px;border:1px solid #b4e5ff66;border-radius:16px;background:#19446b55;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.tt-project-preselected-text{display:flex;align-items:center;gap:10px;color:#e5f7ff;min-width:0}
+.tt-project-preselected-text svg{flex:none;color:#b8eaff}
+.tt-project-preselected-text small{display:block;color:#c3d8e9;font-size:12px}
+.tt-project-preselected-text b{display:block;color:#fff;font-size:16px;overflow-wrap:anywhere}
+.tt-project-preselected button{min-height:44px}
+@media(max-width:768px){
+ .tt-domain-heading{align-items:flex-start;margin-bottom:14px;gap:8px;flex-wrap:wrap}
+ .tt-domain-heading .tt-title{font-size:clamp(29px,8vw,40px)}
+ .tt-domain-all{font-size:12px;min-height:40px;justify-content:flex-start}
+ .tt-domain-carousel{grid-template-columns:48px minmax(0,1fr) 48px;gap:10px 12px}
+ .tt-domain-slide-window{grid-column:1/-1;grid-row:1;border-radius:20px}
+ .tt-domain-slide{grid-template-columns:1fr;gap:15px;min-height:0;padding:clamp(16px,5vw,24px);border-radius:20px}
+ .tt-domain-slide-copy{grid-row:2}
+ .tt-domain-slide h3{font-size:clamp(26px,7vw,38px);margin-bottom:7px}
+ .tt-domain-slide p{font-size:15px;line-height:1.45}
+ .tt-domain-index{margin-bottom:8px;font-size:11px}
+ .tt-domain-detail-link{margin-top:14px;min-height:44px;font-size:14px;padding:8px 13px}
+ .tt-domain-art{aspect-ratio:1.8;max-height:200px;padding:5%;border-radius:14px}
+ .tt-domain-art>img:not(.tt-domain-art-mark){max-height:164px}
+ .tt-domain-art .tt-domain-art-mark{width:26px;height:22px;top:8px;right:8px}
+ .tt-domain-prev{grid-column:1;grid-row:2}
+ .tt-domain-next{grid-column:3;grid-row:2}
+ .tt-domain-arrow{width:48px;height:48px}
+ .tt-domain-pagination{grid-column:2;grid-row:2;gap:9px}
+ .tt-domain-service-wrap{padding-top:76px;padding-bottom:32px}
+ .tt-domain-service-grid,.tt-domain-service-info{grid-template-columns:1fr}
+ .tt-domain-service-grid{padding:18px;gap:20px;border-radius:20px}
+ .tt-domain-service-grid .tt-domain-art{grid-row:1}
+ .tt-domain-service h1{font-size:clamp(29px,8vw,44px);margin:9px 0 12px}
+ .tt-domain-service-actions .tt-btn{width:100%;min-height:48px}
+ .tt-domain-info-panel ul{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.tt-domain-slide,.tt-domain-service-grid{animation:none}.tt-domain-arrow,.tt-domain-pagination i{transition:none}}
+
+/* Match the older gold illustrations to the approved blue/silver Earth palette.
+   Screen blending drops the black image matte instead of showing a square cut. */
+.tt-domain-art>img:not(.tt-domain-art-mark){
+ mix-blend-mode:screen;
+ filter:hue-rotate(155deg) saturate(.78) brightness(1.13) drop-shadow(0 7px 12px #73caff30);
+}
+.tt-domain-service-wrap{padding-top:clamp(36px,4vw,64px)}
+@media(max-width:768px){
+ .tt-domain-heading{margin-bottom:9px}
+ .tt-domain-heading .tt-title{font-size:clamp(27px,8vw,38px)}
+ .tt-domain-carousel .tt-domain-prev,.tt-domain-carousel .tt-domain-next,.tt-domain-carousel .tt-domain-pagination{grid-row:1}
+ .tt-domain-carousel .tt-domain-slide-window{grid-row:2}
+ .tt-domain-slide{gap:10px;padding:15px}
+ .tt-domain-slide .tt-domain-art{aspect-ratio:2;max-height:164px}
+ .tt-domain-slide .tt-domain-art>img:not(.tt-domain-art-mark){max-height:128px}
+ .tt-domain-service-wrap{padding-top:18px}
+ .tt-domain-back{margin-bottom:12px}
+ .tt-domain-service-grid .tt-domain-art{max-height:150px;aspect-ratio:2.15}
+ .tt-domain-service-grid .tt-domain-art>img:not(.tt-domain-art-mark){max-height:112px}
+}
+@media(max-width:360px){
+ .tt-domain-slide{padding:12px;gap:10px}
+ .tt-domain-slide .tt-domain-art{max-height:112px;aspect-ratio:2.4}
+ .tt-domain-slide .tt-domain-art>img:not(.tt-domain-art-mark){max-height:94px}
+ .tt-domain-slide h3{font-size:25px}
+ .tt-domain-slide p{font-size:14px}
+ .tt-domain-service-grid{padding:14px;gap:14px}
+}
+
+/* Compact Small icons view alongside the existing carousel. */
+.tt-domain-heading-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;min-width:0}
+.tt-domain-view-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid #d8edff52;border-radius:999px;background:linear-gradient(145deg,#c9edff22,#4ca9e41a);color:#edf8ff;box-shadow:inset 0 1px 2px #ffffff42,0 4px 12px #0003;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);font:inherit;font-size:13px;font-weight:650;cursor:pointer;transition:background .2s,border-color .2s}
+.tt-domain-view-toggle:hover,.tt-domain-view-toggle.is-grid{background:#a7e5ff1c;border-color:#b9eaff95}
+.tt-domain-view-toggle:focus-visible,.tt-domain-grid-card:focus-visible{outline:2px solid #c4eaff;outline-offset:2px}
+.tt-domain-view-toggle svg{flex:none}
+.tt-domain-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;animation:ttDomainGridIn .28s ease-out both}
+@keyframes ttDomainGridIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tt-domain-grid-card{min-width:0;min-height:126px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:14px 12px;position:relative;border:1px solid #d8edff35;border-radius:17px;color:#edf7ff!important;text-decoration:none!important;background:linear-gradient(145deg,#b5e8ff20,#237eb218 60%,#06213c80);box-shadow:inset 0 1px 2px #d9f2ff48,inset 0 -2px 8px #89cdff12,0 5px 16px #0003;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);transition:background .18s,border-color .18s,transform .18s}
+.tt-domain-grid-card:hover{background:linear-gradient(145deg,#9cdfff1c,#041222ab);border-color:#b9eaff82;transform:translateY(-2px)}
+.tt-domain-grid-card:active{transform:scale(.98)}
+.tt-domain-grid-icon{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:13px;background:linear-gradient(150deg,#c6efff25,#4599d215);border:1px solid #a2dfff60;color:#d2f1ff;box-shadow:inset 0 1px 2px #ffffff32}
+.tt-domain-grid-icon svg{filter:drop-shadow(0 0 5px #54baff38)}
+.tt-domain-grid-title{font-size:clamp(13px,1.15vw,16px);font-weight:650;line-height:1.25;overflow-wrap:anywhere}
+.tt-domain-grid-arrow{position:absolute;top:10px;right:10px;color:#b9eaff82}
+@media(max-width:1050px){
+ .tt-domain-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:768px){
+ .tt-domain-heading-actions{justify-content:flex-start;gap:8px;flex:1 1 100%}
+ .tt-domain-heading-actions .tt-domain-all{margin-right:auto;min-height:44px}
+ .tt-domain-view-toggle{font-size:12px;padding:8px 11px}
+ .tt-domain-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .tt-domain-grid-card{min-height:106px;border-radius:14px;padding:12px 6px;gap:8px}
+ .tt-domain-grid-icon{width:34px;height:34px;border-radius:10px}
+ .tt-domain-grid-icon svg{width:21px;height:21px}
+ .tt-domain-grid-title{font-size:12px;line-height:1.2}
+ .tt-domain-grid-arrow{display:none}
+}
+@media(max-width:360px){
+ .tt-domain-grid-card{min-height:101px;padding:10px 5px}
+ .tt-domain-grid-title{font-size:11.5px}
+}
+@media(prefers-reduced-motion:reduce){.tt-domain-grid{animation:none}.tt-domain-grid-card,.tt-domain-view-toggle{transition:none}}
+
+.tt-domain-return{font:inherit;font-size:14px;font-weight:600;border:0;background:none;padding:0;cursor:pointer;color:#c5eaff}
+.tt-domain-return:focus-visible{outline:2px solid #c4eaff;outline-offset:3px;border-radius:6px}
+/* Purpose-built miniature website layouts instead of old gold raster artwork.
+   Lightweight SVG illustrations retain a consistent blue-silver space palette. */
+.tt-domain-art-new{padding:2.5%;background:radial-gradient(ellipse at 55% 45%,#2b639a57,transparent 72%),linear-gradient(145deg,#08192acc,#04111da8)}
+.tt-domain-mockup{position:relative;width:100%;height:100%;max-height:320px;overflow:visible;z-index:1;filter:drop-shadow(0 7px 12px #00162a70)}
+.tt-domain-art-new .tt-domain-art-mark{width:24px;height:22px;right:10px;top:9px;z-index:2;opacity:.45}
+@media(max-width:768px){
+ .tt-domain-slide .tt-domain-art-new{padding:2%;aspect-ratio:2}
+ .tt-domain-slide .tt-domain-mockup{max-height:143px}
+ .tt-domain-service-grid .tt-domain-mockup{max-height:136px}
+ .tt-domain-slide-copy{min-height:156px;display:flex;flex-direction:column;align-items:flex-start}
+ .tt-domain-slide-copy .tt-domain-detail-link{margin-top:auto}
+ .tt-domain-slide-copy p{margin-bottom:10px}
+}
+@media(max-width:360px){.tt-domain-slide .tt-domain-mockup{max-height:108px}.tt-domain-slide-copy{min-height:150px}}
+/* Dock-inspired translucent glass for this selector on every screen.
+   Blur the stable slide window, not its moving content, so the background
+   remains softly frosted during rotation and the text and artwork stay crisp. */
+.tt-domain-preview {
+ --tt-domain-glass-blur:var(--tt-glass-panel-blur,5px);
+ --tt-domain-glass-rim:rgba(225,243,255,.29);
+ --tt-domain-glass-shadow:inset 0 1px 2px #ffffff50,inset 0 -1px 2px #c8eaff25,0 7px 22px #0004;
+}
+.tt-domain-preview .tt-domain-slide-window {
+ -webkit-backdrop-filter:blur(var(--tt-domain-glass-blur)) saturate(118%);
+ backdrop-filter:blur(var(--tt-domain-glass-blur)) saturate(118%);
+}
+.tt-domain-preview .tt-domain-slide {
+ background:radial-gradient(ellipse at 75% 30%,#9ddaff13,transparent 68%),linear-gradient(150deg,#d1eaff12,#0a1b2a26 65%,#030a1540);
+ border-color:var(--tt-domain-glass-rim);
+ box-shadow:var(--tt-domain-glass-shadow);
+ -webkit-backdrop-filter:none;
+ backdrop-filter:none;
+}
+.tt-domain-preview .tt-domain-slide:hover {
+ background:radial-gradient(ellipse at 75% 30%,#9ddaff1f,transparent 68%),linear-gradient(150deg,#d1eaff17,#0a1b2a31 65%,#030a1548);
+ border-color:#c3eaff7a;
+}
+.tt-domain-preview .tt-domain-arrow,
+.tt-domain-preview .tt-domain-view-toggle,
+.tt-domain-preview .tt-domain-detail-link {
+ background:linear-gradient(155deg,#e4f3ff19,#b6ddff0a 58%,#081a2a33);
+ border-color:var(--tt-domain-glass-rim);
+ box-shadow:var(--tt-domain-glass-shadow);
+ -webkit-backdrop-filter:blur(var(--tt-glass-blur,4px)) saturate(118%);
+ backdrop-filter:blur(var(--tt-glass-blur,4px)) saturate(118%);
+}
+.tt-domain-preview .tt-domain-arrow:hover,
+.tt-domain-preview .tt-domain-view-toggle:hover,
+.tt-domain-preview .tt-domain-view-toggle.is-grid {
+ background:linear-gradient(155deg,#c5ecff27,#6cb9ed12);
+ border-color:#c3eaff85;
+}
+.tt-domain-preview .tt-domain-slide .tt-domain-art {
+ border-color:#c7e8ff35;
+ background:radial-gradient(ellipse at 55% 45%,#2f6b9b4d,transparent 72%),linear-gradient(145deg,#0c233775,#05121f6e);
+ box-shadow:inset 0 1px 2px #ffffff20,0 3px 12px #0002;
+ -webkit-backdrop-filter:blur(3px);
+ backdrop-filter:blur(3px);
+}
+.tt-domain-preview .tt-domain-grid-card {
+ background:linear-gradient(145deg,#b5e8ff19,#4b9bd211 60%,#05142335);
+ border-color:var(--tt-domain-glass-rim);
+ box-shadow:var(--tt-domain-glass-shadow);
+ -webkit-backdrop-filter:blur(var(--tt-domain-glass-blur)) saturate(118%);
+ backdrop-filter:blur(var(--tt-domain-glass-blur)) saturate(118%);
+}
+.tt-domain-preview .tt-domain-grid-card:hover {
+ background:linear-gradient(145deg,#b5e8ff28,#4b9bd218 60%,#05142346);
+ border-color:#c3eaff85;
+}
+.tt-domain-preview .tt-domain-grid-icon {
+ background:linear-gradient(150deg,#d1efff23,#72b7e210);
+ box-shadow:inset 0 1px 2px #ffffff42,inset 0 -1px 2px #ffffff10;
+ -webkit-backdrop-filter:blur(3px);
+ backdrop-filter:blur(3px);
+}
+.tt-domain-preview .tt-domain-grid-title,
+.tt-domain-preview .tt-domain-slide h3,
+.tt-domain-preview .tt-domain-slide p {
+ text-shadow:0 1px 5px #0007;
+}
+
+/* Real photo cards: retain existing carousel layout, transition and glass rim.
+   Use a natural crop, not the old tinted illustration or SVG animation. */
+.tt-domain-preview .tt-domain-slide .tt-domain-art-photo {
+ padding:0;
+ background:#081a2b;
+}
+.tt-domain-art-photo picture {
+ position:absolute;
+ inset:0;
+ display:block;
+ overflow:hidden;
+ border-radius:inherit;
+}
+.tt-domain-art-photo .tt-domain-photo {
+ display:block;
+ width:100%; height:100%;
+ object-fit:cover;
+ object-position:center;
+ filter:none;
+ mix-blend-mode:normal;
+ user-select:none;
+ -webkit-user-drag:none;
+}
+.tt-domain-art-photo[data-photo="restaurant"] .tt-domain-photo {
+ object-position:center 25%;
+}
+
+/* A visible but restrained frosted surface, like the navigation dock.
+   Keep the photo and copy crisp; the stable window filters only the Earth behind it. */
+.tt-domain-preview .tt-domain-slide-window {
+ -webkit-backdrop-filter:blur(7px) saturate(112%);
+ backdrop-filter:blur(7px) saturate(112%);
+ background:rgba(10,26,43,.19);
+}
+.tt-domain-preview .tt-domain-slide {
+ background:radial-gradient(ellipse at 75% 30%,#b5e4ff1d,transparent 68%),linear-gradient(150deg,#d6edff1a,#102b4140 65%,#030b1b50);
+}
+.tt-domain-preview .tt-domain-slide:hover {
+ background:radial-gradient(ellipse at 75% 30%,#b5e4ff25,transparent 68%),linear-gradient(150deg,#d6edff20,#102b414b 65%,#030b1b58);
+}
+/* Native backdrop filtering can skip the fixed isolated Earth layer on
+   Chromium. Reuse the exact image crop behind the content for a true blur. */
+.tt-domain-frost-source{display:none;position:absolute;inset:-12px;pointer-events:none;z-index:0;background-image:linear-gradient(180deg,rgba(1,5,13,.18),rgba(3,11,20,.12) 45%,rgba(2,6,14,.38)),var(--earth-image,url("/brand/cosmic-earth-night.webp"));background-repeat:no-repeat;background-size:var(--tt-frost-bg-size);background-position:var(--tt-frost-bg-position);filter:blur(7px) saturate(112%)}
+.tt-domain-preview .tt-domain-slide-window.tt-domain-frost-aligned{-webkit-backdrop-filter:none;backdrop-filter:none}
+.tt-domain-frost-aligned>.tt-domain-frost-source{display:block}
+.tt-domain-frost-aligned>.tt-domain-slide{z-index:1}
+/* Compact grid selector: icon-only switch and restrained neutral glass. */
+.tt-domain-preview .tt-domain-view-toggle {
+ width:44px;min-width:44px;height:44px;padding:0;gap:0;
+ background:rgba(9,11,15,.30);border-color:rgba(225,231,239,.28);
+ -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+.tt-domain-preview .tt-domain-view-toggle:hover,
+.tt-domain-preview .tt-domain-view-toggle.is-grid {
+ background:rgba(240,246,255,.12);border-color:rgba(225,231,239,.48);
+}
+.tt-domain-preview .tt-domain-grid-card {
+ background:rgba(9,11,15,.30);
+ -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+.tt-domain-preview .tt-domain-grid-card:hover {
+ background:rgba(230,238,248,.11);border-color:rgba(225,231,239,.48);
+}
+.tt-domain-preview .tt-domain-grid-icon {
+ background:rgba(240,246,255,.08);border-color:rgba(225,231,239,.28);
+ -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+}
+/* Neutral translucent domain tiles; icons remain sharp above the glass. */
+.tt-domain-preview .tt-domain-grid-card {
+ background:rgba(6,8,11,.22);
+ border-color:rgba(225,231,239,.35);
+ -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+}
+.tt-domain-preview .tt-domain-grid-icon {background:rgba(230,234,240,.08);border-color:rgba(225,231,239,.26)}

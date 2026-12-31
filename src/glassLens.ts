@@ -162,24 +162,28 @@ void main() {
 
   // rim colour drifts round the lens: pink, lilac, cream
   float ang = atan(r.y, r.x) + uPhase;
-  vec3 rimCol = mix(vec3(1.0, 0.42, 0.84), vec3(0.78, 0.56, 1.0), 0.5 + 0.5 * sin(ang * 2.0));
-  rimCol = mix(rimCol, vec3(1.0, 0.95, 0.84), pow(0.5 + 0.5 * sin(ang * 3.0 + 1.3), 6.0));
+  vec3 rimCol = mix(vec3(0.05, 0.43, 1.0), vec3(0.26, 0.82, 1.0), 0.5 + 0.5 * sin(ang * 2.0));
+  rimCol = mix(rimCol, vec3(0.64, 0.90, 1.0), pow(0.5 + 0.5 * sin(ang * 3.0 + 1.3), 6.0));
 
-  vec4 plain = tilesLayer(p);
+  // A completely covered pixel cannot show the un-refracted icons.
+  // Avoid the extra ten-tile compositing pass in the fully gathered glass.
+  bool covered = d < -1.2 && uAlpha >= 0.9999 && (uZoom > 1.004 || uFrost > 0.004);
+  bool outsideClipped = d > 0.0 && uClip >= 0.9999;
+  vec4 plain = covered || outsideClipped ? vec4(0.0) : tilesLayer(p);
   if (d > 0.0) {
     plain *= 1.0 - uClip;
     // outside: the tiles as they are, with the lens's glow behind them
-    float g = (exp(-d / 3.0) * 0.55 + exp(-d / 16.0) * 0.22) * uAlpha;
+    float g = min(1.0, exp(-d / 3.0) * 0.74 + exp(-d / 16.0) * 0.26) * uAlpha;
     vec3 c = rimCol * g;
     // a warm bloom behind the tile, brightest over its top edge, as if lit
     // from behind; it is soft enough to cost one exp per pixel
     if (uGlow > 0.002) {
       float up = 0.6 + 0.4 * smoothstep(-0.3, 1.0, -r.y / max(length(r), 1.0));
       float w = (exp(-d / 9.0) * 0.5 + exp(-d / 38.0) * 0.38) * uGlow * uAlpha * up;
-      c += vec3(1.0, 0.5, 0.78) * w;
+      c += vec3(0.08, 0.51, 1.0) * w;
       g = max(g, w);
     }
-    o = plain + vec4(c, min(g, 1.0)) * (1.0 - plain.a);
+    o = plain + vec4(min(c, vec3(g)), min(g, 1.0)) * (1.0 - plain.a);
     return;
   }
 
@@ -194,18 +198,18 @@ void main() {
   float bend = pow(1.0 - depth, 2.4);
 
   float clear = bend * uPow + abs(uTwirl) + uFrost + (uZoom - 1.0);
-  float edgeAA = (1.0 - smoothstep(-1.2, 0.0, d)) * uAlpha;
+  float edgeAA = uAlpha;
   // perfectly clear glass: the page shows through, so just the tiles
   if (clear < 0.004 && d < -6.0) { o = plain; return; }
 
   // a magnifier: the middle shows what is near the centre, larger; near the
   // rim the glass bends hard and shows a squeezed view from further out
-  float shift = bend * uPow * m * 0.42;
-  float ca = bend * uPow * m * 0.05 + uFrost * 3.0 + (uZoom - 1.0) * 1.2;
+  float shift = bend * uPow * m * mix(0.22, 0.39, smoothstep(0.46, 1.0, uRad / max(m, 1.0)));
+  float ca = bend * uPow * m * 0.006 + uFrost * 0.5 + (uZoom - 1.0) * 0.4;
   vec2 q = uC + twirl(r, m) / uZoom + n * shift;
-  float lod = uFrost * 5.5;
+  float lod = uFrost * 5.8 + bend * uPow * 0.6;
   vec3 col;
-  if (ca < 0.15) col = scene(q, lod);
+  if (ca < 0.15 || uFrost > 0.82) col = scene(q, lod);
   else {
     col.r = scene(q + n * ca, lod).r;
     col.g = scene(q, lod).g;
@@ -213,20 +217,23 @@ void main() {
   }
 
   // frosting: milky and warm, like the finished tile's glass
-  col = mix(col, vec3(0.985, 0.955, 0.93), uFrost * 0.5);
+  col = mix(col, vec3(0.94, 0.97, 1.0), uFrost * 0.10 + uFrost * uFrost * 0.45);
 
   // inner rim light and a soft highlight on the upper left
   col += rimCol * pow(1.0 - depth, 7.0) * 0.55;
   float spec = pow(max(dot(n, normalize(vec2(-0.55, -0.83))), 0.0), 10.0) * pow(1.0 - depth, 3.0);
   col += vec3(1.0) * spec * 0.55;
   // the bright rim line itself
-  float line = 1.0 - smoothstep(0.0, 1.8, abs(d + 1.4));
-  col = mix(col, mix(rimCol, vec3(1.0), 0.35), line * 0.85);
+  float line = 1.0 - smoothstep(0.0, 2.8, abs(d + 1.8));
+  col = mix(col, mix(rimCol, vec3(1.0), 0.55), line * 0.95);
 
   // fades between the plain page and the glass as the lens comes and goes
   // a lens that hardly bends yet is let through to the page, so it grows in
   // from nothing instead of switching on
-  o = mix(plain, vec4(col, 1.0), edgeAA * smoothstep(0.0, 0.3, clear));
+  // Match the colour and opacity on both sides of the contour so the
+  // glow remains continuous at fractional pixel positions.
+  col = mix(rimCol, col, smoothstep(0.0, 1.8 / uDpr, -d));
+  o = mix(plain, vec4(col, 1.0), edgeAA);
 }`;
 
 function compile(gl: WebGL2RenderingContext, type: number, src: string) {
@@ -350,6 +357,7 @@ export function createLens(canvas: HTMLCanvasElement, maxDpr: number): Lens | nu
     setBackground(img, posY) {
       bgImg = img;
       bgPosY = posY;
+      if (bgTex) g.deleteTexture(bgTex);
       bgTex = makeTex(0, img);
       fitBg();
     },
@@ -361,7 +369,7 @@ export function createLens(canvas: HTMLCanvasElement, maxDpr: number): Lens | nu
       W = Math.max(1, w);
       H = Math.max(1, h);
       // a pixel budget: big screens draw the glass a little softer rather than slower
-      dpr = Math.min(window.devicePixelRatio || 1, maxDpr, Math.sqrt(1.5e6 / (W * H)));
+      dpr = Math.min(window.devicePixelRatio || 1, maxDpr, Math.sqrt(1.15e6 / (W * H)));
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
       canvas.style.width = W + "px";

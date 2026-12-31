@@ -1,3 +1,4 @@
+import { T } from "./locale";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { PageHero } from "./FX3D";
@@ -160,8 +161,9 @@ const labelOf = (list: { id: string; label: string }[], id: string) => list.find
 
 export default function ProjectPage() {
   const [params] = useSearchParams();
+  const linkedType = typeFromParam(params.get("type") || params.get("category") || params.get("service"));
   const [step, setStep] = useState(0);
-  const [group, setGroup] = useState<SiteGroup | "all">("all");
+  const [group, setGroup] = useState<SiteGroup | "all">(() => linkedType?.group || "all");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [sent, setSent] = useState<null | { code: string; wa: string }>(null);
@@ -177,7 +179,7 @@ export default function ProjectPage() {
     }
     const fromLink = typeFromParam(params.get("type") || params.get("category") || params.get("service"));
     const t = fromLink || typeById(draft.type);
-    return { ...EMPTY, ...draft, type: t?.id || "", website: "", consent: false };
+    return { ...EMPTY, ...draft, type: t?.id || "", extras: fromLink && fromLink.id !== draft.type ? [] : draft.extras || [], website: "", consent: false };
   });
   const type = typeById(form.type);
 
@@ -388,8 +390,8 @@ export default function ProjectPage() {
       <PageHero
         index="04"
         kicker="Start a Project"
-        title="Let's build"
-        accent="your website."
+        title="Start"
+        accent="a project."
         sub="Four quick steps, about 2 minutes. No technical questions — just tell us what you need and we'll handle the rest."
       />
       <div className="wrap tt-bk-body" data-section="Booking">
@@ -411,9 +413,13 @@ export default function ProjectPage() {
               <section aria-labelledby="bk-h1">
                 <header className="tt-bk-head">
                   <span>Step 1 of 4</span>
-                  <h2 id="bk-h1">What would you like to build?</h2>
+                  <h2 id="bk-h1"><T>{"What would you like to build?"}</T></h2>
                   <p>Pick the closest match. You can fine-tune everything in the next steps.</p>
                 </header>
+                {type && <div className="tt-project-preselected">
+                  <div className="tt-project-preselected-text"><Check size={21}/><span><small><T>{"Selected website type"}</T></small><b><T>{type.label}</T></b></span></div>
+                  <button type="button" className="tt-bk-btn primary" onClick={next}><T>{"Continue"}</T> <ArrowRight size={16}/></button>
+                </div>}
                 <div className="tt-bk-tabs" role="tablist" aria-label="Website categories">
                   {SITE_GROUPS.map((g) => (
                     <button key={g.id} type="button" role="tab" aria-selected={group === g.id} className={group === g.id ? "on" : ""} onClick={() => setGroup(g.id)}>
@@ -431,7 +437,6 @@ export default function ProjectPage() {
                       className={"tt-bk-type" + (form.type === t.id ? " on" : "")}
                       onClick={() => chooseType(t.id)}
                     >
-                      {t.art && <img className="tt-bk-type-art" src={`/brand/types/${t.art}.webp`} alt="" loading="lazy" />}
                       <span className="tt-bk-type-top">
                         <span className="tt-bk-ic">{ICONS[t.icon]}</span>
                         {t.tag && <span className={"tt-bk-tag t-" + t.tag.split(" ")[0].toLowerCase()}>{t.tag}</span>}
@@ -439,11 +444,6 @@ export default function ProjectPage() {
                       </span>
                       <b>{t.label}</b>
                       <span className="tt-bk-desc">{t.desc}</span>
-                      <ul>
-                        {t.includes.map((x) => (
-                          <li key={x}>{x}</li>
-                        ))}
-                      </ul>
                       <span className="tt-bk-meta">
                         <span><Clock size={13} /> {t.days}</span>
                         <strong>{priceLabel(t)}</strong>
@@ -459,12 +459,12 @@ export default function ProjectPage() {
               <section aria-labelledby="bk-h2">
                 <header className="tt-bk-head">
                   <span>Step 2 of 4</span>
-                  <h2 id="bk-h2">What should your {type.label.toLowerCase()} do?</h2>
+                  <h2 id="bk-h2"><T>{"What should your"}</T> {type.label.toLowerCase()} do?</h2>
                   <p>Everything is optional — pick what matters and we'll suggest the rest on our call.</p>
                 </header>
 
                 <div className="tt-bk-block">
-                  <h3>Your main goals</h3>
+                  <h3><T>{"Your main goals"}</T></h3>
                   <div className="tt-bk-chips">
                     {GOALS.map((g) => (
                       <button key={g} type="button" aria-pressed={form.goals.includes(g)} className={form.goals.includes(g) ? "on" : ""} onClick={() => toggle("goals", g)}>
@@ -475,7 +475,7 @@ export default function ProjectPage() {
                 </div>
 
                 <div className="tt-bk-block">
-                  <h3>Already included</h3>
+                  <h3><T>{"Already included"}</T></h3>
                   <div className="tt-bk-checks">
                     {[...type.includes, "Mobile-friendly design", "Fast loading & basic SEO", "Free SSL (https)"].map((x) => (
                       <div key={x} className="tt-bk-check locked">
@@ -501,7 +501,7 @@ export default function ProjectPage() {
                 )}
 
                 <div className="tt-bk-block">
-                  <h3>Add-ons</h3>
+                  <h3><T>{"Add-ons"}</T></h3>
                   <div className="tt-bk-addons">
                     {ADDONS.map((a) => (
                       <button key={a.id} type="button" aria-pressed={form.addons.includes(a.id)} className={"tt-bk-addon" + (form.addons.includes(a.id) ? " on" : "")} onClick={() => toggle("addons", a.id)}>
@@ -537,12 +537,12 @@ export default function ProjectPage() {
               <section aria-labelledby="bk-h3">
                 <header className="tt-bk-head">
                   <span>Step 3 of 4</span>
-                  <h2 id="bk-h3">Design & plan</h2>
+                  <h2 id="bk-h3"><T>{"Design & plan"}</T></h2>
                   <p>Skip anything you're unsure about — "You choose" is always fine.</p>
                 </header>
 
                 <div className="tt-bk-block">
-                  <h3>Size</h3>
+                  <h3><T>{"Size"}</T></h3>
                   <div className="tt-bk-cards">
                     {PAGE_OPTIONS.map((o) => (
                       <button key={o.id} type="button" aria-pressed={form.pages === o.id} className={"tt-bk-card" + (form.pages === o.id ? " on" : "")} onClick={() => set("pages", o.id)}>
@@ -554,7 +554,7 @@ export default function ProjectPage() {
                 </div>
 
                 <div className="tt-bk-block">
-                  <h3>Look & feel</h3>
+                  <h3><T>{"Look & feel"}</T></h3>
                   <div className="tt-bk-cards">
                     {STYLE_OPTIONS.map((o) => (
                       <button key={o.id} type="button" aria-pressed={form.style === o.id} className={"tt-bk-card" + (form.style === o.id ? " on" : "")} onClick={() => set("style", o.id)}>
@@ -572,7 +572,7 @@ export default function ProjectPage() {
 
                 <div className="tt-bk-grid2">
                   <div className="tt-bk-block">
-                    <h3>Starting point</h3>
+                    <h3><T>{"Starting point"}</T></h3>
                     <Pills options={EXISTING_OPTIONS} value={form.existing} onPick={(v) => set("existing", v)} />
                     {(form.existing === "have_site" || form.existing === "reference") && (
                       <input
@@ -587,21 +587,21 @@ export default function ProjectPage() {
                     )}
                   </div>
                   <div className="tt-bk-block">
-                    <h3>Your content</h3>
+                    <h3><T>{"Your content"}</T></h3>
                     <Pills options={CONTENT_OPTIONS} value={form.content} onPick={(v) => set("content", v)} />
                   </div>
                   <div className="tt-bk-block">
-                    <h3>Domain & hosting</h3>
+                    <h3><T>{"Domain & hosting"}</T></h3>
                     <Pills options={DOMAIN_CHOICES} value={form.domain} onPick={(v) => set("domain", v)} />
                   </div>
                   <div className="tt-bk-block">
-                    <h3>When do you need it?</h3>
+                    <h3><T>{"When do you need it?"}</T></h3>
                     <Pills options={TIMELINES.map((x) => ({ id: x, label: x }))} value={form.timeline} onPick={(v) => set("timeline", v)} />
                   </div>
                 </div>
 
                 <div className="tt-bk-block">
-                  <h3>Budget</h3>
+                  <h3><T>{"Budget"}</T></h3>
                   <Pills options={BUDGETS.map((x) => ({ id: x, label: x }))} value={form.budget} onPick={(v) => set("budget", v)} />
                   <p className="tt-bk-hint">
                     {type.from ? `${type.label} usually starts ${priceLabel(type).replace("From", "from")}. ` : ""}
@@ -616,7 +616,7 @@ export default function ProjectPage() {
               <form onSubmit={submit} aria-labelledby="bk-h4" noValidate>
                 <header className="tt-bk-head">
                   <span>Step 4 of 4</span>
-                  <h2 id="bk-h4">Where should we send your plan?</h2>
+                  <h2 id="bk-h4"><T>{"Where should we send your plan?"}</T></h2>
                   <p>We reply within 24 hours. Your details are only used for this project.</p>
                 </header>
                 <input type="text" name="website" value={form.website} onChange={(e) => set("website", e.target.value)} style={{ display: "none" }} tabIndex={-1} autoComplete="off" aria-hidden="true" />
@@ -664,7 +664,7 @@ export default function ProjectPage() {
                 </div>
 
                 <div className="tt-bk-block">
-                  <h3>Best way to reach you</h3>
+                  <h3><T>{"Best way to reach you"}</T></h3>
                   <div className="tt-bk-cards four">
                     {CONTACT_METHODS.map((m) => (
                       <button key={m.id} type="button" aria-pressed={form.contact === m.id} className={"tt-bk-card" + (form.contact === m.id ? " on" : "")} onClick={() => set("contact", m.id)}>
@@ -690,7 +690,7 @@ export default function ProjectPage() {
                 {status && <p className="tt-bk-alert" role="alert">{status}</p>}
                 <div className="tt-bk-actions">
                   <button type="button" className="tt-bk-btn" onClick={() => go(2)}>
-                    <ArrowLeft size={16} /> Back
+                    <ArrowLeft size={16} /> <T>{"Back"}</T>
                   </button>
                   <button type="submit" className="tt-bk-btn primary" disabled={busy}>
                     {busy ? "Sending…" : "Send project request"} <ArrowRight size={16} />
@@ -705,7 +705,7 @@ export default function ProjectPage() {
                 <div className="tt-bk-actions">
                   {step > 0 ? (
                     <button type="button" className="tt-bk-btn" onClick={() => go(step - 1)}>
-                      <ArrowLeft size={16} /> Back
+                      <ArrowLeft size={16} /> <T>{"Back"}</T>
                     </button>
                   ) : (
                     <span />
@@ -720,13 +720,13 @@ export default function ProjectPage() {
 
           {/* ---------- live summary ---------- */}
           <aside className={"tt-bk-summary" + (type ? "" : " empty")} aria-label="Your project summary">
-            <span className="tt-bk-sum-k">Your project</span>
+            <span className="tt-bk-sum-k"><T>{"Your project"}</T></span>
             {type ? (
               <>
                 <div className="tt-bk-sum-type">
                   <span className="tt-bk-ic">{ICONS[type.icon]}</span>
                   <div>
-                    <b>{type.label}</b>
+                    <b><T>{type.label}</T></b>
                     <small><Clock size={12} /> {type.days}</small>
                   </div>
                 </div>
@@ -743,12 +743,12 @@ export default function ProjectPage() {
                     </div>
                   )}
                   <div>
-                    <dt>Features</dt>
+                    <dt><T>{"Features"}</T></dt>
                     <dd>{allFeatures.length} selected</dd>
                   </div>
                   {(form.pages || form.style) && (
                     <div>
-                      <dt>Design</dt>
+                      <dt><T>{"Design"}</T></dt>
                       <dd>{[labelOf(PAGE_OPTIONS, form.pages), labelOf(STYLE_OPTIONS, form.style)].filter(Boolean).join(" · ")}</dd>
                     </div>
                   )}
@@ -796,7 +796,7 @@ function Field({ label, req, wide, children }: { label: string; req?: boolean; w
   return (
     <div className={"tt-bk-field" + (wide ? " wide" : "")}>
       <span className="tt-bk-label">
-        {label} {req && <i aria-hidden="true">*</i>}
+        <T>{label}</T> {req && <i aria-hidden="true">*</i>}
       </span>
       {children}
     </div>

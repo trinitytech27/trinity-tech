@@ -1,3 +1,4 @@
+import { socialReply } from "./socialReply.mjs";
 /**
  * Spideyy quick answers — used when the live AI is unreachable, so visitors
  * always get a useful reply (built only from Trinity Tech's own content).
@@ -7,9 +8,11 @@ import type { ChatLink } from "./chat-context";
 
 type Answer = { text: string; links: ChatLink[] };
 
-const has = (q: string, ...words: string[]) => words.some((w) => q.includes(w));
+const has = (q: string, ...words: string[]) => words.some((w) => (" " + q.replace(/[^a-z0-9-]+/g, " ") + " ").includes(" " + w + " "));
 
 export function localAnswer(raw: string): Answer {
+  const social = socialReply(raw);
+  if (social) return { text: social, links: [] };
   const q = raw.toLowerCase();
   const start: ChatLink = { label: "Start Your Project", url: "/project" };
 
@@ -119,7 +122,7 @@ export function localAnswer(raw: string): Answer {
     };
   }
   return {
-    text: "Good question! I can help with services, pricing, timelines, our live projects or starting your project. You can also talk to our team directly on WhatsApp.",
-    links: [start, { label: "Chat on WhatsApp", url: mainContact.whatsappHref }],
+    text: "I may not have a reliable answer for that while live AI is unavailable. Could you tell me a little more? I can help with Trinity Tech services, projects, pricing and contact details.",
+    links: [],
   };
 }

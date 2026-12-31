@@ -1,0 +1,100 @@
+/* Approved folder-deck motion: native document scrolling, no snap, no wheel
+   interception. A previous tab remains visible while the next card covers it. */
+.tt-project-deck { position:relative; padding-block:clamp(36px,7vw,90px) clamp(22px,4vw,54px); }
+.tt-deck-head { margin-bottom:clamp(26px,5vw,54px); }
+.tt-deck-title { display:flex; gap:14px; align-items:baseline; justify-content:space-between; flex-wrap:wrap; }
+.tt-deck-title .tt-title { margin:14px 0 0; max-width:18ch; }
+.tt-deck-total { color:var(--muted); font-size:.75rem; letter-spacing:.11em; text-transform:uppercase; white-space:nowrap; }
+.tt-deck-list {
+  --deck-top: 88px; --deck-step:42px; --deck-bottom:24px;
+  position:relative; max-width:1080px; margin-inline:auto; display:block;
+  isolation:isolate;
+}
+.tt-deck-item { display:contents; }
+.tt-deck-marker { height:0; pointer-events:none; }
+.tt-deck-entry { position:relative; margin-bottom:clamp(28px,5vw,62px); min-width:0; }
+.tt-deck-item:last-of-type .tt-deck-entry { margin-bottom:0; }
+.tt-deck-list.is-deck-stacked .tt-deck-entry {
+  position:sticky; top:calc(var(--deck-top) + var(--deck-index) * var(--deck-step));
+  margin-bottom:clamp(18px,3vh,32px);
+}
+.tt-deck-list.is-deck-stacked .tt-deck-item:last-of-type .tt-deck-entry { margin-bottom:0; }
+.tt-deck-tail { display:none; }
+.tt-deck-list.is-deck-stacked .tt-deck-tail { display:block; height:var(--deck-tail,0px); pointer-events:none; }
+.tt-deck-face {
+  --deck-surface:rgba(6,8,11,.40);
+  --deck-edge:rgba(224,231,239,.24);
+  position:relative; transform:none; transform-origin:top center;
+}
+.tt-deck-tab {
+  display:flex; align-items:center; gap:9px; width:max-content; max-width:100%;
+  height:38px; padding:0 18px; border:1px solid var(--deck-edge); border-bottom:0;
+  border-radius:14px 14px 0 0; background:var(--deck-surface);
+  -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  color:var(--text); font:700 12px/1.2 var(--font-body,sans-serif); cursor:pointer;
+}
+.tt-deck-tab span { letter-spacing:.1em; color:var(--accent); }
+.tt-deck-body {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); align-items:center;
+  gap:clamp(18px,3.2vw,40px); padding:clamp(18px,3vw,34px);
+  background:var(--deck-surface);
+  -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px);
+  border:1px solid var(--deck-edge); border-radius:0 20px 20px 20px;
+  box-shadow:0 16px 38px #0005,inset 0 1px 0 #e0f3ff12;
+  min-width:0;
+}
+.tt-deck-body > * { opacity:var(--deck-content-opacity,1); }
+.tt-deck-copy { min-width:0; text-shadow:0 1px 5px #0009; }
+.tt-deck-copy .tt-eyebrow { margin:0; overflow-wrap:anywhere; line-height:1.4; }
+.tt-deck-copy h3 { color:var(--text); font-size:clamp(26px,3.6vw,43px); line-height:1.1; margin:9px 0; overflow-wrap:anywhere; }
+.tt-deck-copy p { color:var(--text-secondary); line-height:1.5; margin:0 0 14px; }
+.tt-deck-features { display:flex; flex-wrap:wrap; list-style:none; margin:0 0 14px; padding:0; gap:6px; }
+.tt-deck-features li { color:var(--text-secondary); font-size:11px; line-height:1.3; border:1px solid #94cfff26; border-radius:12px; padding:4px 8px; }
+.tt-deck-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.tt-deck-actions a { min-height:44px; }
+.tt-deck-frame { display:block; min-width:0; width:100%; overflow:hidden; border:1px solid var(--deck-edge); border-radius:14px; background:#050b15; text-decoration:none; box-shadow:0 9px 24px #0004; }
+.tt-deck-screen { aspect-ratio:16/10; overflow:hidden; }
+.tt-deck-screen img { width:100%; height:100%; display:block; object-fit:contain; object-position:center; }
+.tt-deck-frame-label { display:flex; justify-content:space-between; gap:8px; align-items:center; font-size:11px; line-height:1.2; padding:9px 11px; color:var(--muted); overflow-wrap:anywhere; }
+.tt-deck-frame-label svg { flex:none; }
+.tt-deck-tab:focus-visible, .tt-deck-frame:focus-visible, .tt-deck-actions a:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+/* Once a folder is fully covered, leave its glass shell and readable tab.
+   Avoid stacking backdrop filters and ghosts of older screenshot/text. */
+.tt-deck-entry.is-buried .tt-deck-body {
+  pointer-events:none; background:rgba(6,8,11,.12);
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+.tt-deck-entry.is-buried .tt-deck-body > * { visibility:hidden; }
+@media(max-width:760px) {
+  .tt-project-deck { padding-top:40px; }
+  .tt-deck-title .tt-title { font-size:clamp(28px,8vw,42px); max-width:none; }
+  .tt-deck-list { --deck-top:68px; --deck-step:28px; --deck-bottom:86px; }
+  .tt-deck-list.is-deck-stacked .tt-deck-entry { margin-bottom:16px; }
+  .tt-deck-list.is-deck-stacked .tt-deck-item:last-of-type .tt-deck-entry { margin-bottom:0; }
+  .tt-deck-tab { height:26px; font-size:11px; padding:0 12px; border-radius:10px 10px 0 0; }
+  .tt-deck-body { grid-template-columns:minmax(0,1fr); gap:12px; padding:13px; border-radius:0 16px 16px 16px; }
+  .tt-deck-frame { grid-row:1; border-radius:10px; }
+  .tt-deck-screen { aspect-ratio:16/9; max-height:188px; }
+  .tt-deck-copy h3 { font-size:clamp(23px,6vw,32px); margin:5px 0; }
+  .tt-deck-copy p { font-size:13px; margin-bottom:10px; }
+  .tt-deck-features { margin-bottom:10px; gap:4px; }
+  .tt-deck-features li { font-size:10px; padding:3px 6px; }
+  .tt-deck-actions { gap:7px; }
+  .tt-deck-actions a { flex:1 1 auto; justify-content:center; min-height:44px; padding:8px 10px; font-size:12px; }
+  .tt-deck-frame-label { padding:6px 9px; font-size:10px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .tt-deck-list.is-deck-stacked .tt-deck-entry { position:relative; top:auto; margin-bottom:28px; }
+  .tt-deck-list.is-deck-stacked .tt-deck-tail { display:none; }
+  .tt-deck-face { transform:none!important; }
+  .tt-deck-entry.is-buried .tt-deck-body { pointer-events:auto; }
+}
+
+/* Same inset as the previously settled first folder, from arrival onward.
+   Keep vertical overlap and fade without sideways drift. */
+.tt-deck-list.is-deck-stacked .tt-deck-face{transform:scale(.973);transform-origin:top center}
+.tt-project-deck-direct{padding-block:clamp(24px,3vw,48px) 28px}
+.tt-deck-direct-heading{display:flex;align-items:center;justify-content:space-between;margin:0 auto 18px;max-width:1051px}
+.tt-deck-direct-heading h1{font-size:clamp(24px,3vw,38px);line-height:1.2;margin:0;color:var(--text)}
+@media(max-width:760px){.tt-project-deck-direct{padding-top:16px}.tt-deck-direct-heading{margin-bottom:12px;padding-inline:5px}}
+@media(prefers-reduced-motion:reduce){.tt-deck-list.is-deck-stacked .tt-deck-face{transform:none!important}}

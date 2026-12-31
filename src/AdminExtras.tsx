@@ -8,8 +8,8 @@ import {
 export type Me = { id: string; name: string; fullName: string; role: string; access: "superadmin" | "admin" };
 type Api = (body?: any) => Promise<any>;
 
-export const isSuper = (me?: Me | null) => !me || me.access === "superadmin";
-export const accessLabel = (me?: Me | null) => (isSuper(me) ? "Super Admin" : "Admin");
+export const isSuper = (me?: Me | null) => me?.access === "superadmin";
+export const accessLabel = (me?: Me | null) => (isSuper(me) ? "Super Admin" : me?.access === "admin" ? "Admin" : "Unverified");
 
 /* ---------------------------------------------------------------------------
    Compose a branded email from Trinity Tech (every admin; logged in the outbox)
@@ -408,8 +408,13 @@ export function AdminOverview({ data, me, goTo, onCompose }: { data: any; me?: M
   const stats = [
     { icon: <Inbox size={18} />, n: fresh.length, label: "New enquiries", tab: "Enquiries" },
     { icon: <FolderKanban size={18} />, n: running.length, label: "Projects in progress", tab: "Active Projects" },
-    { icon: <Mail size={18} />, n: emails.length, label: "Emails sent", tab: isSuper(me) ? "Email Outbox" : "Overview" },
-    { icon: <Activity size={18} />, n: failed.length, label: "Failed emails", tab: isSuper(me) ? "Email Outbox" : "Overview" },
+    ...(isSuper(me) ? [
+      { icon: <Mail size={18} />, n: emails.filter((e) => e.status === "sent").length, label: "Sent emails", tab: "Email Outbox" },
+      { icon: <Activity size={18} />, n: failed.length, label: "Failed emails", tab: "Email Outbox" },
+    ] : [
+      { icon: <Check size={18} />, n: projects.filter((p) => p.status === "completed").length, label: "Completed projects", tab: "Active Projects" },
+      { icon: <Bell size={18} />, n: enquiries.filter((e) => !e.read).length, label: "Unread enquiries", tab: "Enquiries" },
+    ]),
   ];
   return (
     <div className="tt-ov">
@@ -489,6 +494,7 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     items: [
       { id: "Overview", label: "Overview", icon: <LayoutDashboard size={18} /> },
       { id: "Enquiries", label: "Enquiries", icon: <Inbox size={18} /> },
+      { id: "Support", label: "Support tickets", icon: <Mail size={18} /> },
       { id: "Active Projects", label: "Client Projects", icon: <FolderKanban size={18} /> },
       { id: "Projects", label: "Portfolio", icon: <Briefcase size={18} /> },
       { id: "Analytics", label: "Analytics", icon: <BarChart3 size={18} /> },
@@ -515,7 +521,7 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   },
 ];
 export const navFor = (me?: Me | null) =>
-  NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => !i.superOnly || isSuper(me)) })).filter((g) => g.items.length);
+  me && ["admin", "superadmin"].includes(me.access) ? NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => !i.superOnly || isSuper(me)) })).filter((g) => g.items.length) : [];
 export const allowedTab = (tab: string, me?: Me | null) => navFor(me).some((g) => g.items.some((i) => i.id === tab));
 export const labelOf = (tab: string) => NAV_GROUPS.flatMap((g) => g.items).find((i) => i.id === tab)?.label || tab;
 
@@ -540,12 +546,6 @@ function writePrefs(p: Prefs) {
   }
 }
 
-const TEAM = [
-  { name: "Sanju", role: "Sanjay · Developer", access: "Super Admin" },
-  { name: "Jose", role: "Balajose · Founder", access: "Admin" },
-  { name: "Maddy", role: "Madhan Kumar · Developer", access: "Admin" },
-];
-
 const SYSTEM_LINKS: [string, string, React.ReactNode][] = [
   ["Email Outbox", "Email server & outbox", <Mail size={16} />],
   ["Security", "Security & sessions", <ShieldCheck size={16} />],
@@ -569,6 +569,7 @@ export function AdminSettings({
   goTo: (tab: string) => void;
 }) {
   const [prefs, setPrefs] = useState<Prefs>(readPrefs);
+  const [rolePreview, setRolePreview] = useState<Me["access"]>("admin");
   const set = (p: Partial<Prefs>) => {
     const next = { ...prefs, ...p };
     setPrefs(next);
@@ -596,7 +597,7 @@ export function AdminSettings({
         </div>
         <dl className="tt-set-dl">
           <div><dt>Role</dt><dd>{me?.role || profile?.role || "—"}</dd></div>
-          <div><dt>Access</dt><dd>{sup ? "Everything, including emails, security and deleting records" : "Enquiries, client projects, portfolio, analytics and media"}</dd></div>
+          <div><dt>Access</dt><dd>{sup ? "All workspace sections, security and record deletion" : "Enquiries, client projects, portfolio, analytics, media and composing client emails"}</dd></div>
           <div><dt>Session</dt><dd>Locks automatically after 30 minutes</dd></div>
         </dl>
       </div>
@@ -627,16 +628,23 @@ export function AdminSettings({
                 <h3>Team &amp; access</h3>
               </div>
             </div>
-            <ul className="tt-set-team">
-              {TEAM.map((t) => (
-                <li key={t.name}>
-                  <span className="tt-set-av">{t.name[0]}</span>
-                  <span><b>{t.name}</b><small>{t.role}</small></span>
-                  <span className={"tt-role" + (t.access === "Super Admin" ? " super" : "")}>{t.access}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="tt-ax-note">Admins manage enquiries, client projects, portfolio, analytics and media. Only the Super Admin sends emails, deletes records and changes site, email, AI and security settings. Access codes are changed in Vercel, never in the code.</p>
+            <p className="tt-ax-note">Your access is assigned by the server. This selector previews the available workspace for each role; it never changes anyone's permissions.</p>
+            <label className="tt-role-preview">Preview permissions
+              <select aria-label="Preview permissions" value={rolePreview} onChange={(e) => setRolePreview(e.target.value as Me["access"])}>
+                <option value="admin">Admin</option>
+                <option value="superadmin">Super Admin</option>
+              </select>
+            </label>
+            <div className="tt-role-matrix">
+              {NAV_GROUPS.map((group) => <section key={group.title}>
+                <h4>{group.title}</h4>
+                <ul>{group.items.map((item) => {
+                  const permitted = !item.superOnly || rolePreview === "superadmin";
+                  return <li key={item.id}><span>{item.label}</span><span className={permitted ? "allowed" : "restricted"}>{permitted ? "Available" : "Restricted"}</span></li>;
+                })}</ul>
+              </section>)}
+            </div>
+            <p className="tt-ax-note">Admins may compose client emails and manage operational records. Super Admin alone has the full workspace, deletion and protected system operations. Access codes and role assignments are managed server-side; no account-management API is available in this workspace.</p>
           </div>
           <div className="tt-ax-card">
             <div className="tt-ax-head">

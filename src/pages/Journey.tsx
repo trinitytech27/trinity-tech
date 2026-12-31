@@ -1,3 +1,4 @@
+import { T } from "../locale";
 import { useEffect, useRef, useState } from "react";
 import { showStars } from "../scroll";
 
@@ -43,7 +44,7 @@ export function Journey() {
       aria-label="How we build and deliver"
     >
       <header className="tt-section-head" data-reveal>
-        <span className="tt-eyebrow">How We Deliver</span>
+        <span className="tt-eyebrow"><T>{"How We Deliver"}</T></span>
         <h2 className="tt-title">
           From our code <span className="tt-gradient-text">to your hands.</span>
         </h2>
@@ -52,7 +53,7 @@ export function Journey() {
         {STEPS.map((s, i) => (
           <li key={s.k} data-i={i} className={"tt-journey-step" + (i === active ? " on" : i < active ? " done" : "")}>
             <span className="tt-journey-k">{s.k}</span>
-            <h3>{s.t}</h3>
+            <h3><T>{s.t}</T></h3>
             <p>{s.d}</p>
           </li>
         ))}

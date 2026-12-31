@@ -42,19 +42,19 @@ html {
   font-weight: 600;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: #d2c6de;
+  color: #c5d0df;
   margin-bottom: 18px;
 }
 .tt-tag b {
   font-family: var(--font-mono) !important;
   font-weight: 500;
   letter-spacing: 0.04em;
-  color: #f6b6d2;
+  color: #b9eaff;
 }
 .tt-tag i {
   width: 56px;
   height: 1px;
-  background: linear-gradient(90deg, #f6b6d2, rgba(246, 182, 210, 0));
+  background: linear-gradient(90deg, #b9eaff, rgba(56, 189, 248, 0));
 }
 
 .tt-btn.lg {
@@ -113,7 +113,7 @@ html {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  color: #a597b6;
+  color: #94a3b8;
   padding-bottom: 20px;
 }
 .tt-queue-count b {
@@ -136,7 +136,7 @@ html {
   transition: width 0.4s var(--ease-out), background 0.4s var(--ease-out);
 }
 .tt-queue-count i.done {
-  background: rgba(246, 182, 210, 0.5);
+  background: rgba(56, 189, 248, 0.5);
 }
 .tt-queue-count i.on {
   width: 44px;
@@ -155,14 +155,14 @@ html {
   gap: 0;
   border-radius: 26px;
   overflow: hidden;
-  background: linear-gradient(160deg, rgba(52, 26, 84, 0.92), rgba(22, 12, 44, 0.95));
+  background: linear-gradient(160deg, rgba(52, 26, 84, 0.92), rgba(7, 17, 32, 0.95));
   border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 50px 120px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(240, 139, 180, 0.08);
+  box-shadow: 0 50px 120px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 140, 255, 0.08);
 }
 .tt-q-shot {
   position: relative;
   display: block;
-  background: #160c30;
+  background: #071b35;
   overflow: hidden;
 }
 .tt-q-bar {
@@ -209,7 +209,7 @@ html {
   font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #f6b6d2;
+  color: #b9eaff;
   margin-bottom: 10px;
 }
 .tt-q-info h3 {
@@ -318,9 +318,9 @@ html {
   position: relative;
   padding: 28px 30px;
   border-radius: 22px;
-  background: linear-gradient(160deg, rgba(52, 26, 84, 0.9), rgba(22, 12, 44, 0.92));
+  background: linear-gradient(160deg, rgba(52, 26, 84, 0.9), rgba(7, 17, 32, 0.92));
   border: 1px solid rgba(255, 255, 255, 0.09);
-  border-left: 2px solid #f6b6d2;
+  border-left: 2px solid #b9eaff;
   box-shadow: 0 30px 70px rgba(0, 0, 0, 0.4);
   animation: ttPanelIn 0.6s var(--ease-out) both;
   max-width: 560px;
@@ -340,7 +340,7 @@ html {
   font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #f6b6d2;
+  color: #b9eaff;
   margin-bottom: 10px;
 }
 .tt-layer-panel h3,
@@ -369,9 +369,9 @@ html {
   font-size: 12.5px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(240, 139, 180, 0.16);
-  border: 1px solid rgba(240, 139, 180, 0.3);
-  color: #f2cfe2;
+  background: rgba(0, 140, 255, 0.16);
+  border: 1px solid rgba(0, 140, 255, 0.3);
+  color: #c4eaff;
 }
 .tt-layer-dashes {
   display: none;
@@ -454,11 +454,11 @@ html {
   border-radius: 22px;
   /* violet glass with a faint pink grid, lit pink from the top like the hero sky */
   background:
-    linear-gradient(rgba(246, 182, 210, 0.07) 1px, transparent 1px) 0 0 / 22px 22px,
-    linear-gradient(90deg, rgba(246, 182, 210, 0.07) 1px, transparent 1px) 0 0 / 22px 22px,
-    radial-gradient(120% 90% at 20% 0%, rgba(236, 112, 170, 0.28), transparent 60%),
-    linear-gradient(160deg, #3a1d5e, #1e1040 70%, #170c31);
-  border: 1px solid rgba(246, 182, 210, 0.22);
+    linear-gradient(rgba(56, 189, 248, 0.07) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, rgba(56, 189, 248, 0.07) 1px, transparent 1px) 0 0 / 22px 22px,
+    radial-gradient(120% 90% at 20% 0%, rgba(0, 140, 255, 0.28), transparent 60%),
+    linear-gradient(160deg, #3a1d5e, #1e1040 70%, #07101e);
+  border: 1px solid rgba(56, 189, 248, 0.22);
   box-shadow: 0 30px 60px rgba(14, 6, 32, 0.55);
   display: flex;
   flex-direction: column;
@@ -466,17 +466,17 @@ html {
   will-change: transform, opacity;
 }
 .tt-layer.is-top {
-  border-color: rgba(246, 182, 210, 0.85);
+  border-color: rgba(56, 189, 248, 0.85);
   box-shadow:
-    0 0 0 1px rgba(246, 182, 210, 0.35),
-    0 0 50px rgba(240, 139, 180, 0.45),
+    0 0 0 1px rgba(56, 189, 248, 0.35),
+    0 0 50px rgba(0, 140, 255, 0.45),
     0 40px 90px rgba(0, 0, 0, 0.55);
 }
 .tt-layer-n {
   font-family: var(--font-head) !important;
   font-size: 15px;
   font-weight: 800;
-  color: #f6b6d2;
+  color: #b9eaff;
 }
 .tt-layer b {
   font-family: var(--font-head) !important;
@@ -487,7 +487,7 @@ html {
   margin: 4px 0 4px;
 }
 .tt-layer small {
-  color: #a597b6;
+  color: #94a3b8;
   font-size: 14px;
 }
 .tt-layer-chips {
@@ -527,7 +527,7 @@ html {
   position: relative;
   padding: 30px 28px;
   border-radius: 26px;
-  background: linear-gradient(165deg, rgba(23, 14, 40, 0.94), rgba(22, 12, 44, 0.96));
+  background: linear-gradient(165deg, rgba(23, 14, 40, 0.94), rgba(7, 17, 32, 0.96));
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
   overflow: hidden;
@@ -539,15 +539,15 @@ html {
   width: 260px;
   height: 260px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(240, 139, 180, 0.35), transparent 65%);
+  background: radial-gradient(circle, rgba(0, 140, 255, 0.35), transparent 65%);
   pointer-events: none;
 }
 .tt-member.is-founder {
-  border-color: rgba(246, 182, 210, 0.55);
-  box-shadow: 0 0 0 1px rgba(246, 182, 210, 0.2), 0 0 60px rgba(240, 139, 180, 0.35), 0 40px 100px rgba(0, 0, 0, 0.55);
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.2), 0 0 60px rgba(0, 140, 255, 0.35), 0 40px 100px rgba(0, 0, 0, 0.55);
 }
 .tt-member.is-founder::before {
-  background: radial-gradient(circle, rgba(246, 182, 210, 0.4), transparent 65%);
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.4), transparent 65%);
 }
 .tt-member-top {
   display: flex;
@@ -575,13 +575,13 @@ html {
   font-weight: 800;
   color: #fff;
   background: var(--brand-grad);
-  box-shadow: 0 10px 30px rgba(196, 90, 149, 0.55);
+  box-shadow: 0 10px 30px rgba(0, 140, 255, 0.55);
 }
 .tt-orb-ring {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 1px solid rgba(243, 188, 214, 0.45);
+  border: 1px solid rgba(56, 189, 248, 0.45);
   transform: rotateX(70deg);
   animation: ttOrbit 6s linear infinite;
 }
@@ -589,7 +589,7 @@ html {
   transform: rotateY(70deg);
   animation-duration: 8s;
   animation-direction: reverse;
-  border-color: rgba(246, 182, 210, 0.45);
+  border-color: rgba(56, 189, 248, 0.45);
 }
 .tt-orb-ring::after {
   content: "";
@@ -600,8 +600,8 @@ html {
   height: 6px;
   margin-left: -3px;
   border-radius: 50%;
-  background: #f6b6d2;
-  box-shadow: 0 0 10px #f6b6d2;
+  background: #b9eaff;
+  box-shadow: 0 0 10px #b9eaff;
 }
 @keyframes ttOrbit {
   to {
@@ -615,8 +615,8 @@ html {
   text-transform: uppercase;
   padding: 7px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(246, 182, 210, 0.35);
-  color: #f6b6d2;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #b9eaff;
 }
 .tt-member h3 {
   font-family: var(--font-head) !important;
@@ -650,7 +650,7 @@ html {
   align-items: center;
   gap: 8px;
   font-size: 13.5px;
-  color: #f2cfe2;
+  color: #c4eaff;
   word-break: break-all;
   padding-top: 16px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -717,7 +717,7 @@ html {
   position: relative;
   padding: 30px 26px 28px;
   border-radius: 24px;
-  background: linear-gradient(170deg, rgba(23, 14, 40, 0.9), rgba(22, 12, 44, 0.94));
+  background: linear-gradient(170deg, rgba(23, 14, 40, 0.9), rgba(7, 17, 32, 0.94));
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
   overflow: hidden;
@@ -725,7 +725,7 @@ html {
   transition: border-color 0.4s var(--ease-out), translate 0.4s var(--ease-out);
 }
 .tt-wave-steps li:hover {
-  border-color: rgba(246, 182, 210, 0.5);
+  border-color: rgba(56, 189, 248, 0.5);
   translate: 0 -6px;
 }
 .tt-wave-steps li::after {
@@ -758,7 +758,7 @@ html {
   background: var(--brand-grad);
   color: #fff;
   margin-bottom: 22px;
-  box-shadow: 0 12px 30px rgba(196, 90, 149, 0.45);
+  box-shadow: 0 12px 30px rgba(0, 140, 255, 0.45);
 }
 .tt-wave-steps h3 {
   font-family: var(--font-head) !important;
@@ -859,12 +859,12 @@ html {
   padding: 9px 18px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(18, 10, 40, 0.6);
+  background: rgba(2, 7, 15, 0.6);
   font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: #f4eef8;
+  color: #f4f7ff;
   pointer-events: none;
   animation: ttFadeUp 0.5s var(--ease-out) both;
 }
@@ -872,8 +872,8 @@ html {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #f6b6d2;
-  box-shadow: 0 0 10px #f6b6d2;
+  background: #b9eaff;
+  box-shadow: 0 0 10px #b9eaff;
 }
 html.theme-owner .tt-rail,
 html.theme-owner .tt-pill {
@@ -947,12 +947,12 @@ html.theme-owner .tt-pill {
 
 /* ---------- Spideyy console on the dark theme ---------- */
 .home-ai-scrapbook-card {
-  background: linear-gradient(165deg, rgba(23, 14, 40, 0.97), rgba(22, 12, 44, 0.98)) !important;
+  background: linear-gradient(165deg, rgba(23, 14, 40, 0.97), rgba(7, 17, 32, 0.98)) !important;
 }
 .home-ai-chip {
   background: rgba(255, 255, 255, 0.06) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  color: #f2cfe2 !important;
+  color: #c4eaff !important;
 }
 .home-ai-chip:hover:not(:disabled) {
   background: var(--brand) !important;
@@ -971,7 +971,7 @@ html.theme-owner .tt-pill {
 }
 .home-ai-chips-label,
 .home-ai-badge span {
-  color: #a597b6 !important;
+  color: #94a3b8 !important;
 }
 
 /* ---------- Finale: the stars draw the Trinity mark above the last call ---------- */
@@ -1158,7 +1158,7 @@ html.theme-owner .tt-pill {
     font-weight: 600;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: #f6b6d2;
+    color: #b9eaff;
   }
   .tt-atom.is-orbiting .tt-member-tags {
     display: none;
@@ -1226,7 +1226,7 @@ html.theme-owner .tt-pill {
   max-width: 320px;
   font-family: var(--font-head) !important;
   font-size: 14px;
-  color: #f6b6d2;
+  color: #b9eaff;
 }
 .tt-layer-progress i {
   flex: 1;
@@ -1251,7 +1251,7 @@ html.theme-owner .tt-pill {
   width: 46% !important;
   height: auto;
   aspect-ratio: 1;
-  color: #f08bb4;
+  color: #38bdf8;
   opacity: 0.38 !important;
 }
 .tt-layer-card .tt-layer-actions {

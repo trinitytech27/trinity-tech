@@ -32,7 +32,7 @@ export const projects = [
     short: "TicketX",
     category: "Booking Platform / Web Application",
     kind: "Applications",
-    url: "https://ticket-x-theta.vercel.app/",
+    url: "https://ticket-x-spideyy.vercel.app/",
     image: "/media/ticketx.webp",
     mobile: "/media/ticketx-mobile.webp",
     color: "#b23e32",
@@ -979,8 +979,8 @@ export const defaults = {
     },
   ],
   knowledge:
-    "Trinity Tech provides professional web development and digital solutions. Sanjay is Co-Founder at CodeXa Agency, a separate affiliation, not a sixth project.",
-  seoTitle: "Trinity Tech — Build. Innovate. Transform.",
+    "Trinity Tech provides professional web development and digital solutions.",
+  seoTitle: "Trinity Tech — Design. Build. Grow.",
   seoDescription:
     "Trinity Tech builds modern websites, UI/UX and custom digital solutions for businesses, startups and personal brands. Your Vision. Our Technology. Infinite Possibilities.",
   assistantWelcome:
@@ -1023,7 +1023,7 @@ export const defaults = {
 /* Trinity Tech brand content (homepage) */
 export const brand = {
   tagline: "Your Vision. Our Technology. Infinite Possibilities.",
-  motto: ["Build", "Innovate", "Transform"],
+  motto: ["Design", "Build", "Grow"],
   mission:
     "To empower businesses and individuals with modern digital solutions that help them grow, connect with customers, and succeed online.",
   vision:

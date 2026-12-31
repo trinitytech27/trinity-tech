@@ -1,69 +1,21 @@
-import { useState } from "react";
+import { T } from "../locale";
 import { Link } from "react-router-dom";
-import { ArrowRight, Minus, Plus, Radar, Rocket } from "lucide-react";
-import { publicFaqs } from "../content";
-import { useRefreshOnLoad } from "../FX3D";
-import { ContactStrip } from "./Shared";
-
-/** FAQ: everything closed at first; opening one never hides the others. */
-function Faq() {
-  const [open, setOpen] = useState<number[]>([]);
-  const toggle = (i: number) => setOpen((o) => (o.includes(i) ? o.filter((x) => x !== i) : [...o, i]));
-  return (
-    <div className="tt-faq" data-reveal>
-      {publicFaqs.map((f, i) => {
-        const isOpen = open.includes(i);
-        return (
-          <div className={"tt-faq-item" + (isOpen ? " open" : "")} key={f.q}>
-            <button type="button" aria-expanded={isOpen} onClick={() => toggle(i)}>
-              <span>{f.q}</span>
-              {isOpen ? <Minus size={18} /> : <Plus size={18} />}
-            </button>
-            <div className="tt-faq-a">
-              <p>{f.a}</p>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-export default function ContactPage() {
-  useRefreshOnLoad();
-  return (
-    <div className="tt-page">
-      {/* NEC-style contact hero with the animated Trinity emblem */}
-      <ContactStrip page />
-
-      <section className="tt-section wrap" data-section="Next Steps" aria-label="Next steps">
-        <div className="tt-grid-2" data-reveal="rise">
-          <Link to="/project" className="tt-glass tt-action">
-            <Rocket size={26} />
-            <div>
-              <h3>Start a project</h3>
-              <p>Five easy steps — choose what you need and get an honest proposal with your tracking ID.</p>
-            </div>
-            <ArrowRight size={20} className="tt-action-go" />
-          </Link>
-          <Link to="/track" className="tt-glass tt-action">
-            <Radar size={26} />
-            <div>
-              <h3>Track your project</h3>
-              <p>Already submitted an enquiry? Check your project status with your tracking ID.</p>
-            </div>
-            <ArrowRight size={20} className="tt-action-go" />
-          </Link>
-        </div>
-      </section>
-
-      <section className="tt-section wrap tt-narrow" data-section="FAQ" data-stars="icon:handshake@top" aria-label="Frequently asked questions">
-        <header className="tt-section-head center" data-reveal>
-          <span className="tt-eyebrow">FAQ</span>
-          <h2 className="tt-title">Questions clients ask.</h2>
-        </header>
-        <Faq />
-      </section>
-    </div>
-  );
+import { ArrowRight, ArrowUpRight, Mail, MessageCircle, Phone, Radar, Rocket, MapPin } from "lucide-react";
+import { publicFaqs, mainContact } from "../content";
+import { InnerIntro, InnerHeading } from "./InnerPage";
+export default function ContactPage(){
+ return <div className="tt-page tt-inner">
+  <InnerIntro kicker="Contact" title="Get in touch"/>
+  <section className="wrap tt-inner-section" data-section="Contact" aria-label="Contact Trinity Tech"><div className="tt-inner-services">
+   <a className="tt-inner-card tt-inner-contact" href={"mailto:"+mainContact.email}><Mail size={22}/><div><small><T>{"Email"}</T></small><b>{mainContact.email}</b></div><ArrowUpRight size={18}/></a>
+   <a className="tt-inner-card tt-inner-contact" href={mainContact.phoneHref}><Phone size={22}/><div><small><T>{"Call"}</T></small><b>{mainContact.phone}</b></div><ArrowUpRight size={18}/></a>
+   <a className="tt-inner-card tt-inner-contact" href={mainContact.whatsappHref} target="_blank" rel="noopener noreferrer"><MessageCircle size={22}/><div><small><T>{"WhatsApp"}</T></small><b>{mainContact.whatsapp}</b></div><ArrowUpRight size={18}/></a>
+   <div className="tt-inner-card tt-inner-contact"><MapPin size={22}/><div><small>Based in</small><b>Narasaraopet, Andhra Pradesh</b></div></div>
+  </div></section>
+  <section className="wrap tt-inner-section" data-section="Next Steps" aria-label="Next steps"><InnerHeading title="Your project"/><div className="tt-inner-rows">
+   <Link to="/project" className="tt-inner-card tt-inner-contact"><Rocket size={22}/><div><b><T>{"Start a project"}</T></b></div><ArrowRight size={18}/></Link>
+   <Link to="/track" className="tt-inner-card tt-inner-contact"><Radar size={22}/><div><b><T>{"Track your project"}</T></b></div><ArrowRight size={18}/></Link>
+  </div></section>
+  <section className="wrap tt-inner-section tt-inner-faq" data-section="FAQ" aria-label="Frequently asked questions"><InnerHeading title="Frequently asked questions"/>{publicFaqs.map(f=><details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}</section>
+ </div>;
 }

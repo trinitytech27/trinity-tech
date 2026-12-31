@@ -16,6 +16,9 @@ import {
   X,
 } from "lucide-react";
 import { defaults } from "./content";
+import { filterEnquiries, filterProjects } from "./adminFilters.mjs";
+import "./admin-workspace.css";
+import SupportTickets from "./SupportTickets";
 import { AdminOverview, AdminSettings, ComposeMail, UpdatesEditor, accessLabel, allowedTab, isSuper, labelOf, navFor, readPrefs, type ComposeInit, type Me } from "./AdminExtras";
 
 const auth =
@@ -60,6 +63,8 @@ export default function Admin() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [serviceFilter, setServiceFilter] = useState("all");
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
+  const [projectSearch, setProjectSearch] = useState("");
+  const [projectFilter, setProjectFilter] = useState("all");
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // Notifications
@@ -198,6 +203,7 @@ export default function Admin() {
 
   async function load() {
     const d = await api();
+    if (!d?.me || !["admin", "superadmin"].includes(d.me.access)) throw Error("Account access could not be verified.");
     setData(d);
     setSite(d.site);
     setStage("workspace");
@@ -265,37 +271,9 @@ export default function Admin() {
     "Security",
   ];
 
-  // Enquiry filtering & sorting logic
-  const filteredEnquiries = useMemo(() => {
-    if (!data?.enquiries) return [];
-    return data.enquiries
-      .filter((r: any) => {
-        if (statusFilter === "unread") return !r.read;
-        if (statusFilter !== "all" && r.status !== statusFilter) return false;
-        if (serviceFilter !== "all" && r.data?.service !== serviceFilter) return false;
-        if (search.trim()) {
-          const q = search.toLowerCase();
-          const match =
-            r.tracking_code?.toLowerCase().includes(q) ||
-            r.data?.name?.toLowerCase().includes(q) ||
-            r.data?.email?.toLowerCase().includes(q) ||
-            r.data?.company?.toLowerCase().includes(q) ||
-            r.data?.business_name?.toLowerCase().includes(q) ||
-            r.phone?.toLowerCase().includes(q) ||
-            r.data?.phone?.toLowerCase().includes(q) ||
-            r.data?.whatsapp?.toLowerCase().includes(q) ||
-            r.data?.description?.toLowerCase().includes(q) ||
-            r.notes?.toLowerCase().includes(q);
-          if (!match) return false;
-        }
-        return true;
-      })
-      .sort((a: any, b: any) => {
-        const timeA = new Date(a.created_at).getTime();
-        const timeB = new Date(b.created_at).getTime();
-        return sortOrder === "newest" ? timeB - timeA : timeA - timeB;
-      });
-  }, [data?.enquiries, statusFilter, serviceFilter, search, sortOrder]);
+  const filteredEnquiries = useMemo(() => filterEnquiries(data?.enquiries, { search, statusFilter, serviceFilter, sortOrder }), [data?.enquiries, search, statusFilter, serviceFilter, sortOrder]);
+  const filteredProjects = useMemo(() => filterProjects(data?.projects, { search: projectSearch, statusFilter: projectFilter }), [data?.projects, projectSearch, projectFilter]);
+  const projectStatuses: string[] = Array.from(new Set<string>((data?.projects || []).map((p: any) => String(p.status || "")).filter(Boolean))).sort();
 
   // everyone we can email: enquiry senders and client projects
   const contacts = useMemo(
@@ -322,6 +300,7 @@ export default function Admin() {
 
   // open a section (closes the phone menu, scrolls to top)
   function goTo(t: string) {
+    if (!allowedTab(t, me)) return;
     setTab(t);
     setNavOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -331,6 +310,13 @@ export default function Admin() {
   useEffect(() => {
     if (data?.me && !allowedTab(tab, me)) setTab("Overview");
   }, [tab, data?.me]);
+
+  useEffect(() => {
+    if (!navOpen && !showNotifications) return;
+    function escape(e: KeyboardEvent) { if (e.key === "Escape") { setNavOpen(false); setShowNotifications(false); } }
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [navOpen, showNotifications]);
 
   // chime / desktop alert when a new enquiry arrives (Settings → Notifications)
   const lastUnread = useRef<number | null>(null);
@@ -532,11 +518,11 @@ export default function Admin() {
         <>
           {/* WORKSPACE CHROME: top bar (notifications first) + sidebar */}
           <header className="tt-adm-top">
-            <button type="button" className="tt-adm-burger" aria-label={navOpen ? "Close menu" : "Open menu"} aria-expanded={navOpen} onClick={() => setNavOpen(!navOpen)}>
+            <button type="button" className="tt-adm-burger" aria-label={navOpen ? "Close menu" : "Open menu"} aria-expanded={navOpen} aria-controls="admin-sections" onClick={() => setNavOpen(!navOpen)}>
               {navOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
             <a className="tt-adm-brand" href="/" target="_blank" rel="noreferrer" aria-label="Open the public site">
-              <img src="/brand/trinity-emblem.webp" alt="" width={38} height={26} />
+              <img src="/brand/trinity-emblem.svg" alt="" width={38} height={26} />
               <span><b>Trinity Tech</b><small>Admin</small></span>
             </a>
             <h1 className="tt-adm-title">{labelOf(tab)}</h1>
@@ -590,7 +576,7 @@ export default function Admin() {
             </div>
           </header>
 
-          <nav className={"tt-adm-side" + (navOpen ? " open" : "")} aria-label="Admin sections">
+          <nav id="admin-sections" className={"tt-adm-side" + (navOpen ? " open" : "")} aria-label="Admin sections">
             {navFor(me).map((g) => (
               <div key={g.title} className="tt-adm-group">
                 <span className="tt-adm-gtitle">{g.title}</span>
@@ -615,7 +601,7 @@ export default function Admin() {
               <span><b>{me?.name || adminName?.name || "Admin"}</b><small>{accessLabel(me)}</small></span>
             </button>
           </nav>
-          {navOpen && <div className="tt-adm-scrim" onClick={() => setNavOpen(false)} />}
+          {navOpen && <button type="button" className="tt-adm-scrim" aria-label="Close navigation" onClick={() => setNavOpen(false)} />}
 
           {tab === "Overview" && (
             <div className="tt-admin-welcome">
@@ -632,6 +618,8 @@ export default function Admin() {
               </div>
             </div>
           )}
+
+          {tab === "Support" && <SupportTickets tickets={data?.supportTickets || []} ready={data?.supportReady === true} api={api} onChanged={loadSilently} />}
 
           {tab === "Settings" && (
             <AdminSettings me={me} profile={adminName} busy={busy} onSignOut={(all) => void logout(all)} goTo={goTo} />
@@ -736,15 +724,26 @@ export default function Admin() {
                 </button>
               </div>
 
+              <div className="tt-admin-filter" aria-label="Filter client projects">
+                <label>Search projects<input type="search" value={projectSearch} onChange={(e) => setProjectSearch(e.target.value)} placeholder="Name, code or service" /></label>
+                <label>Status<select aria-label="Project status" value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)}>
+                  <option value="all">All statuses</option>
+                  {projectStatuses.map((value) => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}
+                </select></label>
+                <button type="button" className="button secondary" disabled={!projectSearch && projectFilter === "all"} onClick={() => { setProjectSearch(""); setProjectFilter("all"); }}>Reset</button>
+                <span className="tt-admin-filter-count" role="status">{filteredProjects.length} of {data?.projects?.length || 0} projects</span>
+              </div>
               {(!data?.projects || data.projects.length === 0) ? (
                 <div style={{ padding: "30px 20px", textAlign: "center", background: "var(--soft)", borderRadius: 6 }}>
                   <p style={{ margin: 0, fontSize: 14, color: "var(--muted)" }}>
                     No active client projects yet. You can convert an enquiry from the Enquiries tab or click "New Client Project" above.
                   </p>
                 </div>
+              ) : filteredProjects.length === 0 ? (
+                <p className="tt-ax-note" role="status">No projects match these filters.</p>
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                  {data.projects.map((p: any) => (
+                  {filteredProjects.map((p: any) => (
                     <div
                       key={p.id}
                       style={{

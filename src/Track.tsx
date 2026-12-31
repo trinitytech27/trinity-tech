@@ -1,3 +1,4 @@
+import { T } from "./locale";
 import { useState, useEffect } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import {
@@ -139,30 +140,19 @@ export default function Track() {
   return (
     <section className="page wrap">
       <span className="eyebrow">Client Portal · Project Tracking</span>
-      <h1>
-        Track your project’s<br />
-        <em>journey to launch.</em>
-      </h1>
+      <h1>Track your project.</h1>
 
       <div className="contact-grid">
         <aside className="contact-aside">
-          <h2>
-            Transparent
-            <br />
-            milestones.
-          </h2>
-          <p>
-            Every phase of design and engineering is tracked here. You can monitor progress,
-            verified timelines, and scheduled delivery dates in real time.
-          </p>
+          <h2>Need help?</h2>
 
           <div style={{ marginTop: 24 }}>
-            <p style={{ margin: "8px 0", fontSize: 13, color: "var(--muted)" }}>Direct enquiries:</p>
+            <p style={{ margin: "8px 0", fontSize: 13, color: "var(--muted)" }}><T>{"Direct enquiries:"}</T></p>
             <a href={"mailto:" + s.email}>{s.email}</a>
           </div>
 
           <p style={{ marginTop: 30 }}>Have a new project idea?</p>
-          <Link className="text-link" to="/contact">
+          <Link className="text-link" to="/project">
             Start a project brief <Arrow />
           </Link>
         </aside>
@@ -172,7 +162,7 @@ export default function Track() {
             <div>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
                 <Lock size={18} style={{ color: "var(--accent)" }} />
-                <span style={{ fontSize: 14, fontWeight: 600 }}>Verify Your Project Access</span>
+                <span style={{ fontSize: 14, fontWeight: 600 }}><T>{"Verify Your Project Access"}</T></span>
               </div>
               <p style={{ fontSize: 13, color: "var(--muted)", marginBottom: 24, lineHeight: 1.5 }}>
                 Enter the permanent Tracking ID from your confirmation email along with the email address
@@ -181,7 +171,7 @@ export default function Track() {
 
               <form onSubmit={handleVerify}>
                 <label>
-                  Tracking ID
+                  <T>{"Tracking ID"}</T>
                   <input
                     type="text"
                     required
@@ -197,7 +187,7 @@ export default function Track() {
                 </label>
 
                 <label>
-                  Registered Email Address
+                  <T>{"Registered Email Address"}</T>
                   <input
                     type="email"
                     required

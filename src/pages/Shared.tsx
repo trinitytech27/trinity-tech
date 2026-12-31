@@ -1,3 +1,4 @@
+import { T } from "../locale";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUp, Mail, MessageCircle, Phone } from "lucide-react";
 import { mainContact } from "../content";
@@ -13,8 +14,8 @@ export function EmblemCoin({ size = "md" }: { size?: "md" | "lg" }) {
         {Array.from({ length: 10 }).map((_, i) => (
           <span key={i} className="tt-coin-edge" style={{ "--d": i } as React.CSSProperties} />
         ))}
-        <img className="tt-coin-face front" src="/brand/trinity-emblem.webp" alt="" />
-        <img className="tt-coin-face back" src="/brand/trinity-emblem.webp" alt="" />
+        <img className="tt-coin-face front" src="/brand/trinity-emblem.svg" alt="" />
+        <img className="tt-coin-face back" src="/brand/trinity-emblem.svg" alt="" />
       </div>
       <span className="tt-coin-glow" />
     </div>
@@ -35,7 +36,7 @@ export function ContactStrip({ page = false }: { page?: boolean }) {
         <div className="tt-cshow-copy" data-reveal="from-left">
           <span className="tt-eyebrow">Let&apos;s Work Together</span>
           <h2 className="tt-display">
-            Your project <span className="tt-gradient-text">starts here.</span>
+            <T>{"Your project"}</T> <span className="tt-gradient-text"><T>{"starts here."}</T></span>
           </h2>
           <p className="tt-lede">
             We’re based in Narasaraopet, Andhra Pradesh. Talk to us directly — or start your project in five easy steps and get a
@@ -45,31 +46,31 @@ export function ContactStrip({ page = false }: { page?: boolean }) {
             <a href={"mailto:" + mainContact.email} className="tt-cshow-card wide">
               <Mail size={20} />
               <span>
-                <small>Email</small>
+                <small><T>{"Email"}</T></small>
                 {mainContact.email}
               </span>
             </a>
             <a href={mainContact.phoneHref} className="tt-cshow-card">
               <Phone size={20} />
               <span>
-                <small>Call</small>
+                <small><T>{"Call"}</T></small>
                 {mainContact.phone}
               </span>
             </a>
             <a href={mainContact.whatsappHref} target="_blank" rel="noreferrer" className="tt-cshow-card">
               <MessageCircle size={20} className="wa" />
               <span>
-                <small>WhatsApp</small>
+                <small><T>{"WhatsApp"}</T></small>
                 {mainContact.whatsapp}
               </span>
             </a>
           </div>
           <div className="tt-cshow-actions">
             <Link to="/project" className="tt-btn tt-btn-primary">
-              Start a Project <ArrowRight size={18} />
+              <T>{"Start a Project"}</T> <ArrowRight size={18} />
             </Link>
             <button type="button" className="tt-btn tt-btn-ghost" onClick={() => scrollToPageTop()}>
-              <ArrowUp size={17} /> Back to the beginning
+              <ArrowUp size={17} /> <T>{"Back to the beginning"}</T>
             </button>
           </div>
         </div>

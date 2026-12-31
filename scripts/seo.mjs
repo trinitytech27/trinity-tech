@@ -130,7 +130,8 @@ for (const [path, rawTitle, desc, projectData, person] of pages) {
       "founder": leadership.filter((m) => /founder/i.test(m.role)).map(personRef),
       "employee": leadership.map(personRef),
       "sameAs": [
-        "https://www.instagram.com/trinitytechin.com_/"
+        "https://www.instagram.com/trinitytechin.com_/",
+        "https://www.linkedin.com/company/trinitytechin/"
       ]
     });
   } else if (path === "about" || path === "contact") {

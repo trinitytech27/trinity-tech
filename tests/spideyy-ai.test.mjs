@@ -571,7 +571,7 @@ test("Phase 10 - Test 9: User 'Hello.' responds naturally without unnecessary ad
     }
   );
 
-  assert.match(body.answer, /Welcome to Trinity Tech/i);
+  assert.match(body.answer, /hello|nice to meet|how can I help/i);
   // Pure greeting should have zero or at most no pushy marketing buttons
   assert.equal(body.links.length, 0);
 });
@@ -608,4 +608,27 @@ test("Phase 10 - Test 10: Provider unavailability simulation returns clearly ide
   // Must NOT claim to be live "AI assistant"
   assert.notEqual(body.mode, "AI assistant");
   assert.equal(body.mode, "FAQ guide");
+});
+
+test("Offline social replies are contextual and never attach sales links", async () => {
+  configureEnvironment({ SITE_URL: "http://127.0.0.1:3100", OPENAI_API_KEY: "" });
+  for (const [question, expected] of [
+    ["happy christmas", /Merry Christmas/i],
+    ["thank you", /welcome/i],
+    ["how are you?", /doing well/i],
+    ["bye", /take care/i],
+  ]) {
+    let body;
+    await handler({method:"POST",url:"/api/chat",headers:{origin:"http://127.0.0.1:3100"},body:{question}},
+      {setHeader(){},set statusCode(_){},end(str){body=JSON.parse(str)}});
+    assert.match(body.answer,expected);
+    assert.equal(body.mode,"FAQ guide");
+    assert.deepEqual(body.links,[]);
+  }
+});
+test("Shared browser/server offline social matcher respects real website requests", async () => {
+  const { socialReply } = await import("../src/socialReply.mjs");
+  assert.match(socialReply("Happy Christmas!"),/Christmas/);
+  assert.equal(socialReply("Hi, how much does a website cost?"),null);
+  assert.equal(socialReply("I want a Christmas shop website"),null);
 });

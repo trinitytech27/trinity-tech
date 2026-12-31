@@ -1,3 +1,5 @@
+import { socialReply } from "../src/socialReply.mjs";
+import { supportTicketInput, newSupportReference } from "./support-tickets.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { randomBytes } from "node:crypto";
 import process from "node:process";
@@ -200,6 +202,8 @@ function extractChatLinks(question, answer) {
 }
 
 function runIntelligentFallback(rawQ, history, _s) {
+  const social = socialReply(rawQ);
+  if (social) return { answer: social, mode: "FAQ guide", links: [] };
   const q = rawQ.toLowerCase().trim();
 
   // Analyze conversation history to extract persistent context
@@ -438,11 +442,9 @@ function runIntelligentFallback(rawQ, history, _s) {
 
   // Fallback default
   return {
-    answer: "Trinity Tech creates custom business websites, online stores, UI/UX designs, and custom web applications. You can share your project requirements directly through our Project page.",
+    answer: "I may not have a reliable answer for that while live AI is unavailable. Could you tell me a little more? I can help with Trinity Tech services, projects, pricing and contact details.",
     mode: "FAQ guide",
-    links: [
-      { label: "Start Your Project", url: "/project" }
-    ]
+    links: []
   };
 }
 function getSmtpConfig(e) {
@@ -505,6 +507,14 @@ const keep = (list, keyOf) => (Array.isArray(list) ? list.filter((x) => !REMOVED
 export function withNewDomains(saved) {
   if (!saved || saved === seed) return saved;
   const out = { ...saved };
+  // Correct only the known retired deployment; preserve other admin edits.
+  if (Array.isArray(saved.projects)) {
+    out.projects = saved.projects.map((project) =>
+      project.slug === "ticketx" && /^https:\/\/ticket-x-theta\.vercel\.app\/?$/.test(project.url)
+        ? { ...project, url: "https://ticket-x-spideyy.vercel.app/" }
+        : project,
+    );
+  }
   out.websiteCategories = keep(saved.websiteCategories, (c) => c.id);
   out.enquiryCategories = keep(saved.enquiryCategories, (c) => c.id);
   out.services = keep(saved.services, (c) => c.category);
@@ -536,7 +546,7 @@ async function rate(client, req, scope, max) {
   const key = digest(
     env().RATE_LIMIT_SALT +
       scope +
-      (scope.startsWith("pin:") || scope === "enquiry-global" ? "" : ip),
+      (scope.startsWith("pin:") || ["enquiry-global", "support-global"].includes(scope) ? "" : ip),
   );
   const allowed = await checked(
     client.rpc("studio_limit", { key_value: key, maximum: max, seconds: 3600 }),
@@ -795,6 +805,18 @@ export default async function handler(req, res) {
       }
 
       return send(201, { saved: true, trackingCode, emailStatus });
+    }
+
+    if (path === "/api/support-ticket" && req.method === "POST") {
+      if (!client) throw fail(503, "Support tickets are temporarily unavailable. Please contact the studio by email.");
+      const record = supportTicketInput(body);
+      await rate(client, req, "support-ticket", 4);
+      await rate(client, req, "support-global", 100);
+      const reference = newSupportReference();
+      const result = await client.from("studio_support_tickets").insert({ ...record, reference }).select("reference").single();
+      // Never show success or a reference before actual persistence is confirmed.
+      if (result.error || result.data?.reference !== reference) throw fail(503, "Your ticket could not be saved. Please try again later or contact the studio by email.");
+      return send(201, { reference });
     }
 
     if (path === "/api/track" && req.method === "POST") {
@@ -1066,7 +1088,7 @@ export default async function handler(req, res) {
             const systemPrompt =
               "You are Spideyy, the official intelligent website consultant and project advisor for Trinity Tech (a premier modern digital studio led by Sanjay, Co-Founder at CodeXa Agency)." +
               "\n\nCRITICAL CONVERSATIONAL GUIDELINES:" +
-              "\n1. NATURAL & AUTHENTIC TONE: Speak naturally, warmly, and professionally like an expert website consultant. Do NOT sound robotic, repetitive, or like a keyword-matching FAQ bot. Never start every answer with the same greeting." +
+              "\n1. NATURAL & AUTHENTIC TONE: Speak naturally, warmly, and professionally like an expert website consultant. Do NOT sound robotic, repetitive, or like a keyword-matching FAQ bot. Never start every answer with the same greeting. Reply naturally to greetings, holidays and thanks; do not redirect these to sales or add project CTAs. Answer unrelated questions honestly within your capability and never invent facts." +
               "\n2. ACTIVE CONVERSATION MEMORY: Maintain complete multi-turn context. Always remember what business the customer mentioned (e.g. clothing shop, cafe, studio), their earlier answers, and their preferences across the entire conversation. If they ask 'What business did I mention earlier?' or 'What did I just ask you?', refer accurately to their previous messages." +
               "\n3. STRICT RESPECT FOR NEGATIVE REQUIREMENTS: If a customer says 'I don't want online payments', 'no customer login', 'only WhatsApp orders', 'no admin dashboard', 'my budget is limited', or 'I already have a website'—STRICTLY RESPECT their choice. NEVER recommend or push features they specifically excluded. Recommend streamlined alternatives (e.g., product catalogue with WhatsApp ordering instead of full checkout)." +
               "\n4. ENGLISH & TELUGU-ENGLISH UNDERSTANDING: Understand natural English and conversational mixed Telugu-English (e.g., 'Naku clothing shop undhi, budget ₹5000. Simple website kavali', 'cost entha', 'ela start cheyali'). Understand their business, budget, and scope from the Telugu-English input and respond warmly in friendly English addressing their specific needs." +
@@ -1487,6 +1509,12 @@ export default async function handler(req, res) {
       if (req.method === "GET") {
         let projects = [];
         let emails = [];
+        let supportTickets = [];
+        let supportReady = false;
+        try {
+          const sr = await admin.from("studio_support_tickets").select("*").order("created_at", { ascending: false }).limit(200);
+          if (!sr.error && Array.isArray(sr.data)) { supportTickets = sr.data; supportReady = true; }
+        } catch { /* migration may not yet be applied */ }
         try {
           const pr = await admin.from("studio_projects").select("*").order("created_at", { ascending: false });
           if (pr.data) projects = pr.data;
@@ -1529,6 +1557,8 @@ export default async function handler(req, res) {
             env().SUPABASE_URL + "/storage/v1/object/public/studio-media/",
           projects,
           emails,
+          supportTickets,
+          supportReady,
           aiConfig: {
             provider: "OpenAI",
             configured: Boolean(env().OPENAI_API_KEY && env().OPENAI_API_KEY.trim().length > 5),
@@ -1563,6 +1593,14 @@ export default async function handler(req, res) {
             }),
           );
           await audit(client, "Website content published");
+          break;
+        }
+
+        case "support-ticket-status": {
+          if (!["open", "reviewing", "resolved"].includes(body.status) || typeof body.reference !== "string" || !/^TS-[A-F0-9]{32}$/.test(body.reference)) throw fail(400, "Invalid ticket update.");
+          const updated = await checked(admin.from("studio_support_tickets").update({ status: body.status, updated_at: new Date().toISOString() }).eq("reference", body.reference).select("reference").maybeSingle());
+          if (!updated) throw fail(404, "Ticket not found.");
+          await audit(client, "Support ticket " + body.reference + " set to " + body.status + " by " + me.name);
           break;
         }
 

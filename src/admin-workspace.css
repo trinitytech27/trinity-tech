@@ -1,0 +1,138 @@
+
+/* Admin-only, aligned with the public site's Earth and restrained glass styling. */
+html.tt-admin .tt-ws {
+  color-scheme:dark;
+  --paper:#10141c;
+  --panel:rgba(17,22,31,.78);
+  --soft:rgba(255,255,255,.06);
+  --line:rgba(232,242,255,.15);
+  --muted:#b0bbc9;
+  --ink:#edf1f7;
+  --accent:#85c4f2;
+  min-height:100dvh;
+  background:#080d16;
+}
+html.tt-admin .tt-ws::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(6,10,16,.5),rgba(6,10,16,.9) 70%),url("/brand/cosmic-earth-night.webp") center top / cover no-repeat;
+}
+html.tt-admin .tt-ws-main{position:relative;z-index:1;min-width:0;}
+html.tt-admin .admin-shell{color:#edf1f7;overflow-wrap:anywhere;}
+html.tt-admin .admin-shell:has(.admin-login){padding-inline:clamp(14px,4vw,32px);max-width:540px;margin-inline:auto}
+html.tt-admin .admin-shell .admin-card,
+html.tt-admin .admin-shell .tt-ax-card,
+html.tt-admin .admin-shell .tt-ov-stat,
+html.tt-admin .admin-shell .tt-admin-welcome,
+html.tt-admin .admin-shell .admin-summary div{
+  background:rgba(15,20,29,.66);border:1px solid rgba(231,240,255,.15);
+  box-shadow:0 8px 30px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.04);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:18px;
+  min-width:0;
+}
+html.tt-admin .admin-shell .tt-ax-card h3,
+html.tt-admin .admin-shell .admin-card h3,
+html.tt-admin .admin-shell .tt-adm-title{color:#edf1f7}
+html.tt-admin .admin-shell .tt-ax-note,
+html.tt-admin .admin-shell .tt-ax-kicker,
+html.tt-admin .admin-shell .tt-set-toggle small{color:#adbaca;line-height:1.5}
+html.tt-admin .admin-shell :is(input,textarea,select):not([type=checkbox]):not([type=radio]){
+  background:rgba(2,5,11,.44);border:1px solid rgba(221,239,255,.22);color:#edf1f7;
+  border-radius:11px;min-width:0;max-width:100%;min-height:44px;font-size:14px;
+}
+html.tt-admin .admin-shell :is(input,textarea,select):focus-visible,
+html.tt-admin .admin-shell :is(button,a):focus-visible{
+  outline:2px solid #a9d7ff;outline-offset:3px;
+}
+html.tt-admin .admin-shell label{color:#d8e2ee;min-width:0;}
+html.tt-admin .admin-shell .button.secondary,
+html.tt-admin .admin-shell .tt-ax-icon,
+html.tt-admin .admin-shell .tt-set-links button{
+  background:rgba(255,255,255,.065);border:1px solid rgba(229,240,255,.18);color:#edf1f7;
+}
+html.tt-admin .admin-shell .button:not(.secondary):not(.danger){
+  background:#dce9f4;color:#0a1825;border:1px solid #e8f3fc;box-shadow:none;
+}
+html.tt-admin .admin-shell .button:disabled{opacity:.48;cursor:not-allowed}
+html.tt-admin .admin-shell .tt-role{background:rgba(255,255,255,.07);color:#dce9f4;border-color:rgba(229,240,255,.2)}
+html.tt-admin .admin-shell .tt-role.super{background:rgba(117,184,234,.15);color:#cfe9ff;border-color:rgba(117,184,234,.36)}
+html.tt-admin .admin-shell .tt-adm-top{
+  background:rgba(8,13,20,.79);border-bottom:1px solid rgba(229,240,255,.17);
+  height:72px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+html.tt-admin .admin-shell .tt-adm-side{
+  top:72px;background:rgba(11,16,23,.91);border-right:1px solid rgba(229,240,255,.13);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+html.tt-admin .admin-shell .tt-adm-link{color:#b9c6d4;min-height:44px;border:1px solid transparent;white-space:normal}
+html.tt-admin .admin-shell .tt-adm-link:hover{background:rgba(255,255,255,.07);color:#edf1f7;}
+html.tt-admin .admin-shell .tt-adm-link.active{
+  background:rgba(255,255,255,.12);border-color:rgba(229,240,255,.2);color:#f0f6fe;
+}
+html.tt-admin .admin-shell .tt-adm-gtitle{color:#8294a8;}
+html.tt-admin .admin-shell :is(.tt-adm-burger,.tt-adm-bell,.tt-adm-me){
+  min-width:44px;min-height:44px;border-color:rgba(229,240,255,.2);background:rgba(255,255,255,.07);color:#edf1f7;
+}
+html.tt-admin .admin-shell .tt-adm-bell.has{animation:none}
+html.tt-admin .admin-shell .tt-adm-pop{background:rgba(11,16,23,.98);border-color:rgba(229,240,255,.19)}
+html.tt-admin .admin-shell .tt-adm-who{background:rgba(255,255,255,.055);border-color:rgba(229,240,255,.14)}
+html.tt-admin .admin-shell .tt-adm-scrim{top:72px;border:0;border-radius:0;padding:0;cursor:pointer}
+html.tt-admin .admin-shell .tt-admin-filter{
+  margin:0 0 18px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px;align-items:end;
+}
+html.tt-admin .admin-shell .tt-admin-filter label{display:grid;gap:5px;font-size:12px;font-weight:600}
+html.tt-admin .admin-shell .tt-admin-filter-count{grid-column:1/-1;font-size:12px;color:#adbaca;}
+html.tt-admin .admin-shell .tt-role-preview{margin:16px 0;max-width:320px}
+html.tt-admin .admin-shell .tt-role-matrix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+html.tt-admin .admin-shell .tt-role-matrix section{background:rgba(255,255,255,.035);border:1px solid var(--line);padding:12px;border-radius:12px;min-width:0}
+html.tt-admin .admin-shell .tt-role-matrix h4{margin:0 0 8px;font-size:14px;}
+html.tt-admin .admin-shell .tt-role-matrix ul{margin:0;padding:0;list-style:none;}
+html.tt-admin .admin-shell .tt-role-matrix li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;font-size:12px;border-top:1px solid var(--line)}
+html.tt-admin .admin-shell .tt-role-matrix li span:last-child{font-size:11px;white-space:nowrap;}
+html.tt-admin .admin-shell .tt-role-matrix .allowed{color:#a7e9c4}
+html.tt-admin .admin-shell .tt-role-matrix .restricted{color:#bbc2cd}
+html.tt-admin .admin-shell .tt-ov-stats{gap:10px}
+html.tt-admin .admin-shell .tt-ov-stat{min-height:108px;overflow:hidden;color:#edf1f7;}
+html.tt-admin .admin-shell .tt-ax-grid{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+html.tt-admin .admin-shell :is(.tt-ov-main,.tt-ov-list li,.tt-ax-head,.tt-set-dl dd){min-width:0;overflow-wrap:anywhere}
+html.tt-admin .admin-shell .tt-ov-list li{flex-wrap:wrap}
+html.tt-admin .admin-shell .tt-ov-cols{align-items:start;}
+html.tt-admin .admin-shell .tt-adm-link svg{flex-shrink:0;}
+html.tt-admin .admin-shell .tt-adm-top .tt-adm-title{font-variant:normal;}
+html.tt-admin .admin-shell .tt-ax-modal{touch-action:auto;}
+@media(max-width:1023px){
+  html.tt-admin .admin-shell.tt-adm{padding:88px 16px 60px!important;}
+  html.tt-admin .admin-shell .tt-adm-side{width:min(280px,86vw);visibility:hidden;transform:translateX(-105%);transition:transform .22s ease,visibility .22s;}
+  html.tt-admin .admin-shell .tt-adm-side.open{visibility:visible;transform:translateX(0);width:min(280px,86vw);}
+  html.tt-admin .admin-shell .tt-ov-cols{grid-template-columns:1fr;}
+  html.tt-admin .admin-shell .tt-role-matrix{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  html.tt-admin .admin-shell.tt-adm{padding:78px 12px 36px!important}
+  html.tt-admin .admin-shell .tt-adm-top{height:64px;padding:0 10px;gap:8px}
+  html.tt-admin .admin-shell .tt-adm-side,html.tt-admin .admin-shell .tt-adm-scrim{top:64px;}
+  html.tt-admin .admin-shell .tt-adm-brand img{width:28px;height:25px}
+  html.tt-admin .admin-shell .tt-adm-tools{gap:6px}
+  html.tt-admin .admin-shell .tt-adm-title{font-size:15px}
+  html.tt-admin .admin-shell .tt-ov-stat{padding:12px;min-height:100px}
+  html.tt-admin .admin-shell .tt-admin-welcome{padding:14px;gap:10px}
+  html.tt-admin .admin-shell .tt-admin-welcome h2{font-size:18px;}
+  html.tt-admin .admin-shell .tt-ov-cols,.admin-shell .tt-set-links,.admin-shell .tt-role-matrix{grid-template-columns:minmax(0,1fr)}
+  html.tt-admin .admin-shell :is(.admin-card,.tt-ax-card){padding:14px!important;max-width:100%;border-radius:15px;}
+  html.tt-admin .admin-shell .tt-ax-head h3{font-size:18px}
+  html.tt-admin .admin-shell :is(.button,.tt-ax-icon,.tt-set-links button){min-height:44px;white-space:normal}
+  html.tt-admin .admin-shell .tt-admin-filter{grid-template-columns:minmax(0,1fr) auto}
+  html.tt-admin .admin-shell .tt-admin-filter label:first-child{grid-column:1/-1;}
+  html.tt-admin .admin-shell .tt-ov-list li{display:flex;gap:8px;align-items:center;}
+  html.tt-admin .admin-shell .tt-ov-badge{margin-left:auto;}
+  html.tt-admin .admin-shell .tt-ov-code{font-size:11px;}
+  html.tt-admin .admin-shell .tt-ax-actions .button{flex:1 1 100%}
+  html.tt-admin .admin-shell .tt-adm-pop{top:70px}
+  html.tt-admin .admin-shell :is(.form-grid,.admin-grid){grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  html.tt-admin .admin-shell :is(.tt-adm-side,.tt-adm-link,.tt-ov-stat,.tt-ax-card,.admin-card,.tt-admin-welcome){animation:none;transition:none}
+}
+
+html.tt-admin .admin-shell .tt-support-ticket{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04);overflow-wrap:anywhere}
+html.tt-admin .admin-shell .tt-support-ticket header{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;font-size:13px}
+html.tt-admin .admin-shell .tt-support-ticket .tt-ax-actions label{flex:1 1 140px;max-width:240px}

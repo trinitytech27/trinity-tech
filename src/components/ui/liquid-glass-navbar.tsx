@@ -16,6 +16,7 @@ export type NimbusFx = "plane" | "drop" | "spin" | "glow" | "wave" | "pop" | "no
 
 export type LiquidNavItem = {
   label: string
+  shortLabel?: string
   href?: string
   icon?: React.ReactNode
   /** the little scene the icon plays when tapped */
@@ -31,8 +32,12 @@ export type LiquidNavbarProps = {
   tone?: "light" | "dark"
   /** icons only */
   compact?: boolean
+  /** Render liquid glass only during interaction; lower pixel density. */
+  economy?: boolean
   /** soft synthesized "plip" on tap (no audio files) */
   sound?: boolean
+  routeControl?: boolean
+  dock?: boolean
   className?: string
   style?: React.CSSProperties
 }
@@ -138,11 +143,11 @@ void main(){
  float spec=pow(max(dot(reflect(-normalize(vec3(-.45,-.8,.85)),n),V),0.),70.);
  float spec2=pow(max(dot(reflect(-normalize(vec3(.6,.75,.7)),n),V),0.),22.)*.3;
  float fres=clamp((1.-n.z)*4.,0.,1.);
- vec3 irid=.5+.5*cos(6.2831*(vec3(0.,.33,.67)+fres*.85+p.x*.0028+uTime*.035));
+ vec3 irid=mix(vec3(.64,.85,1.),vec3(.98,1.,1.),.5+.5*cos(6.2831*(fres*.7+p.x*.0028+uTime*.018)));
  float pm=smoothstep(1.,-1.,dp);float dm=smoothstep(1.,-1.,dd)*smoothstep(1.,-2.,dp);
  float sh=smoothstep(9.,-9.,dropD(p-vec2(0.,5.)))*(1.-dm)*pm*(.11+.07*uDark);
  vec3 c=vec3(0.,.14,.36)*sh;float a=sh;
- float pa=clamp(pm*(fres*.5+spec*.9+spec2),0.,1.);
+ float pa=clamp(pm*(fres*.30+spec*.60+spec2*.65),0.,1.);
  c=mix(vec3(1.),irid,.5*fres)*pa+c*(1.-pa);a=pa+a*(1.-pa);
  float th=lens(dd,11.);
  float cs=caus((p+n.xy*th*18.)*.085,uTime*.9);
@@ -150,11 +155,11 @@ void main(){
  float rim=dm*(1.-smoothstep(0.,8.,-dd));
  float cres=dm*smoothstep(.12,.55,dot(n.xy,normalize(vec2(.55,.85))))*smoothstep(0.,3.,-dd);
  float body=.5+.5*clamp(-n.y*3.,-1.,1.);
- float da=dm*(.26+.14*body)*(1.-.35*uDark);vec3 dc=mix(tint,vec3(1.),body*.6);
- float la=rim*.22;vec3 lc=mix(vec3(0.,.42,.78),vec3(.1,.55,.95),uDark);dc=lc*la+dc*da*(1.-la);da=la+da*(1.-la);
- la=clamp(cres*.7+smoothstep(.6,1.,cs)*.28*th*dm,0.,1.);dc=vec3(1.)*la+dc*(1.-la);da=la+da*(1.-la);
- la=clamp(dm*(spec*1.2+spec2*.5),0.,1.);dc=vec3(1.)*la+dc*(1.-la);da=la+da*(1.-la);
- la=dm*smoothstep(-2.,0.,dd)*.4;dc=mix(vec3(1.),irid,.35)*la+dc*(1.-la);da=la+da*(1.-la);
+ float da=dm*(.11+.09*body);vec3 dc=mix(vec3(.88,.93,.97),vec3(1.),body*.6)*da;
+ float la=rim*.12;vec3 lc=mix(vec3(0.,.42,.78),vec3(.1,.55,.95),uDark);dc=lc*la+dc*da*(1.-la);da=la+da*(1.-la);
+ la=clamp(cres*.45+smoothstep(.6,1.,cs)*.14*th*dm,0.,1.);dc=vec3(1.)*la+dc*(1.-la);da=la+da*(1.-la);
+ la=clamp(dm*(spec*.80+spec2*.30),0.,1.);dc=vec3(1.)*la+dc*(1.-la);da=la+da*(1.-la);
+ la=dm*smoothstep(-2.,0.,dd)*.28;dc=mix(vec3(1.),irid,.35)*la+dc*(1.-la);da=la+da*(1.-la);
  c=dc+c*(1.-da);a=da+a*(1.-da);
  gl_FragColor=vec4(c,a);
 }`
@@ -176,6 +181,7 @@ function makeState() {
     q: 0,
     mouse: { x: 0, y: 0, s: 0, on: false },
     moving: false,
+    dragging: false,
     split: false,
     ready: false,
     w: 0,
@@ -232,6 +238,9 @@ export function LiquidNavbar({
   tone = "light",
   compact,
   sound = false,
+  economy = false,
+  routeControl = false,
+  dock = false,
   className,
   style,
 }: LiquidNavbarProps) {
@@ -260,7 +269,7 @@ export function LiquidNavbar({
     const r = T.r * (1 - 0.3 * thin)
     if (s.glc) {
       const { gl: g, u } = s.glc
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = Math.min(window.devicePixelRatio || 1, economy ? .82 : 2)
       g.viewport(0, 0, g.drawingBufferWidth, g.drawingBufferHeight)
       g.uniform2f(u.uRes, s.w + PAD * 2, s.h + PAD * 2)
       g.uniform1f(u.uDpr, dpr)
@@ -279,7 +288,7 @@ export function LiquidNavbar({
       g.uniform4fv(u.uRip, rips)
       g.uniform3f(u.uMouse, s.mouse.x, s.mouse.y, s.mouse.s)
       g.uniform1f(u.uDark, darkRef.current)
-      g.uniform1f(u.uAmb, s.reduce ? 0 : 1)
+      g.uniform1f(u.uAmb, s.reduce || economy ? 0 : 1)
       g.clearColor(0, 0, 0, 0)
       g.clear(g.COLOR_BUFFER_BIT)
       g.drawArrays(g.TRIANGLES, 0, 3)
@@ -289,7 +298,7 @@ export function LiquidNavbar({
       dropRef.current.style.width = `${width}px`
       dropRef.current.style.transform = `translateX(${left}px) scaleY(${s.sy.s})`
     }
-  }, [])
+  }, [economy])
 
   /* ---- physics ---- */
   const step = React.useCallback((dt: number, now: number) => {
@@ -299,7 +308,7 @@ export function LiquidNavbar({
     s.q += (T.q - s.q) * Math.min(1, dt * 12)
     const bodies = [s.a, s.b]
     let still = true
-    if (s.reduce) {
+    if (s.dragging && !s.reduce) { s.a.x=T.x; s.a.v=0; s.b.v+=(132*(T.x-s.b.x)-18*s.b.v)*dt; s.b.x+=s.b.v*dt; s.sy.s=1.03; s.sy.v=0; still=false; } else if (s.reduce) {
       s.a.x = s.b.x = T.x; s.a.v = s.b.v = 0; s.sy.s = 1; s.sats = []
     } else {
       bodies.forEach((B, i) => {
@@ -370,18 +379,19 @@ export function LiquidNavbar({
       s.last = now
       step(dt, now)
       draw()
-      const busy = s.moving || s.rips.length || s.sats.length || s.mouse.s > 0.01
+      const mouseTarget = s.mouse.on ? 1 : 0;
+      const busy = s.dragging || s.moving || s.rips.length || s.sats.length || Math.abs(s.mouse.s - mouseTarget) > 0.015
       // ambient water keeps moving while visible; reduced-motion only animates on change
-      if (s.visible && (!s.reduce || busy)) s.raf = requestAnimationFrame(tick)
+      if (s.visible && ((!s.reduce && !economy) || busy)) s.raf = requestAnimationFrame(tick)
       else s.raf = 0
     }
     s.raf = requestAnimationFrame(tick)
-  }, [draw, step])
+  }, [draw, step, economy])
 
   /* ---- layout ---- */
   const measure = React.useCallback(() => {
     const nav = navRef.current
-    const el = itemRefs.current[current]
+    const el = itemRefs.current[Math.max(0,current)]
     if (!nav || !el) return
     const s = st.current
     s.w = nav.offsetWidth
@@ -404,7 +414,7 @@ export function LiquidNavbar({
     T.x = nx
     const cv = canvasRef.current
     if (cv) {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = Math.min(window.devicePixelRatio || 1, economy ? .82 : 2)
       const W = s.w + PAD * 2, Hh = s.h + PAD * 2
       if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Hh * dpr)) {
         cv.width = Math.round(W * dpr)
@@ -414,15 +424,15 @@ export function LiquidNavbar({
       }
     }
     loop()
-  }, [current, loop])
+  }, [current, loop, economy])
 
   React.useEffect(() => {
-    setRefract(supportsRefraction())
+    setRefract(!economy && supportsRefraction())
     const s = st.current
     s.reduce = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
     const cv = canvasRef.current
     s.glc = cv ? initGL(cv) : null
-    if (!s.glc) setGl("off")
+    setGl(s.glc ? "on" : "off")
     const lost = (e: Event) => { e.preventDefault(); s.glc = null; setGl("off") }
     cv?.addEventListener("webglcontextlost", lost)
     const io = new IntersectionObserver(([e]) => { s.visible = e.isIntersecting; if (s.visible) loop() })
@@ -436,7 +446,7 @@ export function LiquidNavbar({
       cancelAnimationFrame(s.raf)
       s.raf = 0
     }
-  }, [loop])
+  }, [loop, economy])
 
   React.useLayoutEffect(() => { measure() }, [measure, items.length, compact])
   const measureRef = React.useRef(measure)
@@ -499,7 +509,7 @@ export function LiquidNavbar({
     if (i !== current) {
       if (active === undefined) setInner(i)
       onChange?.(i, items[i])
-    }
+    } else if(routeControl) { onChange?.(i,items[i]) }
   }
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -510,21 +520,88 @@ export function LiquidNavbar({
     itemRefs.current[n]?.focus()
   }
 
-  const onMove = (e: React.PointerEvent) => {
-    if (e.pointerType !== "mouse") return
-    const p = local(e.clientX, e.clientY)
-    const s = st.current
-    s.mouse.x = p.x
-    s.mouse.y = p.y
-    s.mouse.on = true
-    loop()
+  // Same physically animated two-body water lens on both desktop and dock.
+  // Pointer capture is acquired on press (and native link dragging disabled).
+  // A hold blooms the pill; a horizontal slide also engages immediately,
+  // rather than cancelling before the long-press timer can finish.
+  const drag = React.useRef<{id:number;startX:number;startY:number;index:number;held:boolean;timer:number;left:number;centers:number[];target:HTMLElement} | null>(null)
+  const suppress = React.useRef(0)
+  const setTarget = (i:number) => {
+    const s=st.current, el=itemRefs.current[i]; if(!el)return
+    s.t.x=PAD+el.offsetLeft+el.offsetWidth/2
+    s.t.r=el.offsetHeight/2
+    s.t.q=Math.max(0,el.offsetWidth/2-s.t.r)
+    s.lead=Math.abs(s.t.x-s.a.x)<=Math.abs(s.t.x-s.b.x)?0:1
+    s.lagFrom=0;s.moving=true;s.split=false;loop()
   }
-
+  const begin = (g:NonNullable<typeof drag.current>, pointerX:number) => {
+    if(drag.current!==g||g.held)return
+    clearTimeout(g.timer);g.held=true
+    const s=st.current,nav=navRef.current; if(!nav)return
+    nav.dataset.dragging="true"
+    s.dragging=true;s.moving=true;s.split=false;s.lagFrom=0
+    s.sats=[];setTarget(g.index);s.lead=0
+    s.t.q = Math.min(s.w/3,Math.max(9,s.t.q*1.20+7))
+    s.q=s.t.q
+    s.a.x=s.b.x=PAD+g.centers[g.index];s.a.v=s.b.v=0
+    s.sy.s=1.03;s.sy.v=0
+    moveLens(g,pointerX);loop()
+  }
+  const moveLens = (g:NonNullable<typeof drag.current>, pointerX:number) => {
+    const s=st.current;
+    const half=s.t.q+s.t.r+3
+    const x=PAD+Math.max(half,Math.min(s.w-half,pointerX-g.left))
+    s.t.x=x;s.a.x=x;s.a.v=0;s.moving=true;s.split=false
+    s.mouse.x=x;s.mouse.y=s.t.cy;s.mouse.on=true;loop()
+  }
+  const onPointerDown = (e:React.PointerEvent<HTMLElement>) => {
+    const nav=navRef.current
+    if(!nav||e.button!==0||!e.isPrimary||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return
+    const point=local(e.clientX,e.clientY);ripple(point.x,point.y,.8)
+    if(!routeControl)return
+    const index=itemRefs.current.findIndex(x=>x?.contains(e.target as Node))
+    if(index<0||!itemRefs.current[index])return
+    const target=itemRefs.current[index]!,left=nav.getBoundingClientRect().left
+    const centers=itemRefs.current.map(el=>el?el.offsetLeft+el.offsetWidth/2:0)
+    const g={id:e.pointerId,startX:e.clientX,startY:e.clientY,index,held:false,timer:0,left,centers,target}
+    drag.current=g
+    try{target.setPointerCapture(e.pointerId)}catch{}
+    g.timer=window.setTimeout(()=>begin(g,g.startX),140)
+  }
+  const finish = (e:React.PointerEvent<HTMLElement>,cancel=false) => {
+    const g=drag.current;if(!g||g.id!==e.pointerId)return
+    clearTimeout(g.timer);drag.current=null
+    const nav=navRef.current,s=st.current
+    if(g.target.hasPointerCapture(e.pointerId)){try{g.target.releasePointerCapture(e.pointerId)}catch{}}
+    if(!g.held)return
+    e.preventDefault();s.dragging=false;s.mouse.on=false
+    if(nav)delete nav.dataset.dragging
+    suppress.current=performance.now()+430
+    if(nav)nav.dataset.suppressClick=String(suppress.current)
+    const localX=e.clientX-g.left
+    const nearest=g.centers.reduce((best,c,i)=>Math.abs(localX-c)<Math.abs(localX-g.centers[best])?i:best,0)
+    const chosen=cancel?Math.max(0,current):nearest
+    setTarget(chosen)
+    if(!cancel){ripple(s.t.x,s.t.cy,1.1);select(chosen)}
+  }
+  React.useEffect(()=>()=>{const g=drag.current;if(g)clearTimeout(g.timer);drag.current=null},[])
+  const onMove = (e: React.PointerEvent<HTMLElement>) => {
+    const g=drag.current
+    if(g&&g.id===e.pointerId){
+      if(!g.held&&Math.abs(e.clientX-g.startX)>6)begin(g,e.clientX)
+      if(g.held){e.preventDefault();moveLens(g,e.clientX);return}
+    }
+    if(e.pointerType!=="mouse")return
+    const p=local(e.clientX,e.clientY),s=st.current
+    s.mouse.x=p.x;s.mouse.y=p.y;s.mouse.on=true;loop()
+  }
   return (
     <nav
       ref={navRef as any}
       className={["nimbus-nav", className].filter(Boolean).join(" ")}
       data-tone={tone}
+      data-route-control={routeControl?"true":undefined}
+      data-empty={current<0?"true":undefined}
       data-gl={gl}
       data-compact={compact === undefined ? undefined : String(compact)}
       data-refract={refract ? "on" : "off"}
@@ -532,7 +609,10 @@ export function LiquidNavbar({
       onKeyDown={onKeyDown}
       onPointerMove={onMove}
       onPointerLeave={() => { st.current.mouse.on = false; loop() }}
-      onPointerDown={(e) => { const p = local(e.clientX, e.clientY); ripple(p.x, p.y, 0.8) }}
+      onPointerDown={onPointerDown}
+      onPointerUp={e=>finish(e)} onPointerCancel={e=>finish(e,true)} onLostPointerCapture={e=>finish(e,true)}
+      onDragStart={e=>{if(routeControl)e.preventDefault()}}
+      onClickCapture={e=>{if(performance.now()<suppress.current){e.preventDefault();e.stopPropagation()}}}
       style={style}
     >
       <style dangerouslySetInnerHTML={{ __html: NIMBUS_CSS }} />
@@ -551,9 +631,9 @@ export function LiquidNavbar({
         const playing = fx.i === i && kind !== "none"
         const props = {
           ref: (el: HTMLElement | null) => { itemRefs.current[i] = el },
-          className: "nimbus-item",
+          className: "nimbus-item"+(dock?" tt-dock-item":""),
           "aria-current": i === current ? ("page" as const) : undefined,
-          onClick: () => select(i),
+          onClick: (e:React.MouseEvent) => { if(routeControl&&it.href){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault()} select(i) },
         }
         const content = (
           <>
@@ -562,11 +642,11 @@ export function LiquidNavbar({
                 {it.icon}
               </span>
             )}
-            <span className="nimbus-label">{it.label}</span>
+            <span className="nimbus-label"><span className="nv-full-label">{it.label}</span><span className="nv-short-label">{it.shortLabel || it.label}</span></span>
           </>
         )
         return it.href ? (
-          <a key={it.label + i} {...(props as any)} href={it.href} aria-label={it.label}>{content}</a>
+          <a key={it.label + i} {...(props as any)} href={it.href} draggable={!routeControl} aria-label={it.label}>{content}</a>
         ) : (
           <button key={it.label + i} {...(props as any)} type="button" aria-label={it.label}>{content}</button>
         )

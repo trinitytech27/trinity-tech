@@ -1,3 +1,4 @@
+import { useT } from "./locale";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
@@ -77,8 +78,9 @@ export function PageHero({
   index?: string;
   children?: React.ReactNode;
 }) {
-  const words = title.split(" ");
-  const accentWords = accent ? accent.split(" ") : [];
+  const tr=useT();
+  const words = tr(title).split(" ");
+  const accentWords = accent ? tr(accent).split(" ") : [];
   let n = 0;
   const word = (w: string, cls = "") => (
     <span className="tt-ph-word" key={n} style={{ "--i": n++ } as React.CSSProperties}>
@@ -89,16 +91,16 @@ export function PageHero({
     <header className="tt-ph wrap" data-section={kicker}>
       <div className="tt-ph-meta">
         {index && <span className="tt-ph-index">{index}</span>}
-        <span className="tt-eyebrow">{kicker}</span>
+        <span className="tt-eyebrow">{tr(kicker)}</span>
       </div>
-      <h1 className="tt-ph-title">
+      <h1 className="tt-ph-title" aria-label={[tr(title),accent ? tr(accent) : ""].filter(Boolean).join(" ")}>
         {words.map((w) => word(w))}
         {accentWords.length > 0 && <br />}
         {accentWords.map((w) => word(w, "tt-gradient-text"))}
       </h1>
       {sub && (
         <p className="tt-ph-sub" style={{ "--i": n + 1 } as React.CSSProperties}>
-          {sub}
+          {tr(sub)}
         </p>
       )}
       {children && (

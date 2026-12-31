@@ -1,0 +1,60 @@
+/* Preserve the complete original 16:9 composition at every viewport. */
+.tt-intro-v9 {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #020409;
+  color-scheme: dark;
+  color: #f5f9ff;
+  transition: opacity .4s ease;
+}
+.tt-intro-v9.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+.tt-intro-v9 > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+}
+.tt-intro-v9 > button {
+  position: absolute;
+  z-index: 1;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: calc(100% - 32px);
+  padding: 10px 17px;
+  border: 1px solid rgba(190,224,255,.65);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+  background: rgba(5,16,28,.85);
+  color: #f5f9ff;
+  font: 600 13px/1.2 var(--font-body,system-ui,sans-serif);
+  cursor: pointer;
+}
+.tt-intro-v9 > button:hover,
+.tt-intro-v9 > button:focus-visible {
+  outline: 2px solid #b9eaff;
+  outline-offset: 3px;
+}
+@media(max-width: 640px) {
+  .tt-intro-v9 > button {
+    right: 50%;
+    transform: translateX(50%);
+    white-space: nowrap;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .tt-intro-v9 { transition: none; }
+}

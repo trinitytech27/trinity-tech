@@ -1,3 +1,4 @@
+import { T } from "./locale";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -21,6 +22,17 @@ export default function HeroFrame({ projects }: { projects: ProjectLike[] }) {
   const track = useRef<HTMLDivElement>(null);
   const [slide, setSlide] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [inView, setInView] = useState(true);
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setInView(entry.isIntersecting);
+      el.classList.toggle("tt-hf-offscreen", !entry.isIntersecting);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // the site header floats over the card: track its height so the card can
   // reach up behind it while the hero content keeps its place
@@ -52,6 +64,9 @@ export default function HeroFrame({ projects }: { projects: ProjectLike[] }) {
       cur.y += (target.y - cur.y) * 0.06;
       el.style.setProperty("--px", (cur.x - 0.5).toFixed(4));
       el.style.setProperty("--py", (cur.y - 0.5).toFixed(4));
+      const atmosphere = document.querySelector<HTMLElement>(".tt-global-earth");
+      atmosphere?.style.setProperty("--tt-earth-drift-x", (cur.x - 0.5).toFixed(4));
+      atmosphere?.style.setProperty("--tt-earth-drift-y", (cur.y - 0.5).toFixed(4));
       if (Math.abs(target.x - cur.x) + Math.abs(target.y - cur.y) < 0.0008) {
         raf = 0;
         return;
@@ -81,6 +96,9 @@ export default function HeroFrame({ projects }: { projects: ProjectLike[] }) {
       cancelAnimationFrame(raf);
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerleave", onLeave);
+      const atmosphere = document.querySelector<HTMLElement>(".tt-global-earth");
+      atmosphere?.style.removeProperty("--tt-earth-drift-x");
+      atmosphere?.style.removeProperty("--tt-earth-drift-y");
     };
   }, []);
 
@@ -127,10 +145,10 @@ export default function HeroFrame({ projects }: { projects: ProjectLike[] }) {
 
   // project preview card cycles through the published work
   useEffect(() => {
-    if (paused || projects.length < 2 || prefersReducedMotion()) return;
+    if (!inView || paused || projects.length < 2 || prefersReducedMotion()) return;
     const id = setInterval(() => setSlide((s) => (s + 1) % projects.length), 3800);
     return () => clearInterval(id);
-  }, [paused, projects.length]);
+  }, [inView, paused, projects.length]);
 
   const current = projects.length ? projects[slide % projects.length] : undefined;
 
@@ -147,16 +165,16 @@ export default function HeroFrame({ projects }: { projects: ProjectLike[] }) {
         <span className="tt-hf-grain" aria-hidden="true" />
         <span className="tt-hf-vignette" aria-hidden="true" />
 
-        <span className="tt-hf-badge">Web Development &amp; Digital Solutions</span>
-        <span className="tt-hf-badge right">Build · Innovate · Transform</span>
+        <span className="tt-hf-badge"><T>{"Web Development & Digital Solutions"}</T></span>
+        <span className="tt-hf-badge right">Design · Build · Grow</span>
 
         <div className="tt-hf-center">
           <div ref={logo} className="tt-hf-logo">
             <img className="base" src="/brand/trinity-logo.webp" alt="Trinity Tech logo" width={645} height={418} />
             <TOutline area={root} />
           </div>
-          <p className="tt-hf-tag">Your Vision. Our Code.</p>
-          <p className="tt-hf-sub">Infinite possibilities</p>
+          <p className="tt-hf-tag"><T>{"Your Vision. Our Code."}</T></p>
+          <p className="tt-hf-sub"><T>{"Infinite possibilities"}</T></p>
         </div>
 
         <div className="tt-hf-intro">
@@ -165,15 +183,15 @@ export default function HeroFrame({ projects }: { projects: ProjectLike[] }) {
             <span className="tt-sr"> — Web Development &amp; Digital Solutions</span>
           </h1>
           <p>
-            Based in Narasaraopet, Trinity Tech builds business websites, booking platforms and custom web apps —{" "}
+            <T>{"Based in Narasaraopet, Trinity Tech builds business websites, booking platforms and custom web apps"}</T> —{" "}
             see our <Link to="/work">live work and case studies</Link>.
           </p>
           <div className="tt-hf-actions">
             <Link to="/project" className="tt-hf-btn solid">
-              Start Your Project <ArrowRight size={16} />
+              <T>{"Start Your Project"}</T> <ArrowRight size={16} />
             </Link>
             <Link to="/work" className="tt-hf-btn">
-              Explore Our Work
+              <T>{"Explore Our Work"}</T>
             </Link>
           </div>
         </div>
@@ -215,16 +233,17 @@ export default function HeroFrame({ projects }: { projects: ProjectLike[] }) {
               ))}
             </div>
             <Link to="/project" className="tt-hf-cta">
-              Start a Project
+              <T>{"Start a Project"}</T>
             </Link>
           </aside>
         )}
 
-        <div className="tt-hf-marquee" aria-hidden="true">
-          <div ref={track} className="track">
-            <span>{MARQUEE.repeat(3)}</span>
-            <span>{MARQUEE.repeat(3)}</span>
-          </div>
+      </div>
+
+      <div className="tt-hf-marquee" aria-hidden="true">
+        <div ref={track} className="track">
+          <span>{MARQUEE}</span>
+          <span>{MARQUEE}</span>
         </div>
       </div>
 
@@ -238,12 +257,13 @@ function Landscape() {
     <div className="tt-hf-land" aria-hidden="true">
       <img
         className="layer photo"
-        src="/brand/hero-mountain.webp"
-        srcSet="/brand/hero-mountain-1000.webp 1000w, /brand/hero-mountain.webp 2000w"
+        data-earth-image
+        src="/brand/cosmic-earth-night.webp"
+        srcSet="/brand/cosmic-earth-night.webp 1600w"
         sizes="100vw"
         alt=""
-        width={2000}
-        height={1125}
+        width={1600}
+        height={900}
         decoding="async"
       />
     </div>

@@ -1,0 +1,444 @@
+/*
+ * Trinity Tech — Space Orbit visual theme
+ * Kept as the final stylesheet so existing pages retain their markup and
+ * behaviour while shared surfaces pick up one consistent palette.
+ */
+:root,
+html {
+  --space: #020409;
+  --bg: #020409;
+  --bg-deep: #080f1e;
+  --ink: #020409;
+  --ink-2: #071b35;
+  --panel: #0b1628;
+  --paper: #0b1628;
+  --paper-white: #101e33;
+  --text: #f4f7ff;
+  --heading: #f4f7ff;
+  --text-secondary: #c5d0df;
+  --muted: #94a3b8;
+  --line: rgba(148, 163, 184, 0.2);
+  --line-light: rgba(148, 163, 184, 0.1);
+  --brand: #008cff;
+  --brand-2: #38bdf8;
+  --brand-grad: linear-gradient(112deg, #8e9aa9 0%, #f4f7ff 38%, #b8c4d3 62%, #38bdf8 100%);
+  --silver-grad: linear-gradient(180deg, #fff 0%, #d3dbe5 45%, #8d9aaa 100%);
+  --gold: #38bdf8;
+  --gold-light: #b9eaff;
+  --accent: #008cff;
+  --accent-hover: #38bdf8;
+  --sepia: #38bdf8;
+  --soft: rgba(56, 189, 248, 0.12);
+  --glass: rgba(11, 22, 40, 0.76);
+  --glass-strong: rgba(7, 17, 32, 0.92);
+  --glass-line: rgba(148, 190, 224, 0.2);
+  --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 20px 50px rgba(0, 0, 0, 0.38);
+  --card-shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 28px 70px rgba(0, 0, 0, 0.5), 0 0 28px rgba(0,  140, 255, 0.12);
+  --font-head: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --earth-image: url("/brand/cosmic-earth-night.webp");
+  --phase-blue: rgba(0, 140, 255, 0.17);
+  --phase-warm: rgba(56, 189, 248, 0.07);
+  --phase-horizon: rgba(3, 12, 24, 0.72);
+  color-scheme: dark;
+}
+
+html[data-earth-phase="dawn"] { --phase-blue: rgba(40, 142, 255, 0.19); --phase-warm: rgba(255, 163, 93, 0.13); --phase-horizon: rgba(13, 23, 43, 0.56); }
+html[data-earth-phase="day"] { --phase-blue: rgba(33, 148, 255, 0.2); --phase-warm: rgba(125, 198, 255, 0.12); --phase-horizon: rgba(9, 25, 44, 0.5); }
+html[data-earth-phase="dusk"] { --phase-blue: rgba(51, 104, 213, 0.18); --phase-warm: rgba(255, 123, 71, 0.15); --phase-horizon: rgba(22, 14, 31, 0.64); }
+html[data-earth-phase="night"] { --phase-blue: rgba(0, 140, 255, 0.17); --phase-warm: rgba(56, 189, 248, 0.07); --phase-horizon: rgba(3, 12, 24, 0.72); }
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+body {
+  background:
+    radial-gradient(ellipse 78% 48% at 52% -8%, var(--phase-blue), transparent 72%),
+    radial-gradient(ellipse 58% 42% at 95% 28%, var(--phase-warm), transparent 70%),
+    linear-gradient(180deg, #050a12 0%, #020409 56%, #07101e 100%);
+  background-attachment: fixed;
+}
+
+::selection { background: rgba(0, 140, 255, 0.32); }
+:focus-visible { outline-color: #38bdf8; }
+
+/* Space sky and star specks remain lightweight beneath the live star layer. */
+.tt-space-fallback {
+  opacity: 0.42;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 28% 72%, #b9eaff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 47% 33%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 63% 81%, #38bdf8 50%, transparent 51%),
+    radial-gradient(1px 1px at 78% 22%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 89% 57%, #b9eaff 50%, transparent 51%),
+    radial-gradient(1px 1px at 6% 52%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 38% 92%, #fff 50%, transparent 51%);
+}
+.tt-starfield canvas { filter: hue-rotate(-55deg) saturate(0.78); }
+
+/* Frosted glass navigation with silver wordmark and electric blue state. */
+.scrapbook-header,
+html .scrapbook-header {
+  background: rgba(2, 4, 9, 0.72) !important;
+  border-bottom: 1px solid rgba(120, 178, 224, 0.2) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(18px) saturate(135%);
+}
+.is-scrolled .scrapbook-header {
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.34), 0 1px 0 rgba(56, 189, 248, 0.08);
+}
+.brand-title {
+  background: var(--silver-grad) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+.brand-sub { color: #94a3b8 !important; }
+nav a.active:not(.nav-cta-btn)::after { background: linear-gradient(90deg, #008cff, #b9eaff) !important; }
+html .nav-wrap .tt-lnav nav.nimbus-nav,
+html .nav-wrap .tt-lnav nav.nimbus-nav[data-tone="dark"] {
+  --n-tint: rgba(4, 18, 34, 0.62) !important;
+  --n-fg: #f4f7ff !important;
+  --n-fg-soft: rgba(220, 238, 255, 0.9) !important;
+  background: rgba(5, 22, 40, 0.84) !important;
+  border: 1px solid rgba(111, 194, 255, 0.3) !important;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.1), 0 8px 24px rgba(0, 63, 120, 0.24) !important;
+}
+html .nav-wrap .tt-lnav nav.nimbus-nav a.nimbus-item,
+html .nav-wrap .tt-lnav nav.nimbus-nav a.nimbus-item:hover,
+html .nav-wrap .tt-lnav nav.nimbus-nav a.nimbus-item[aria-current="page"] {
+  color: #eaf6ff !important;
+}
+html .scrapbook-header .nav-cta-btn {
+  background: rgba(0, 92, 164, 0.84) !important;
+  color: #fff !important;
+  border: 1px solid rgba(145, 215, 255, 0.55) !important;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.15), 0 5px 18px rgba(0, 98, 180, 0.2) !important;
+}
+html .scrapbook-header .nav-cta-btn:hover {
+  background: #0a74bd !important;
+  color: #fff !important;
+}
+.nav-cta-btn,
+.tt-btn-primary,
+.builder-continue-btn,
+.tt-booking-page .builder-continue-btn {
+  color: #f4f7ff !important;
+  background: linear-gradient(135deg, #0877cb, #0057a8 58%, #123253) !important;
+  border: 1px solid rgba(117, 201, 255, 0.55) !important;
+  box-shadow: 0 8px 28px rgba(0, 113, 214, 0.24), inset 0 1px rgba(255, 255, 255, 0.18) !important;
+}
+.nav-cta-btn:hover,
+.tt-btn-primary:hover,
+.builder-continue-btn:hover {
+  box-shadow: 0 10px 34px rgba(0, 140, 255, 0.35), inset 0 1px rgba(255, 255, 255, 0.24) !important;
+}
+.tt-btn-ghost { border-color: rgba(93, 178, 236, 0.44) !important; }
+.tt-btn-ghost:hover { border-color: #38bdf8 !important; color: #b9eaff !important; }
+.scroll-progress { background: linear-gradient(90deg, #008cff, #b9eaff, #fff) !important; }
+.menu-toggle { color: #f4f7ff; }
+@media (max-width: 900px) {
+  nav.expanded { background: rgba(2, 7, 15, 0.98) !important; border-color: var(--glass-line) !important; }
+}
+
+/* Common cards and controls across every current page. */
+:is(.tt-glass, .tt-service, .tt-mv-card, .tt-booking-panel, .tt-work-card,
+  .home-ai-scrapbook-card, .project-card, .varun-project-card,
+  .builder-category-card, .builder-option-card, .final-contact-card,
+  .final-contact-item, .affiliation-card, .callout, .service-row,
+  .tt-pf-card, .tt-so-card, .tt-member, .tt-included, .tt-booking-panel,
+  .tt-strip, .tt-mission-card, .tt-vision-card) {
+  background-color: rgba(11, 22, 40, 0.82);
+  border-color: rgba(125, 174, 213, 0.2);
+  box-shadow: var(--card-shadow);
+}
+:is(.tt-service, .project-card, .varun-project-card, .builder-category-card,
+  .builder-option-card, .final-contact-item, .tt-work-card, .tt-so-card,
+  .tt-member, .tt-pf-card):hover {
+  border-color: rgba(56, 189, 248, 0.48) !important;
+  box-shadow: var(--card-shadow-hover) !important;
+}
+.builder-category-card.selected,
+.builder-option-card.selected {
+  background: linear-gradient(145deg, rgba(0, 140, 255, 0.2), rgba(7, 17, 32, 0.96)) !important;
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.55), 0 20px 50px rgba(0, 100, 200, 0.18) !important;
+}
+:is(.tt-service-icon, .builder-cat-icon, .contact-item-icon, .tt-strip-icon, .tt-proto-icon) {
+  background: rgba(0, 140, 255, 0.14) !important;
+  color: #b9eaff !important;
+  border-color: rgba(56, 189, 248, 0.22) !important;
+}
+:is(.builder-example-tag, .builder-pill, .tt-audience em) {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+}
+
+input,
+textarea,
+select,
+.builder-input,
+.tt-bk-input {
+  background: rgba(3, 9, 18, 0.72) !important;
+  border-color: rgba(107, 156, 196, 0.34) !important;
+  color: #f4f7ff !important;
+}
+:is(input, textarea, select, .builder-input, .tt-bk-input):focus {
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 0 3px rgba(0, 140, 255, 0.14) !important;
+}
+:is(input, textarea)::placeholder { color: #8192a7 !important; }
+
+/* Pull legacy rose accent details into the new blue orbit identity. */
+:is(.eyebrow, .tt-eyebrow, .tt-tag, .tt-kicker, .tt-pf-kicker,
+  .tt-so-kicker, .tt-layer-kicker, .tt-team-role, .tt-member-role,
+  .tt-footer-col b, .tt-bk-head > span, .tt-bk-sum-k,
+  .tt-track-updates-title, .tt-journey-k, .tt-proto-link:hover) {
+  color: #72caff !important;
+}
+:is(.tt-index, .tt-so-code, .tt-fly-count b:first-child, .tt-ov-stat b) {
+  background: var(--silver-grad) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+}
+.tt-gradient-text,
+.tt-bk-sum-price strong {
+  background: linear-gradient(100deg, #d9e5f3, #fff 45%, #6fcaff 88%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+}
+:is(.tt-pf-chip b, .tt-so-explore, .tt-pf-quote, .tt-proto-models,
+  .tt-proto h3 small, .tt-bk-steps li.on button, .tt-bk-code button,
+  .tt-bk-label i) { color: #9bddff !important; }
+
+/* The tools interlude keeps the same night sky and silver T tile as the hero. */
+.tt-tj {
+  --tj-purple: #0b4777;
+  background: #020409 !important;
+  color: #f4f7ff;
+}
+.tt-tj-stage { background: #020409; }
+.tt-tj-bg img { object-position: 50% 60%; }
+.tt-tj-bg-day { filter: saturate(0.95) brightness(0.76); }
+.tt-tj-shade {
+  background: linear-gradient(180deg, rgba(2, 4, 9, 0.2), rgba(2, 4, 9, 0.02) 30%, rgba(2, 4, 9, 0.08) 70%, rgba(2, 4, 9, 0.42));
+}
+.tt-tj-glow {
+  box-shadow: 0 0 24px 5px rgba(117, 210, 255, 0.58), 0 0 76px 16px rgba(0, 140, 255, 0.35), 0 0 150px 36px rgba(0, 86, 180, 0.2);
+}
+.tt-tj-frost {
+  background: radial-gradient(85% 68% at 18% 15%, rgba(255,255,255,.90), transparent 70%), radial-gradient(75% 72% at 80% 20%, rgba(208,229,248,.62), transparent 64%), radial-gradient(58% 65% at 72% 86%, rgba(107,185,235,.26), transparent 74%), radial-gradient(60% 65% at 24% 78%, rgba(215,223,243,.55), transparent 75%), linear-gradient(145deg, rgba(239,247,255,.94), rgba(176,200,221,.92));
+  box-shadow: inset 0 0 0 2px rgba(183, 229, 255, 0.9), inset 0 0 34px rgba(255, 255, 255, 0.54);
+}
+.tt-tj-mark { background: none; }
+.tt-tj-edge {
+  background: conic-gradient(from var(--tj-a), transparent 0deg, rgba(194, 236, 255, 0.96) 28deg, transparent 70deg, transparent 360deg);
+}
+.tt-tj-kicker { color: rgba(203, 232, 255, 0.92); }
+.tt-tj-text { text-shadow: 0 2px 28px rgba(2, 4, 9, 0.7); }
+.tt-tj-tag { color: #e3f3ff; }
+
+/* Inner pages share the same blue atmosphere; the original hero photo remains. */
+.tt-page-sky {
+  background:
+    radial-gradient(ellipse 70% 34% at 50% 12%, rgba(0, 140, 255, 0.2), transparent 72%),
+    linear-gradient(180deg, rgba(2, 4, 9, 0.38), rgba(2, 4, 9, 0.78) 70%, #020409 100%),
+    var(--earth-image) center 76% / cover no-repeat !important;
+}
+.tt-footer {
+  background: linear-gradient(180deg, rgba(5, 12, 22, 0.92), #020409 72%) !important;
+  border-top: 1px solid rgba(56, 189, 248, 0.16) !important;
+}
+.tt-footer-col b { color: #9bddff !important; }
+
+/* Cosmic hero: blue-tinted landscape, sunrise arc, and a restrained orbit. */
+.tt-hf {
+  --frame: #020409;
+  --cream: #f4f7ff;
+  background: #020409 !important;
+}
+.tt-hf-card {
+  background: #020409 !important;
+  border: 1px solid rgba(113, 194, 255, 0.35);
+  box-shadow: 0 0 44px rgba(0, 112, 220, 0.16), inset 0 0 70px rgba(0, 9, 22, 0.28) !important;
+}
+.tt-hf-land .photo {
+  z-index: 0;
+  opacity: 1;
+  filter: saturate(0.96) brightness(0.88) contrast(1.08);
+  content: var(--earth-image);
+  object-position: 50% 78%;
+}
+.tt-hf-land::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.18;
+  background:
+    radial-gradient(1px 1px at 8% 14%, #fff 55%, transparent 70%),
+    radial-gradient(1.5px 1.5px at 18% 35%, #b9eaff 55%, transparent 72%),
+    radial-gradient(1px 1px at 29% 10%, #fff 55%, transparent 70%),
+    radial-gradient(1px 1px at 43% 27%, #d8f2ff 55%, transparent 72%),
+    radial-gradient(1.5px 1.5px at 57% 13%, #fff 55%, transparent 72%),
+    radial-gradient(1px 1px at 69% 31%, #b9eaff 55%, transparent 72%),
+    radial-gradient(1px 1px at 81% 12%, #fff 55%, transparent 72%),
+    radial-gradient(1.5px 1.5px at 92% 26%, #d8f2ff 55%, transparent 72%),
+    radial-gradient(ellipse 42% 34% at 25% 30%, rgba(16, 69, 132, 0.36), transparent 72%);
+  background-size: 100% 100%;
+}
+.tt-hf-land::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 52% 22% at 50% 92%, rgba(9, 113, 194, 0.1), transparent 78%),
+    linear-gradient(180deg, rgba(2, 7, 15, 0.18), rgba(3, 22, 42, 0.1) 42%, rgba(2, 7, 15, 0.18));
+}
+.tt-hf-vignette {
+  background:
+    radial-gradient(ellipse 58% 28% at 50% 94%, var(--phase-warm), transparent 72%),
+    radial-gradient(ellipse 72% 38% at 50% 100%, rgba(0, 140, 255, 0.32), transparent 75%),
+    radial-gradient(120% 70% at 50% 35%, transparent 45%, rgba(1, 5, 12, 0.62) 100%),
+    linear-gradient(to top, rgba(2, 7, 15, 0.7), rgba(2, 7, 15, 0.12) 45%, rgba(2, 7, 15, 0.2));
+}
+.tt-hf-card::before {
+  display: none;
+}
+.tt-hf-card::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 46%;
+  width: min(70%, 880px);
+  height: 28%;
+  border: 1px solid rgba(56, 189, 248, 0.58);
+  border-left-color: rgba(56, 189, 248, 0.18);
+  border-bottom-color: rgba(56, 189, 248, 0.35);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-12deg);
+  filter: drop-shadow(0 0 8px rgba(0, 140, 255, 0.36));
+  pointer-events: none;
+}
+.tt-hf-center,
+.tt-hf-intro,
+.tt-hf-preview,
+.tt-hf-marquee,
+.tt-hf-badge { z-index: 3; }
+.tt-hf-tag { color: #eaf6ff; }
+.tt-hf-sub { color: rgba(220, 238, 255, 0.72); }
+.tt-hf-title,
+.tt-hf-title .gold { color: #f4f7ff !important; }
+.tt-hf-title .gold { text-shadow: 0 0 28px rgba(56, 189, 248, 0.25); }
+.tt-hf-btn {
+  background: rgba(6, 20, 37, 0.68);
+  border-color: rgba(185, 234, 255, 0.5);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.1);
+}
+.tt-hf-btn:hover { background: rgba(0, 97, 174, 0.55); border-color: #b9eaff; }
+.tt-hf-btn.solid {
+  color: #fff;
+  background: linear-gradient(130deg, #087fd2, #07518f);
+  border-color: rgba(166, 224, 255, 0.8);
+  box-shadow: 0 8px 28px rgba(0, 112, 220, 0.28);
+}
+.tt-hf-preview {
+  background: rgba(4, 13, 25, 0.72);
+  border-color: rgba(125, 197, 245, 0.25);
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(12px);
+}
+.tt-hf-preview .tt-hf-cta { background: linear-gradient(130deg, #e6f5ff, #9bddff); color: #061326; }
+.tt-hf-marquee span { color: rgba(229, 242, 255, 0.88); }
+
+/* Bring the first-visit identity animation into the same blue-silver palette. */
+.tt-intro3 {
+  background: #020409;
+}
+.tt-i3-bg {
+  background:
+    radial-gradient(60% 55% at 50% 42%, rgba(0, 140, 255, 0.22), transparent 70%),
+    linear-gradient(180deg, rgba(2, 7, 15, 0.78), rgba(2, 7, 15, 0.4) 45%, rgba(2, 7, 15, 0.9)),
+    var(--earth-image) center 76% / cover no-repeat;
+}
+
+.tt-theme-control { position: relative; z-index: 25; margin-left: auto; flex: 0 0 auto; }
+.tt-theme-trigger,
+.tt-theme-panel button {
+  color: #eaf6ff;
+  font: inherit;
+}
+.tt-theme-trigger {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 13px;
+  border: 1px solid rgba(111, 194, 255, 0.34); border-radius: 999px;
+  background: rgba(5, 22, 40, 0.82); cursor: pointer; white-space: nowrap;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.08), 0 5px 18px rgba(0, 63, 120, 0.18);
+}
+.tt-theme-trigger:hover, .tt-theme-trigger[aria-expanded="true"] { border-color: rgba(185, 234, 255, 0.72); background: rgba(9, 39, 66, 0.94); }
+.tt-theme-panel {
+  position: absolute; z-index: 50; top: calc(100% + 12px); right: 0; width: min(340px, calc(100vw - 28px));
+  padding: 14px; border: 1px solid rgba(111, 194, 255, 0.35); border-radius: 18px;
+  background: rgba(4, 13, 25, 0.97); color: #f4f7ff; box-shadow: 0 22px 60px rgba(0, 0, 0, 0.52), 0 0 28px rgba(0, 140, 255, 0.12);
+  backdrop-filter: blur(20px);
+}
+.tt-theme-panel-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 2px 4px 10px; }
+.tt-theme-panel-head div, .tt-theme-option span { display: grid; gap: 3px; }
+.tt-theme-panel-head strong { font-size: 14px; }
+.tt-theme-panel small, .tt-theme-location p, .tt-theme-status { color: #9eb2c8; font-size: 11px; line-height: 1.5; }
+.tt-theme-panel-head button { padding: 5px; border: 0; background: transparent; cursor: pointer; }
+.tt-theme-option { display: flex; width: 100%; align-items: center; gap: 11px; padding: 9px 8px; border: 0; border-radius: 10px; background: transparent; text-align: left; cursor: pointer; }
+.tt-theme-option:hover, .tt-theme-option[aria-pressed="true"] { background: rgba(0, 140, 255, 0.15); }
+.tt-theme-option span { flex: 1; }
+.tt-theme-option b { font-size: 12px; font-weight: 600; }
+.tt-theme-location { margin-top: 8px; padding: 10px 8px 4px; border-top: 1px solid rgba(111, 194, 255, 0.16); }
+.tt-theme-location p { margin: 0 0 9px; }
+.tt-theme-location button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 10px; border: 1px solid rgba(111, 194, 255, 0.34); border-radius: 9px; background: rgba(0, 98, 180, 0.2); cursor: pointer; font-size: 11px; }
+.tt-theme-location button:hover { background: rgba(0, 98, 180, 0.38); }
+.tt-theme-status { display: block; padding: 8px 8px 1px; }
+
+@media (max-width: 768px) {
+  .tt-theme-control { order: 4; width: 100%; display: flex; justify-content: center; margin-left: 0; }
+  .tt-theme-trigger { min-height: 36px; }
+  .tt-theme-panel { left: 50%; right: auto; transform: translateX(-50%); }
+}
+.tt-i3-glow {
+  box-shadow: 0 0 26px 5px rgba(102, 204, 255, 0.5), 0 0 76px 16px rgba(0, 140, 255, 0.3), 0 0 148px 34px rgba(0, 90, 190, 0.2);
+}
+.tt-i3-lens::before {
+  background: radial-gradient(120% 120% at 30% 18%, rgba(255, 255, 255, 0.2), transparent 45%), radial-gradient(closest-side, transparent 72%, rgba(130, 210, 255, 0.18) 92%, rgba(255, 255, 255, 0.28));
+}
+.tt-i3-lens::after {
+  background: conic-gradient(from 20deg, #008cff, #b9eaff, #fff, #38bdf8, #006dcc, #d8f2ff, #008cff);
+  filter: drop-shadow(0 0 7px rgba(56, 189, 248, 0.7));
+}
+.tt-i3-tile {
+  background: radial-gradient(120% 90% at 28% 12%, rgba(255, 255, 255, 0.9), transparent 58%), linear-gradient(160deg, #f4f7ff, #bdc9d7);
+  box-shadow: inset 0 0 0 2px rgba(150, 220, 255, 0.78), inset 0 0 36px rgba(255, 255, 255, 0.4);
+}
+.tt-i3-mark { background: linear-gradient(170deg, #153c61, #06182d); }
+.tt-i3-copy h2 span:nth-child(n + 9) { color: #b9eaff; }
+
+/* Keep decorative movement calm and honour reduced-motion preferences. */
+@media (max-width: 720px) {
+  .tt-hf-card::after { width: 86%; height: 22%; top: 44%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-hf-card::after { display: none; }
+  .tt-hf-logo,
+  .tt-hf-card,
+  .tt-hf-tag,
+  .tt-hf-sub,
+  .tt-hf-intro,
+  .tt-hf-preview { animation: none !important; }
+}
+
+.tt-tj-frost::before, .tt-tj-frost::after { content:""; position:absolute; border-radius:24%; pointer-events:none; }
+.tt-tj-frost::before { inset:16% 7% 42% 46%; background:rgba(222,238,250,.24); box-shadow: -55px 62px 0 rgba(225,232,243,.18); filter:blur(14px); }
+.tt-tj-frost::after { inset:42% 18% 5% 22%; background:rgba(175,209,235,.18); filter:blur(13px); }

@@ -118,7 +118,7 @@
 }
 .tt-tj-bg img {
   object-fit: cover;
-  object-position: 50% 62%;
+  object-position: 50% 78%;
 }
 .tt-tj-bg-day {
   opacity: 0;
@@ -142,10 +142,10 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  transform-origin: 50% 46%;
+  transform-origin: 50% 50%;
 }
 .tt-tj-tile {
-  --w: calc(min(9.6vw, 17.5vh) * var(--s));
+  --w: calc(min(9.15vw, 16vh) * var(--s));
   position: absolute;
   left: calc(var(--x) * 1%);
   top: calc(var(--y) * 1%);
@@ -155,7 +155,7 @@
 }
 @media (max-width: 700px) {
   .tt-tj-tile {
-    --w: calc(min(19vw, 11vh) * var(--s));
+    --w: calc(min(15.5vw, 9.5vh) * var(--s));
     left: calc(var(--mx) * 1%);
     top: calc(var(--my) * 1%);
   }
@@ -165,12 +165,12 @@
 .tt-tj-glass {
   position: absolute;
   left: 50%;
-  top: 46%;
+  top: 50%;
   border-radius: 50%;
   opacity: 0;
   pointer-events: none;
   background:
-    radial-gradient(75% 75% at 38% 30%, rgba(255, 255, 255, 0.16), rgba(201, 166, 255, 0.06) 60%, rgba(255, 138, 216, 0.14));
+    radial-gradient(75% 75% at 38% 30%, rgba(255, 255, 255, 0.16), rgba(73, 170, 255, 0.06) 60%, rgba(51, 155, 255, 0.14));
   will-change: transform, opacity;
 }
 .tt-tj-ringsvg {
@@ -192,21 +192,21 @@
 
 /* ---------- the Trinity tile ---------- */
 .tt-tj-logo {
-  --tile: min(32vh, 26vw);
+  --tile: min(47vh, 42vw);
   position: absolute;
   left: 50%;
-  top: 46%;
+  top: 50%;
   width: var(--tile);
   height: var(--tile);
   margin: calc(var(--tile) / -2) 0 0 calc(var(--tile) / -2);
-  border-radius: 23%;
+  border-radius: 50%;
   visibility: hidden;
   pointer-events: none;
   will-change: transform, opacity;
 }
 @media (max-width: 700px) {
   .tt-tj-logo {
-    --tile: min(56vw, 32vh);
+    --tile: min(60vw, 36vh);
   }
 }
 .tt-tj-glow,
@@ -240,8 +240,8 @@
   aspect-ratio: 490 / 337;
   margin: calc(66% * -337 / 490 / 2) 0 0 -33%;
   background: linear-gradient(170deg, #5a2fa0, var(--tj-purple));
-  -webkit-mask: url("/brand/trinity-emblem.png") center / contain no-repeat;
-  mask: url("/brand/trinity-emblem.png") center / contain no-repeat;
+  -webkit-mask: url("/brand/trinity-emblem.svg") center / contain no-repeat;
+  mask: url("/brand/trinity-emblem.svg") center / contain no-repeat;
 }
 /* the light that travels slowly round the finished tile's edge */
 @property --tj-a {
@@ -313,7 +313,7 @@
   text-align: center;
   font-family: var(--tj-font);
   font-weight: 600;
-  font-size: clamp(28px, 2.9vw, 50px);
+  font-size: clamp(28px, 3.8vw, 67px);
   line-height: 1.12;
   letter-spacing: -0.02em;
   color: #fff;
@@ -321,15 +321,42 @@
   padding: 0 20px;
 }
 .tt-tj-head,
+.tt-tj-promise,
 .tt-tj-welcome {
-  top: 46%;
+  top: 50%;
   translate: 0 -50%;
 }
 .tt-tj-welcome-in {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25em;
+  gap: 0.02em;
+  line-height: 1;
+}
+.tt-tj-welcome-word {
+  font-size: clamp(33px, 5.2vw, 76px);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+.tt-tj-welcome-to {
+  font-size: clamp(22px, 3vw, 42px);
+  font-weight: 500;
+  margin: .08em 0 .20em;
+}
+.tt-tj-welcome .tt-tj-name {
+  font-size: clamp(52px, 8.5vw, 112px);
+  font-weight: 750;
+  line-height: .98;
+}
+@media (max-width: 768px) {
+  .tt-tj-welcome-word { font-size: clamp(29px, 9vw, 43px); }
+  .tt-tj-welcome-to { font-size: clamp(22px, 6.8vw, 31px); }
+  .tt-tj-welcome .tt-tj-name { font-size: clamp(47px, 14vw, 72px); }
+}
+@media (max-height: 400px) and (orientation: landscape) {
+  .tt-tj-welcome-word { font-size: 26px; }
+  .tt-tj-welcome-to { font-size: 18px; }
+  .tt-tj-welcome .tt-tj-name { font-size: 44px; }
 }
 .tt-tj-kicker {
   font-size: clamp(13px, 1vw, 16px);
@@ -346,8 +373,8 @@
   color: #fff;
 }
 .tt-tj-tag {
-  top: calc(46% + min(16vh, 13vw) + 30px);
-  font-size: clamp(24px, 2.3vw, 40px);
+  top: calc(50% + min(23.5vh, 21vw) + 30px);
+  font-size: clamp(24px, 3.25vw, 57px);
 }
 .tt-tj-line {
   display: block;
@@ -362,6 +389,7 @@
 @media (prefers-reduced-motion: reduce) {
   .tt-tj-icons,
   .tt-tj-head,
+  .tt-tj-promise,
   .tt-tj-welcome,
   .tt-tj-ringsvg,
   .tt-tj-bg-night,
@@ -381,7 +409,7 @@
     font-size: clamp(26px, 7.4vw, 34px);
   }
   .tt-tj-tag {
-    top: calc(46% + min(28vw, 16vh) + 24px);
+    top: calc(50% + min(30vw, 18vh) + 24px);
     font-size: clamp(22px, 6.4vw, 30px);
   }
 }
@@ -408,3 +436,22 @@
     display: none !important;
   }
 }
+
+/* Fixed visual centre and one shared tile silhouette throughout the film. */
+.tt-tj-promise, .tt-tj-head { visibility: hidden; }
+.tt-tj-logo { transform-origin: center; }
+.tt-tj-mark { inset: 12%; width: auto; height: auto; margin: 0; aspect-ratio: auto; background: none; -webkit-mask: none; mask: none; display: grid; place-items: center; }
+.tt-tj-lockup { width: 100%; height: auto; display: block; overflow: visible; }
+.tt-tj.is-alive .tt-tj-edge { animation: none; opacity: 0; }
+.tt-tj.is-alive .tt-tj-glow { animation: none; }
+.tt-tj-bg-day { filter: saturate(0.95) brightness(1.12); }
+
+/* Soft impressions of the gathered tools remain in the frosted endpoint. */
+.tt-tj-frost-patches { position:absolute; inset:7%; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(2,1fr); gap:5%; opacity:.34; filter:blur(11px); overflow:hidden; border-radius:20%; }
+.tt-tj-frost-patches i { display:block; border-radius:26%; background:#e3effc; }
+.tt-tj-frost-patches i:nth-child(1) { background:#dbd6f2; }
+.tt-tj-frost-patches i:nth-child(2) { background:#f4e8bc; }
+.tt-tj-frost-patches i:nth-child(3) { background:#e5f4fd; }
+.tt-tj-frost-patches i:nth-child(4) { background:#e8c7b8; }
+.tt-tj-frost-patches i:nth-child(5) { background:#b9d5ea; }
+.tt-tj-frost-patches i:nth-child(6) { background:#d6e6f0; }

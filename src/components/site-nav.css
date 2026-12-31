@@ -49,7 +49,7 @@
 }
 /* gold focus ring and a warm tint on the dark header */
 .nav-wrap .tt-lnav nav.nimbus-nav a.nimbus-item:focus-visible {
-  outline-color: #f08bb4;
+  outline-color: #38bdf8;
 }
 .nav-wrap .tt-lnav nav.nimbus-nav[data-tone="dark"] {
   --n-tint: rgba(27, 17, 47, 0.32);
@@ -202,8 +202,8 @@ html .scrapbook-header .nav-cta-btn:hover {
 /* inner pages: the site's dark space with its warm gold glow */
 html .tt-pt {
   background:
-    radial-gradient(60% 50% at 50% 44%, rgba(196, 90, 149, 0.34), transparent 62%),
-    radial-gradient(70% 45% at 50% 115%, rgba(246, 182, 210, 0.22), transparent 60%),
+    radial-gradient(60% 50% at 50% 44%, rgba(0, 140, 255, 0.34), transparent 62%),
+    radial-gradient(70% 45% at 50% 115%, rgba(56, 189, 248, 0.22), transparent 60%),
     radial-gradient(45% 35% at 28% 20%, rgba(255, 236, 205, 0.08), transparent 60%),
     #070504 !important;
 }
@@ -211,8 +211,8 @@ html .tt-pt {
 html .tt-pt[data-env="home"] {
   background:
     linear-gradient(180deg, rgba(40, 14, 50, 0.15), rgba(40, 14, 60, 0.45)),
-    url("/brand/hero-mountain-1000.webp") center 40% / cover no-repeat,
-    #8d4f8f !important;
+    var(--earth-image, url("/brand/cosmic-earth-night.webp")) center 76% / cover no-repeat,
+    #020409 !important;
 }
 html .tt-pt[data-env="home"] .tt-pt-kicker {
   color: #ffe3ec;
@@ -246,12 +246,215 @@ html .tt-pt[data-env="home"] .tt-pt-kicker {
   stroke: url(#tt-pt-iris-space);
 }
 html .tt-pt-kicker {
-  color: #f6b6d2;
+  color: #b9eaff;
 }
 html .tt-pt-line {
-  background: linear-gradient(90deg, transparent, #f6b6d2, #fff3d6, #f08bb4, transparent);
+  background: linear-gradient(90deg, transparent, #b9eaff, #fff3d6, #38bdf8, transparent);
 }
 html .tt-pt[data-env="home"] .tt-pt-line {
   background: linear-gradient(90deg, transparent, #ffc2d8, #fff, #c9b6ff, transparent);
 }
 
+
+/* Directional glass opening; the circle only expands and then dissolves. */
+.tt-opening-glass {
+ position: fixed; z-index: 201; pointer-events: none; visibility: hidden;
+ border-radius: 50%; box-sizing: border-box; border: 2px solid transparent;
+ background: radial-gradient(ellipse at 32% 18%, rgba(255,255,255,.085), transparent 52%) padding-box,
+   linear-gradient(155deg,rgba(13,16,22,.28),rgba(25,25,29,.18),rgba(17,17,21,.26)) padding-box;
+ border-color: rgba(255,245,250,.9); border-right-color: rgba(247,179,213,.86); border-bottom-color: rgba(247,179,213,.86);
+ box-shadow: 0 0 20px 3px rgba(255,225,239,.4), inset 0 0 18px rgba(255,255,255,.21);
+ transform-origin: center; will-change: transform, opacity;
+}
+@media(prefers-reduced-motion:reduce){.tt-opening-glass{display:none!important}}
+
+
+/* Reference-matched liquid opening: actual site scenery inside the bubble.
+   The rim is a persistent 2px iridescent edge, not a stretched CSS border. */
+.tt-opening-glass{
+ position:fixed; inset:0; z-index:200; visibility:hidden; pointer-events:none;
+ border:0; border-radius:0; box-shadow:none;
+ background:
+   radial-gradient(ellipse at 25% 11%,rgba(227,245,255,.15),transparent 42%),
+   linear-gradient(180deg,rgba(1,5,13,.10),rgba(3,11,20,.08) 48%,rgba(2,6,14,.22)),
+   var(--earth-image,url("/brand/cosmic-earth-night.webp")) center 76% / cover no-repeat !important;
+ background-color:#070b12;
+ /* A tiny amount of the former page can still be seen through the glass. */
+ isolation:isolate; will-change:clip-path,opacity;
+}
+.tt-opening-glass::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.045),transparent 45%,rgba(130,181,214,.07));pointer-events:none}
+.tt-opening-rim{position:fixed;inset:0;width:100vw;height:100dvh;z-index:201;visibility:hidden;pointer-events:none;overflow:visible}
+.tt-opening-rim path{fill:none;stroke:url(#tt-opening-iris);stroke-linejoin:round}
+.tt-opening-rim .glow{stroke-width:13;opacity:.50;filter:blur(7px)}
+.tt-opening-rim .edge{stroke-width:2.2;opacity:.97}
+@media(prefers-reduced-motion:reduce){.tt-opening-rim,.tt-opening-glass{display:none!important}}
+
+
+/* Both navigation bars use the very same water shader, moving two-body
+   gel and press feedback. No separate approximated CSS-only mobile lens. */
+.nimbus-nav[data-route-control]{touch-action:none;user-select:none;-webkit-user-select:none}
+.nimbus-nav[data-route-control] .nimbus-item{-webkit-user-drag:none}
+.nimbus-nav[data-empty="true"]:not([data-dragging]) .nimbus-water,
+.nimbus-nav[data-empty="true"]:not([data-dragging]) .nimbus-drop{opacity:0}
+.tt-lnav[data-idle] .nimbus-nav[data-dragging="true"] .nimbus-water,
+.tt-lnav[data-idle] .nimbus-nav[data-dragging="true"] .nimbus-drop{opacity:1}
+.nimbus-nav[data-dragging="true"]{cursor:grabbing}
+.nimbus-nav[data-dragging="true"] .nimbus-item {cursor:grabbing;pointer-events:auto}
+@media(max-width:768px){
+ html nav.tt-mobile-dock.tt-liquid-dock.nimbus-nav{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;align-items:center;
+  height:56px;padding:4px;max-width:342px;overflow:visible;
+  background:rgba(11,16,26,.28)!important;
+  border:1px solid rgba(223,235,248,.45)!important;border-radius:999px;
+  box-shadow:inset 0 0 3px rgba(255,255,255,.20),0 5px 18px #0005;
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  touch-action:none;isolation:isolate;
+ }
+ html nav.tt-mobile-dock.tt-liquid-dock .nimbus-glass{
+  background:transparent;box-shadow:inset 0 -1px 2px #ffffff22;backdrop-filter:none;-webkit-backdrop-filter:none;
+ }
+ html nav.tt-liquid-dock .nimbus-water{clip-path:inset(14px round 999px)}
+ html nav.tt-liquid-dock .nimbus-drop{
+  top:4px;bottom:4px;background:linear-gradient(150deg,#ffffff25,#ffffff08 55%,#ffffff12);
+  box-shadow:inset 0 2px 4px #f1f8ff80,inset 0 -3px 7px #b9d9ee94,inset 2px 0 5px #e1f2ff4a,0 1px 4px #0004;
+ }
+ html nav.tt-liquid-dock .nimbus-item.tt-dock-item{
+  height:46px;min-height:46px;flex-direction:column;justify-content:center;
+  gap:2px;padding:2px 0!important;min-width:0;width:100%;
+  color:#edf5ff!important;font-size:11px;font-weight:550;line-height:1.1;
+  border:0;background:none!important;box-shadow:none!important;
+ }
+ html nav.tt-liquid-dock .nimbus-item.tt-dock-item[aria-current="page"]{font-weight:700}
+ html nav.tt-liquid-dock .nimbus-item .nimbus-label{position:static;width:auto;height:auto;max-width:100%;white-space:nowrap;clip:auto}
+ html nav.tt-liquid-dock .nimbus-item .nv-short-label{display:none!important}
+ html nav.tt-liquid-dock .nimbus-item .nv-full-label{display:inline!important}
+ html nav.tt-liquid-dock .nimbus-item .nv-ico{display:inline-flex}
+ html nav.tt-liquid-dock .nimbus-item .nv-ico svg{width:19px;height:19px}
+}
+@media(max-width:330px){html nav.tt-liquid-dock .nimbus-item.tt-dock-item{font-size:10px}html nav.tt-mobile-dock.tt-liquid-dock.nimbus-nav{max-width:calc(100vw - 26px)}}
+
+
+/* Native route snapshots: a real old page outside and real new page inside.
+   The 3px gap is an iridescent rim, with no full-colour plate over either page. */
+@keyframes tt-vt-keep{from{transform:translateZ(0)}to{transform:translateZ(0)}}
+html.tt-view-opening::view-transition{pointer-events:none}
+html.tt-view-opening::view-transition-group(root){animation:none;inset:0;width:100%;height:100%}
+html.tt-view-opening::view-transition-image-pair(root){
+ isolation:isolate;
+ background:linear-gradient(135deg,#e5f7ff 0%,#fffdf3 32%,#ffc4db 68%,#c9d9ff 100%);
+}
+html.tt-view-opening::view-transition-old(root),
+html.tt-view-opening::view-transition-new(root){
+ animation:tt-vt-keep 1600ms linear both;mix-blend-mode:normal;opacity:1;
+ width:100%;height:100%;object-fit:fill;
+}
+html.tt-view-opening::view-transition-old(root){clip-path:var(--tt-vt-hole,none)}
+html.tt-view-opening::view-transition-new(root){clip-path:var(--tt-vt-reveal,circle(0px at center))}
+
+
+/* destination-reveal-ready */
+
+
+/* Cinematic layered transition. The actual destination is composited over
+   the outgoing page through three narrow, translucent optical layers.
+   One browser-owned 1050ms pass, without an opaque plate or reverse phase. */
+.route-view { animation: none !important; }
+html.tt-cinematic-route {
+  --tt-sweep-mask: linear-gradient(105deg,transparent 0 42.7%,rgba(0,0,0,.26) 42.82% 43.24%,rgba(0,0,0,.58) 43.38% 43.8%,rgba(0,0,0,.88) 43.94% 44.36%,black 44.5% 100%);
+  --tt-sweep-size: 280% 100%;
+  --tt-sweep-start: 15% 0%;
+  --tt-sweep-end: 100% 0%;
+  --tt-camera-x: .6%;
+  --tt-camera-y: 0%;
+}
+html.tt-cinematic-route::view-transition { pointer-events:none; }
+html.tt-cinematic-route::view-transition-group(root) {
+  animation:none; inset:0; width:100%; height:100%;
+}
+html.tt-cinematic-route::view-transition-image-pair(root) { isolation:isolate; }
+html.tt-cinematic-route::view-transition-old(root),
+html.tt-cinematic-route::view-transition-new(root) {
+  width:100%;height:100%;object-fit:fill;mix-blend-mode:normal;
+  opacity:1;
+}
+html.tt-cinematic-route::view-transition-old(root) {
+  animation:tt-camera-out 1050ms cubic-bezier(.25,.7,.25,1) both;
+}
+html.tt-cinematic-route::view-transition-new(root) {
+  z-index:1;
+  mask-image:var(--tt-sweep-mask);
+  mask-size:var(--tt-sweep-size);
+  mask-repeat:no-repeat;
+  animation:tt-cinematic-sweep 1050ms cubic-bezier(.25,.7,.25,1) both;
+}
+@keyframes tt-camera-out {
+  0% {transform:scale(1);}
+  100% {transform:scale(1.025);}
+}
+@keyframes tt-cinematic-sweep {
+  0% {mask-position:var(--tt-sweep-start);transform:scale(1.038) translate(var(--tt-camera-x),var(--tt-camera-y));}
+  100% {mask-position:var(--tt-sweep-end);transform:scale(1) translate(0,0);}
+}
+/* The liquid navbar and four-item mobile dock stay steady and usable. */
+html.tt-cinematic-route .scrapbook-header {view-transition-name:tt-nav-header;}
+html.tt-cinematic-route .tt-liquid-dock {view-transition-name:tt-nav-dock;}
+html.tt-cinematic-route::view-transition-group(tt-nav-header),
+html.tt-cinematic-route::view-transition-group(tt-nav-dock) {
+  z-index:5;animation:none;
+}
+html.tt-cinematic-route::view-transition-old(tt-nav-header),
+html.tt-cinematic-route::view-transition-old(tt-nav-dock) {display:none;}
+html.tt-cinematic-route::view-transition-new(tt-nav-header),
+html.tt-cinematic-route::view-transition-new(tt-nav-dock) {animation:none;mix-blend-mode:normal;}
+@media(max-width:768px){
+  html.tt-cinematic-route {
+    --tt-sweep-mask:linear-gradient(168deg,transparent 0 42.7%,rgba(0,0,0,.26) 42.82% 43.24%,rgba(0,0,0,.58) 43.38% 43.8%,rgba(0,0,0,.88) 43.94% 44.36%,black 44.5% 100%);
+    --tt-sweep-size:100% 280%;
+    --tt-sweep-start:0% 15%;
+    --tt-sweep-end:0% 100%;
+    --tt-camera-x:0%;
+    --tt-camera-y:.55%;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  html.tt-cinematic-route::view-transition-old(root),
+  html.tt-cinematic-route::view-transition-new(root) {animation:none;mask:none;transform:none;}
+}
+
+/* On route navigation the cinematic sweep IS the hero entrance: do not
+   hide the incoming heading or restart the Home logo intro after the sweep.
+   Fresh full page loads retain their original entrance choreography. */
+.route-view[data-cinematic-arrival] :is(.tt-ph-word>span,.tt-ph-meta,.tt-ph-sub,.tt-ph-extra,.tt-hf-card,.tt-hf-tag,.tt-hf-sub,.tt-hf-intro,.tt-hf-preview) {
+  animation:none!important;opacity:1;filter:none;
+}
+.route-view[data-cinematic-arrival] .tt-hf-logo {
+  animation:tt-hf-float 6s ease-in-out infinite!important;
+  opacity:1;filter:none;
+}
+.route-view[data-cinematic-arrival] .tt-cshow.is-page :is(.tt-cshow-copy,.tt-cshow-visual) {
+  opacity:1;transform:none;transition:none;
+}
+html.tt-cinematic-route { --tt-sweep-start:25% 0%; }
+html.tt-cinematic-route::view-transition-old(root),
+html.tt-cinematic-route::view-transition-new(root) {
+  animation-timing-function:cubic-bezier(.35,.12,.28,1);
+}
+@media(max-width:768px){html.tt-cinematic-route{--tt-sweep-start:0% 25%;}}
+@media(prefers-reduced-motion:reduce){.route-view[data-cinematic-arrival] .tt-hf-logo{animation:none!important}}
+
+html.tt-cinematic-route::view-transition-group(*),
+html.tt-cinematic-route::view-transition-image-pair(*),
+html.tt-cinematic-route::view-transition-old(*),
+html.tt-cinematic-route::view-transition-new(*) {
+  pointer-events:none!important;
+}
+/* The project action stays separate from the six destination pills. */
+html .scrapbook-header .tt-lnav .nav-cta-btn{
+ background:linear-gradient(135deg,rgba(232,246,255,.18),rgba(29,78,110,.20),rgba(9,18,30,.30))!important;
+ border:1px solid rgba(184,225,255,.56)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 4px 20px rgba(56,189,248,.12)!important;color:#f4f8ff!important;
+}
+html .scrapbook-header .tt-lnav .nav-cta-btn:hover{background:rgba(180,225,255,.24)!important;color:#fff!important;border-color:#d3efff!important}
+@media(max-width:768px){
+ html nav.tt-liquid-dock .nimbus-item.tt-dock-item[href="/project"]:not([aria-current="page"]){border:1px solid rgba(184,225,255,.42);border-radius:999px;background:rgba(159,217,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+}

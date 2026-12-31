@@ -1,3 +1,4 @@
+import { T } from "./locale";
 import {
   createContext,
   useContext,
@@ -13,12 +14,13 @@ import {
   Route,
   Routes,
   useLocation,
+  useNavigationType,
   useParams,
 } from "react-router-dom";
 import {
   ArrowUpRight,
   ArrowRight,
-  ArrowUp,
+
   X,
   Monitor,
   Smartphone,
@@ -26,6 +28,7 @@ import {
 } from "lucide-react";
 import { defaults, projects as seed, mainContact, team } from "./content";
 
+import { getDomainPosition, restoreDomainPosition } from "./domainNavigation";
 const HOME_TITLE = "Trinity Tech | Web & App Development in Narasaraopet";
 import { ContactStrip } from "./pages/Shared";
 import Contact from "./Contact";
@@ -40,9 +43,11 @@ import PageTransition from "./PageTransition";
 import { SectionLabel } from "./FX3D";
 import { ScrollProgress, useScrollReveal, useScrollState } from "./Motion";
 import { destroySmoothScroll, initSmoothScroll, resetScroll, scrollToElement, ScrollTrigger } from "./scroll";
-import "./intro.css";
+import IntroV9 from "./IntroV9";
+import NewYearCelebration from "./NewYearCelebration";
 import SiteNav from "./components/SiteNav";
-import { ChatProvider, useChat, STARTER_QUESTIONS } from "./chat-context";
+import ThemeControl, { LanguageMenu, PrivacyPreferencesLink } from "./ThemeControl";
+import { ChatProvider } from "./chat-context";
 
 const Admin = lazy(() => import("./Admin"));
 // three.js loads in its own chunk after the page is interactive
@@ -75,7 +80,7 @@ function Brand() {
   return (
     <Link to="/" className="brand" aria-label="Trinity Tech home">
       <img
-        src="/brand/trinity-emblem.webp"
+        src="/brand/trinity-emblem.svg"
         alt=""
         className="brand-logo-img"
         width={58}
@@ -85,7 +90,7 @@ function Brand() {
         <span className="brand-title">
           <span className="bt-a">Trinity</span> <span className="bt-b">Tech</span>
         </span>
-        <span className="brand-sub">Build · Innovate · Transform</span>
+        <span className="brand-sub">Design · Build · Grow</span>
       </span>
     </Link>
   );
@@ -97,45 +102,48 @@ function Footer() {
       <div className="wrap tt-footer-grid">
         <div className="tt-footer-brand">
           <Brand />
-          <p>Your Vision. Our Technology. Infinite Possibilities.</p>
-          <p>Based in Narasaraopet, Andhra Pradesh.</p>
+          <p><T>{"Your Vision. Our Technology. Infinite Possibilities."}</T></p>
+          <p><T>{"Based in Narasaraopet, Andhra Pradesh."}</T></p>
           <Link to="/project" className="tt-btn tt-btn-primary sm">
-            Start Your Project <ArrowRight size={16} />
+            <T>{"Start Your Project"}</T> <ArrowRight size={16} />
           </Link>
         </div>
         <nav className="tt-footer-col" aria-label="Footer">
-          <b>Explore</b>
-          <Link to="/">Home</Link>
-          <Link to="/work">Work</Link>
-          <Link to="/services">Services</Link>
-          <Link to="/about">About</Link>
-          <Link to="/contact">Contact</Link>
+          <b><T>{"Explore"}</T></b>
+          <Link to="/"><T>{"Home"}</T></Link>
+          <Link to="/work"><T>{"Work"}</T></Link>
+          <Link to="/services"><T>{"Services"}</T></Link>
+          <Link to="/track"><T>{"Track"}</T></Link>
+          <Link to="/contact"><T>{"Contact"}</T></Link>
+          <Link to="/about"><T>{"About"}</T></Link>
         </nav>
-        <nav className="tt-footer-col" aria-label="Projects">
-          <b>Projects</b>
-          <Link to="/project">Start a Project</Link>
-          <Link to="/track">Track Project</Link>
-          <Link to="/privacy">Privacy</Link>
+        <nav className="tt-footer-col tt-footer-projects" aria-label="Projects">
+          <b><T>{"Projects"}</T></b>
+          <Link to="/project"><T>{"Start a Project"}</T></Link>
+
+          <Link to="/privacy"><T>{"Privacy"}</T></Link>
+          <PrivacyPreferencesLink /><LanguageMenu />
         </nav>
         <div className="tt-footer-col">
-          <b>Contact</b>
+          <b><T>{"Contact"}</T></b>
           <a href={"mailto:" + mainContact.email}>
-            <span>Email</span>
+            <span><T>{"Email"}</T></span>
             {mainContact.email}
           </a>
           <a href={mainContact.phoneHref}>
-            <span>Call</span>
+            <span><T>{"Call"}</T></span>
             {mainContact.phone}
           </a>
           <a href={mainContact.whatsappHref} target="_blank" rel="noreferrer">
-            <span>WhatsApp</span>
+            <span><T>{"WhatsApp"}</T></span>
             {mainContact.whatsapp}
           </a>
         </div>
       </div>
       <div className="wrap tt-footer-base">
+        <nav className="tt-footer-mobile-legal" aria-label="Privacy and language"><Link to="/privacy"><T>{"Privacy"}</T></Link><PrivacyPreferencesLink /><LanguageMenu /></nav>
         <small>© {new Date().getFullYear()} Trinity Tech. All rights reserved.</small>
-        <small>Build. Innovate. Transform.</small>
+        <small><T>{"Design. Build. Grow."}</T></small>
       </div>
     </footer>
   );
@@ -148,7 +156,7 @@ export function Device({
   p: (typeof seed)[number];
   hero?: boolean;
 }) {
-  const [mobile, setMobile] = useState(p.slug === "starx-connect");
+  const [mobile, setMobile] = useState(() => p.slug === "starx-connect" || window.matchMedia("(max-width: 720px)").matches);
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <div
@@ -228,154 +236,10 @@ export function Device({
   );
 }
 
-function HomepageAiConsole() {
-  const { messages, busy, status, ask, setFloatingOpen } = useChat();
-  const [query, setQuery] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const defaultQuestions = STARTER_QUESTIONS;
-
-  const handleSubmit = (q: string) => {
-    const target = q.trim();
-    if (!target || busy) return;
-    setQuery("");
-    void ask(target);
-  };
-
-  const conversationTurns = messages.filter(
-    (m) => m.role === "user" || (m.role === "assistant" && m.timestamp),
-  );
-  const latestTurns =
-    conversationTurns.length > 0 ? conversationTurns.slice(-4) : [];
-
-  return (
-    <div className="home-ai-scrapbook-card" aria-label="Spideyy Assistant">
-      <div className="home-ai-card-header">
-        <div className="home-ai-badge">
-          <img className="spider-official" src="/brand/spideyy.svg" alt="Spideyy" />
-          <div>
-            <b>Spideyy</b>
-            <span>Instant website guidance & project estimates</span>
-          </div>
-        </div>
-        <span className={`home-ai-status-pill ${status === "Available" ? "status-available" : "status-limited"}`}>
-          <span className="live-dot" /> {status}
-        </span>
-      </div>
-
-      <form
-        className="home-ai-form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          handleSubmit(query);
-        }}
-      >
-        <input
-          ref={inputRef}
-          type="text"
-          className="home-ai-input"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Ask Spideyy about websites, features, or your project idea..."
-          aria-label="Ask Spideyy a question"
-          disabled={busy}
-        />
-        <button
-          type="submit"
-          className="home-ai-submit"
-          disabled={busy || !query.trim()}
-          aria-label="Send question to Spideyy"
-        >
-          <ArrowUp size={18} />
-        </button>
-      </form>
-
-      <div className="home-ai-chips-wrap">
-        <span className="home-ai-chips-label">Quick questions:</span>
-        <div className="home-ai-chips">
-          {defaultQuestions.map((qText, idx) => (
-            <button
-              key={idx}
-              type="button"
-              className="home-ai-chip"
-              disabled={busy}
-              onClick={() => handleSubmit(qText)}
-            >
-              {qText}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {(busy || latestTurns.length > 0) && (
-        <div className="home-ai-stream" aria-live="polite">
-          {latestTurns.map((turn, tIdx) => (
-            <div key={tIdx} className={"home-ai-message " + turn.role}>
-              <div className="home-ai-msg-role">
-                {turn.role === "user" ? "You" : "Spideyy"}
-              </div>
-              <div className="home-ai-msg-text">
-                {turn.text.split("\n").map((line, li) => (
-                  <span key={li}>
-                    {line}
-                    <br />
-                  </span>
-                ))}
-              </div>
-              {turn.links && turn.links.length > 0 && (
-                <div className="home-ai-msg-links">
-                  {turn.links.map((lnk, lIdx) =>
-                    lnk.url.startsWith("http") ? (
-                      <a
-                        key={lIdx}
-                        href={lnk.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="home-ai-link"
-                      >
-                        {lnk.label}
-                      </a>
-                    ) : (
-                      <Link
-                        key={lIdx}
-                        to={lnk.url}
-                        className={
-                          "home-ai-link " +
-                          (lnk.label.includes("Start") ? "action-primary" : "")
-                        }
-                      >
-                        {lnk.label} <Arrow />
-                      </Link>
-                    ),
-                  )}
-                </div>
-              )}
-            </div>
-          ))}
-          {busy && (
-            <div className="home-ai-message assistant thinking">
-              <span className="live-dot" /> Spideyy is thinking…
-            </div>
-          )}
-          <div className="home-ai-footer-actions">
-            <button
-              type="button"
-              className="home-ai-popout-btn"
-              onClick={() => setFloatingOpen(true)}
-            >
-              Continue in floating assistant ↗
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
 function Home() {
   const s = useSite();
   return (
-    <HomePage site={s} console={<HomepageAiConsole />} />
+    <HomePage site={s} />
   );
 }
 
@@ -395,16 +259,16 @@ function CaseStudy() {
         <h1>{p.name}</h1>
         <p className="lede">{p.headline}</p>
         <a className="button" href={p.url} target="_blank" rel="noreferrer">
-          Visit Live Site <Arrow />
+          <T>{"Visit Live Site"}</T> <Arrow />
         </a>
       </div>
       <div data-reveal>
-        <Device p={p} />
+        <Device key={p.slug} p={p} />
       </div>
       <section className="case-story" data-reveal>
         <div>
-          <span className="eyebrow">Experience overview</span>
-          <h2>{p.headline}</h2>
+          <span className="eyebrow">Case study</span>
+          <h2>Experience overview</h2>
         </div>
         <div>
           <p>{p.story}</p>
@@ -416,10 +280,11 @@ function CaseStudy() {
             </div>
           ))}
           <p className="verification-note">{p.note}</p>
-          <p className="verification-note">
-            Hosting: Vercel. Other technologies and sole authorship are not
-            asserted without source verification.
-          </p>
+          {new URL(p.url).hostname.endsWith(".vercel.app") && (
+            <p className="verification-note">
+              Hosted on Vercel. Technology and authorship details are not independently verified.
+            </p>
+          )}
         </div>
       </section>
       <CTA
@@ -450,8 +315,8 @@ function Privacy() {
       </p>
       <h2>Your choices</h2>
       <p>
-        Owner authentication uses authentication storage and a secure
-        session cookie. We do not use advertising cookies or sell enquiry
+        Optional preferences remember your chosen language. If explicitly enabled, the browser provides location only to calculate local sunrise and sunset; coordinates are not sent to us. Owner authentication uses authentication storage and a secure
+        session cookie. You can change optional storage and location preferences from the footer. We do not use advertising cookies or sell enquiry
         details.
       </p>
       <h2>Contact and deletion</h2>
@@ -468,12 +333,7 @@ function Privacy() {
 function NotFound() {
   return (
     <section className="page wrap">
-      <span className="eyebrow">404 / A little off course</span>
-      <h1>
-        Let’s get you
-        <br />
-        <em>back to the good stuff.</em>
-      </h1>
+      <span className="eyebrow">404</span><h1>Page not found.</h1><p>The page may have moved or no longer exists.</p>
       <CTA to="/" text="Back to home" />
     </section>
   );
@@ -481,22 +341,25 @@ function NotFound() {
 
 export default function App() {
   const [site, setSite] = useState(defaults);
-  const [intro, setIntro] = useState(
-    () =>
-      location.pathname === "/" &&
-      !sessionStorage.getItem("sxd-intro") &&
-      !matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
+  // Play this design once per homepage session; private browsing/storage failures
+  // and reduced-motion settings must never block the website itself.
+  const [intro, setIntro] = useState(() => {
+    if (location.pathname !== "/" || matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    try { return !sessionStorage.getItem("tt-cinematic-intro-v9"); } catch { return false; }
+  });
   const loc = useLocation();
+  const navigationType = useNavigationType();
+  const isHome = loc.pathname === "/";
   const isOwner = loc.pathname.startsWith("/spideyy") || loc.pathname.startsWith("/admin");
   useScrollState();
-  useScrollReveal(loc.pathname);
+  useScrollReveal(loc.pathname + loc.search);
 
   // StarX-style smooth scrolling (desktop pointers only; touch stays native)
   useEffect(() => {
+    if (isHome) return;
     initSmoothScroll();
     return () => destroySmoothScroll();
-  }, []);
+  }, [isHome]);
 
   useEffect(() => {
     // the admin workspace now shares the dark gold Trinity Tech theme
@@ -508,13 +371,11 @@ export default function App() {
     document.documentElement.dataset.route = loc.pathname;
   }, [loc.pathname]);
 
-  const [introLeaving, setIntroLeaving] = useState(false);
   // Spideyy waits until the intro has fully finished, then fades in
   const [assistantReady, setAssistantReady] = useState(false);
   const finish = () => {
     setIntro(false);
-    setIntroLeaving(false);
-    sessionStorage.setItem("sxd-intro", "1");
+    try { sessionStorage.setItem("tt-cinematic-intro-v9", "1"); } catch { /* optional storage */ }
   };
   useEffect(() => {
     if (intro) return;
@@ -533,33 +394,38 @@ export default function App() {
               (p: { slug: string }) => p.slug !== "yuva-shakti",
             ),
           });
-          if (!d.site.introEnabled) setIntro(false);
+          if (d.site.introEnabled === false) setIntro(false);
         }
       })
       .catch(() => {});
   }, []);
 
   useEffect(() => {
-    if (!intro) return;
-    const leave = setTimeout(() => setIntroLeaving(true), 3300);
-    const id = setTimeout(finish, 4100);
-    return () => {
-      clearTimeout(leave);
-      clearTimeout(id);
-    };
-  }, [intro]);
+    if (intro && !isHome) finish();
+  }, [intro, isHome]);
+
+  // Scroll only on navigation, not when the asynchronous site content arrives.
+  useEffect(() => {
+    const saved = loc.pathname === "/" && navigationType === "POP" ? getDomainPosition(loc.key) : undefined;
+    let frame=0;
+    if(saved){
+      ScrollTrigger.clearScrollMemory("manual");
+      frame=requestAnimationFrame(()=>{
+        ScrollTrigger.refresh();
+        restoreDomainPosition(saved);
+        ScrollTrigger.update();
+      });
+    }else if(!loc.hash){
+      resetScroll();
+      frame=requestAnimationFrame(()=>ScrollTrigger.refresh());
+    }else{
+      const el=document.getElementById(loc.hash.replace("#",""));
+      if(el)scrollToElement(el);
+    }
+    return()=>cancelAnimationFrame(frame);
+  },[loc.key,loc.pathname,loc.search,loc.hash,navigationType]);
 
   useEffect(() => {
-    if (!loc.hash) {
-      // Jump (not smooth-scroll) to the top when changing pages.
-      resetScroll();
-      // new page content: recalculate pinned / scrubbed sections
-      requestAnimationFrame(() => ScrollTrigger.refresh());
-    } else {
-      const el = document.getElementById(loc.hash.replace("#", ""));
-      if (el) scrollToElement(el);
-    }
-
     const p = site.projects.find((p) => loc.pathname === "/work/" + p.slug);
     const person = team.find((m) => loc.pathname === "/about/" + m.slug);
     if (loc.pathname === "/" || person) {
@@ -585,7 +451,7 @@ export default function App() {
                   "/admin": "Spideyy — Private Access",
                 } as Record<string, string>
               )[loc.pathname] ?? "Page not found")) + " | ") + "Trinity Tech";
-  }, [loc.pathname, loc.hash, site]);
+  }, [loc.pathname, loc.search, loc.hash, site]);
 
   // The admin is a separate private workspace: none of the public site around it
   if (isOwner) {
@@ -594,7 +460,7 @@ export default function App() {
         <div className="tt-ws">
           <header className="tt-ws-bar">
             <span className="tt-ws-brand">
-              <img src="/brand/trinity-emblem.webp" alt="" width={46} height={32} />
+              <img src="/brand/trinity-emblem.svg" alt="" width={46} height={32} />
               <span>
                 <b>Trinity Tech</b>
                 <small>Admin Workspace</small>
@@ -619,52 +485,22 @@ export default function App() {
       <ChatProvider>
         <ScrollProgress />
         <PageTransition />
+        <NewYearCelebration />
         <a className="skip" href="#main">
           Skip to content
         </a>
-        {intro && (
-          <div
-            className={"tt-intro3" + (introLeaving ? " is-leaving" : "")}
-            role="dialog"
-            aria-label="Trinity Tech introduction"
-            aria-modal="true"
-          >
-            <span className="tt-i3-bg" aria-hidden="true" />
-            {/* a glass ring closes in and becomes the frosted Trinity tile */}
-            <div className="tt-i3-stage" role="img" aria-label="Trinity Tech official logo">
-              <span className="tt-i3-glow" />
-              <span className="tt-i3-tile">
-                <span className="tt-i3-mark" />
-                <span className="tt-i3-sheen" />
-              </span>
-              <span className="tt-i3-lens" />
-            </div>
-            <div className="tt-i3-copy">
-              <h2 aria-label="Trinity Tech">
-                {"TRINITY TECH".split("").map((c, i) => (
-                  <span key={i} style={{ "--i": i } as React.CSSProperties} aria-hidden="true">
-                    {c === " " ? " " : c}
-                  </span>
-                ))}
-              </h2>
-              <p>Your Vision. Our Code. Infinite Possibilities.</p>
-            </div>
-            <button autoFocus onClick={finish}>
-              Skip introduction <Arrow />
-            </button>
-          </div>
-        )}
-        <div {...((intro ? { inert: "" } : {}) as any)}>
-          <header className="scrapbook-header">
+        {intro && <IntroV9 onFinish={finish} />}
+        <div className="tt-public-shell" {...((intro ? { inert: "" } : {}) as any)}>
+          <div className="tt-global-earth" aria-hidden="true" />
+          <header className="scrapbook-header" data-home={isHome}>
             <div className="nav-wrap">
               <Brand />
               {!isOwner && <SectionLabel />}
-              <SiteNav />
+              <SiteNav assistantEnabled={site.assistantEnabled} />
             </div>
           </header>
           <main id="main">
-            {loc.pathname !== "/" && <div className="tt-page-sky" aria-hidden="true" />}
-            <div className="route-view" key={loc.pathname}>
+            <div className="route-view" key={loc.pathname + ((loc.pathname === "/services" || loc.pathname === "/project") ? loc.search : "")}>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/work" element={<WorkPage projects={site.projects} />} />
@@ -707,9 +543,11 @@ export default function App() {
             </Routes>
             </div>
             {/* common to every page: contact + start a project */}
-            {!isOwner && loc.pathname !== "/contact" && <ContactStrip />}
+            {isHome && <ContactStrip />}
           </main>
           <Footer />
+          <SiteNav placement="bottom" assistantEnabled={site.assistantEnabled} />
+          <ThemeControl />
           {site.assistantEnabled &&
             !intro &&
             assistantReady &&

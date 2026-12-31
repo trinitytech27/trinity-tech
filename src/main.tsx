@@ -11,6 +11,8 @@ import "./space.css";
 import "./scenes.css";
 import "./upgrades.css";
 import "./brand.css";
+import "./cosmic.css";
+import "./mobile-first.css";
 import { installWaterRipple } from "./waterRipple";
 
 installWaterRipple();

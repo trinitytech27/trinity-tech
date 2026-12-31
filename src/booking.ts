@@ -156,6 +156,20 @@ export const SITE_TYPES: SiteType[] = [
     art: "agency",
   },
 
+  {
+    id: "booking",
+    group: "business",
+    label: "Booking / Appointment Website",
+    desc: "Let customers book appointments, reservations or event slots directly online.",
+    includes: ["Service or event listings", "Booking or appointment request flow", "Contact and confirmation details"],
+    extras: ["Live availability calendar", "Online payments", "Email or WhatsApp reminders", "Admin panel", "Booking management"],
+    pages: "medium",
+    days: "Based on scope",
+    from: null,
+    icon: "calendar-check",
+    art: "booking",
+  },
+
   // ---------------- Sell Online ----------------
   {
     id: "catalogue",
@@ -443,13 +457,17 @@ export const typeById = (id?: string) => SITE_TYPES.find((t) => t.id === id);
 /** Match old links like /project?category=Business%20Website or ?type=ecommerce */
 /** Website-type names used on the homepage, Work page and chat → a booking type. */
 const TYPE_ALIASES: Record<string, string> = {
-  "booking / appointment website": "salon",
+  "booking / appointment website": "booking",
   "shop / local store website": "catalogue",
   "educational website": "school",
   "other / custom website": "webapp",
   "quiz app": "quiz",
   "feedback / survey form": "survey",
   "photography gallery": "photography",
+  "interactive website / entertainment": "business",
+  "booking platform / web application": "booking",
+  "e-commerce / online bookstore": "ecommerce",
+  "digital business card / smart links": "business",
 };
 export const typeFromParam = (v?: string | null) => {
   if (!v) return undefined;

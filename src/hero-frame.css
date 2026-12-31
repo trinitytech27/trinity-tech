@@ -461,3 +461,5 @@ main .tt-hf h1.tt-hf-title .gold {
     display: none;
   }
 }
+
+.tt-hf-offscreen .tt-hf-logo { animation-play-state: paused; }
