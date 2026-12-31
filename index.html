@@ -4,6 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#050403" />
+    <!-- Prevent the SEO-only HTML from flashing before React's first paint.
+         Keep it directly in the document for crawlers and no-script visitors;
+         if the browser cannot start the app, reveal it after a bounded wait. -->
+    <style>
+      :where(html) { background: #020409; }
+      :where(body) { margin: 0; }
+      #root:has(> .tt-prerender) { min-height: 100vh; background: #020409; }
+      @media (scripting: enabled) {
+        #root > .tt-prerender {
+          visibility: hidden;
+          animation: tt-static-fallback 0s linear 8s forwards !important;
+        }
+      }
+      @keyframes tt-static-fallback { to { visibility: visible; } }
+    </style>
     <meta
       name="description"
       content="Based in Narasaraopet, Andhra Pradesh, Trinity Tech builds professional websites, online stores, booking platforms and custom web apps."
