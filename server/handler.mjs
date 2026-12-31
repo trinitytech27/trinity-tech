@@ -1,4 +1,5 @@
 import { socialReply } from "../src/socialReply.mjs";
+import { handleLaunchDispatch } from "./launch-mail.mjs";
 import { supportTicketInput, newSupportReference } from "./support-tickets.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { randomBytes } from "node:crypto";
@@ -635,6 +636,9 @@ export default async function handler(req, res) {
   try {
     const path = new URL(req.url, "http://local").pathname;
     const client = db();
+    if (path === "/api/launch-mail-dispatch") {
+      return handleLaunchDispatch(req, res, { client, environment: env() });
+    }
     let body = {};
 
     if (req.method === "OPTIONS") {
@@ -1511,6 +1515,13 @@ export default async function handler(req, res) {
         let emails = [];
         let supportTickets = [];
         let supportReady = false;
+        let launchMailSchedule = null;
+        if (isSuper) {
+          try {
+            const schedule = await client.rpc("studio_launch_mail_status");
+            if (!schedule.error && Array.isArray(schedule.data)) launchMailSchedule = schedule.data;
+          } catch { /* schedule may not be provisioned; no private details */ }
+        }
         try {
           const sr = await admin.from("studio_support_tickets").select("*").order("created_at", { ascending: false }).limit(200);
           if (!sr.error && Array.isArray(sr.data)) { supportTickets = sr.data; supportReady = true; }
@@ -1559,6 +1570,7 @@ export default async function handler(req, res) {
           emails,
           supportTickets,
           supportReady,
+          launchMailSchedule,
           aiConfig: {
             provider: "OpenAI",
             configured: Boolean(env().OPENAI_API_KEY && env().OPENAI_API_KEY.trim().length > 5),

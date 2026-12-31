@@ -1660,6 +1660,25 @@ export default function Admin() {
           {tab === "Email Outbox" && superUser && (
             <ComposeMail api={api} contacts={contacts} onSent={() => void loadSilently()} />
           )}
+          {tab === "Email Outbox" && superUser && (
+            <div className="admin-card">
+              <h3>New Year launch mail schedule</h3>
+              <p className="tt-ax-note">One approved attempt per recipient through the configured Gmail SMTP account. A claimed or uncertain message is never automatically retried. Accepted means accepted by SMTP, not read or delivered.</p>
+              {data?.launchMailSchedule === null || data?.launchMailSchedule === undefined
+                ? <p className="tt-ax-note">Schedule status is unavailable.</p>
+                : !data.launchMailSchedule.length
+                  ? <p className="tt-ax-note">No approved launch mail batches have been scheduled.</p>
+                  : data.launchMailSchedule.map((batch: any) => (
+                    <div key={batch.due_at} style={{ padding: "12px 0", borderTop: "1px solid var(--line)" }}>
+                      <strong>{new Date(batch.due_at).toLocaleString("en-GB", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} IST</strong>
+                      {" · "}{new Date(batch.due_at).toLocaleString("en-GB", { timeZone: "Europe/Berlin", dateStyle: "medium", timeStyle: "short" })} Berlin
+                      <p className="tt-ax-note" style={{ margin: "6px 0" }}>
+                        {batch.window_state} · {batch.expected} approved · {batch.pending} pending · {batch.claimed} awaiting reconciliation · {batch.accepted} SMTP accepted · {batch.rejected} rejected · {batch.uncertain} uncertain · {batch.expired} expired
+                      </p>
+                    </div>
+                  ))}
+            </div>
+          )}
           {tab === "Email Outbox" && (
             <div className="admin-card">
               <div

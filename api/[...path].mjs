@@ -7,6 +7,7 @@ export default async function handler(req, res) {
   // Sensitive serverless endpoints that MUST run in compatible Node.js serverless environment
   // (Gmail SMTP port 465 SSL/TLS, OpenAI conversational intelligence, database operations)
   const isServerlessSensitiveEndpoint =
+    urlPath === "/api/launch-mail-dispatch" ||
     urlPath.startsWith("/api/enquiry") ||
     urlPath.startsWith("/api/enquiries") ||
     urlPath.startsWith("/api/spideyy") ||
