@@ -8,6 +8,7 @@ import { ScrollTrigger } from "./scroll";
 import { domainServiceLink, type WebsiteDomain } from "./websiteDomains";
 import { domainLayoutTop, getDomainPosition, rememberDomainPosition, domainSwipeDirection } from "./domainNavigation";
 import DomainIllustration from "./DomainIllustration";
+import { useEarthTileFrost } from "./earthTileFrost";
 import "./domain-preview.css";
 
 const icons: Record<string, LucideIcon> = {
@@ -66,6 +67,7 @@ export default function DomainPreview(){
   e.preventDefault(); requestPageTransition(e.currentTarget.getAttribute("href") || "/services",e.currentTarget,originState);
  };
  const current=siteTypes[active],total=siteTypes.length;
+ useEarthTileFrost(sectionRef,".tt-domain-grid-card",grid&&inView);
  // The grid changes the page height; refresh downstream scroll choreography.
  useLayoutEffect(()=>{
   const frame=requestAnimationFrame(()=>ScrollTrigger.refresh());

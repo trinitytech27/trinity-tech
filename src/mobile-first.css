@@ -650,3 +650,24 @@ html .tt-public-shell #tt-spideyy-chat{
 #tt-spideyy-chat .chat-messages-scroll .chat-starter-grid{gap:4px!important}
 #tt-spideyy-chat .chat-messages-scroll:has(.chat-starter-section)>div:last-child{margin-top:-6px}
 #tt-spideyy-chat .chat-body:has(.chat-starter-section){padding:0!important}
+/* Small website-type windows: genuine, restrained 7px Earth frosting.
+   The screen-space image is clipped to each card without changing the
+   surrounding atmosphere, grid dimensions, icon contrast or tap targets. */
+html .tt-public-shell :is(.tt-domain-grid-card,.tt-domain-tile).tt-tile-frost-aligned {
+ position:relative;isolation:isolate;overflow:hidden;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+html .tt-public-shell :is(.tt-domain-grid-card,.tt-domain-tile).tt-tile-frost-aligned::before {
+ content:"";position:absolute;inset:-12px;z-index:-1;pointer-events:none;
+ background-image:var(--tt-tile-frost-image);
+ background-size:var(--tt-tile-frost-size);
+ background-position:var(--tt-tile-frost-position);
+ background-repeat:no-repeat;filter:blur(7px);
+}
+html .tt-public-shell :is(.tt-domain-grid-card,.tt-domain-tile).tt-tile-frost-aligned::after {
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:rgba(4,10,18,.14);border-radius:inherit;
+}
+html .tt-public-shell .tt-domain-grid-card.tt-tile-frost-aligned .tt-domain-grid-icon {
+ background:rgba(230,234,240,.08);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+}

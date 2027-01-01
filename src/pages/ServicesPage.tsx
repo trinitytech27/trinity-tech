@@ -1,3 +1,5 @@
+import { useRef } from "react";
+import { useEarthTileFrost } from "../earthTileFrost";
 import { T, useT } from "../locale";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, CheckCircle2, Code, Palette, Briefcase, RefreshCw, Sparkles } from "lucide-react";
@@ -12,9 +14,11 @@ export default function ServicesPage(){
 }
 function ServicesOverview(){
  useRefreshOnLoad();const tr=useT();
+ const catalogRef=useRef<HTMLElement>(null);
+ useEarthTileFrost(catalogRef,".tt-domain-tile",true);
  return <div className="tt-page tt-inner tt-services-compact">
   <InnerIntro kicker="Services" title="Website types"/>
-  <section className="wrap tt-inner-section tt-domain-catalog" data-section="Domains" aria-label="Websites we build">
+  <section ref={catalogRef} className="wrap tt-inner-section tt-domain-catalog" data-section="Domains" aria-label="Websites we build">
    <div className="tt-domain-tiles">{siteTypes.map(t=><article className="tt-inner-card tt-domain-tile" key={t.key}>
     <Link to={domainServiceLink(t)} className="tt-domain-tile-main" aria-label={tr(t.title)+" - "+tr("Details")}><img src={"/brand/domain-photos/"+t.key+"-480.webp"} alt="" width={480} height={320} loading="lazy" decoding="async"/><h3><T>{t.title}</T><ArrowRight size={15} aria-hidden="true"/></h3></Link>
     <div className="tt-domain-tile-actions"><a aria-label={tr("Check prototype")+" - "+tr(t.title)} title={tr("Check prototype")} href={t.demo.url} target="_blank" rel="noopener noreferrer">Demo <ArrowUpRight size={13}/></a><Link aria-label={tr("Start a project")+" - "+tr(t.title)} to={domainProjectLink(t)}><T>{"Start"}</T> <ArrowRight size={13}/></Link></div>
